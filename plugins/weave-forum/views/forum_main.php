@@ -41,7 +41,7 @@ $forumTitle = $cfg['forum_title'] ?? 'Community-Diskussionsforum';
                     <strong><?= htmlspecialchars($t('forum.notice_prefix', 'Foren-Hinweis:')) ?></strong> <?= nl2br(htmlspecialchars($cfg['announcement_text'])) ?>
                 </div>
             </div>
-            <button type="button" style="background:none; border:none; cursor:pointer; opacity:0.7; padding:4px;" onclick="document.getElementById('forum_announcement_bar').style.display='none'; sessionStorage.setItem('forum_announcement_dismissed', '1')">
+            <button type="button" data-forum-action="dismiss-announcement" style="background:none; border:none; cursor:pointer; opacity:0.7; padding:4px;">
                 <span class="material-icons" style="font-size: 18px;">close</span>
             </button>
         </div>
@@ -1104,5 +1104,91 @@ window.addEventListener('pageshow', function() {
             el.remove();
         });
     });
+});
+
+document.addEventListener('submit', function(e) {
+    const form = e.target && e.target.closest ? e.target.closest('form[data-forum-confirm]') : null;
+    if (!form) return;
+    const msg = form.getAttribute('data-forum-confirm') || '';
+    if (msg && !window.confirm(msg)) {
+        e.preventDefault();
+    }
+});
+
+document.addEventListener('click', function(e) {
+    const el = e.target && e.target.closest ? e.target.closest('[data-forum-action]') : null;
+    if (!el) return;
+    const act = el.getAttribute('data-forum-action');
+    switch (act) {
+        case 'dismiss-announcement': {
+            const bar = document.getElementById('forum_announcement_bar');
+            if (bar) bar.style.display = 'none';
+            sessionStorage.setItem('forum_announcement_dismissed', '1');
+            break;
+        }
+        case 'toggle-category':
+            if (typeof toggleKunenaCategory === 'function') {
+                toggleKunenaCategory(el.getAttribute('data-target') || '', el);
+            }
+            break;
+        case 'show-modal': {
+            const dlg = document.getElementById(el.getAttribute('data-target') || '');
+            if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
+            break;
+        }
+        case 'close-dialog': {
+            const dlg = el.closest('dialog');
+            if (dlg && typeof dlg.close === 'function') dlg.close();
+            break;
+        }
+        case 'quote-post':
+            if (typeof insertQuoteFromButton === 'function') insertQuoteFromButton(el);
+            break;
+        case 'edit-post':
+            if (typeof openEditPostFromButton === 'function') openEditPostFromButton(el);
+            break;
+        case 'report-post':
+            if (typeof openReportModal === 'function') openReportModal(el.getAttribute('data-post-id') || '');
+            break;
+        case 'cancel-reply':
+            if (typeof cancelReply === 'function') cancelReply();
+            break;
+        case 'cancel-inline-edit':
+            if (typeof cancelInlineEdit === 'function') cancelInlineEdit();
+            break;
+        case 'switch-editor-tab':
+            if (typeof switchEditorTab === 'function') {
+                switchEditorTab(
+                    el.getAttribute('data-mode') || 'write',
+                    el.getAttribute('data-editor') || '',
+                    el.getAttribute('data-preview') || '',
+                    el.getAttribute('data-btn-write') || '',
+                    el.getAttribute('data-btn-preview') || ''
+                );
+            }
+            break;
+        case 'md-insert': {
+            const ta = el.getAttribute('data-textarea') || '';
+            const prefix = (el.getAttribute('data-prefix') || '').replace(/\\n/g, '\n');
+            const suffix = (el.getAttribute('data-suffix') || '').replace(/\\n/g, '\n');
+            const ph = el.getAttribute('data-placeholder') || '';
+            if (ta && typeof insertForumMarkdown === 'function') {
+                insertForumMarkdown(ta, prefix, suffix, ph);
+            } else if (typeof insertTopicMarkdown === 'function') {
+                insertTopicMarkdown(prefix, suffix, ph);
+            }
+            break;
+        }
+        case 'md-list': {
+            const ta = el.getAttribute('data-textarea') || '';
+            const lt = el.getAttribute('data-list-type') || 'ul';
+            if (ta && typeof insertForumList === 'function') {
+                insertForumList(ta, lt);
+            } else if (typeof insertTopicList === 'function') {
+                insertTopicList(lt);
+            }
+            break;
+        }
+    }
 });
 </script>

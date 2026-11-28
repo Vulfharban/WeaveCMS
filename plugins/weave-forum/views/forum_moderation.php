@@ -133,7 +133,7 @@ $lockedTopics = array_filter($allTopics, fn($tp) => !empty($tp['is_locked']));
                                             <?= htmlspecialchars($t('forum.mod.dismiss_btn', 'Verwerfen')) ?>
                                         </button>
                                     </form>
-                                    <form method="post" action="?forum_action=delete_post" style="display:inline;" onsubmit="return confirm(<?= htmlspecialchars(json_encode($t('forum.mod.confirm_delete_post', 'Beitrag unwiderruflich löschen?')), ENT_QUOTES) ?>);">
+                                    <form method="post" action="?forum_action=delete_post" style="display:inline;" data-forum-confirm="<?= htmlspecialchars($t('forum.mod.confirm_delete_post', 'Beitrag unwiderruflich löschen?')) ?>">
                                         <input type="hidden" name="post_id" value="<?= htmlspecialchars($r['post_id']) ?>">
                                         <input type="hidden" name="topic_id" value="<?= htmlspecialchars($reportedPost['topic_id'] ?? '') ?>">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">

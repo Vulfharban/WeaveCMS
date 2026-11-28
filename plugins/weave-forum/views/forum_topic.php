@@ -245,12 +245,12 @@ dialog.kunena-dialog::backdrop {
             </form>
 
             <!-- Move Topic -->
-            <button type="button" class="kunena-btn-secondary" style="padding:4px 10px; font-size:11.5px; cursor:pointer;" onclick="document.getElementById('modal_move_topic').showModal()">
+            <button type="button" class="kunena-btn-secondary" style="padding:4px 10px; font-size:11.5px; cursor:pointer;" data-forum-action="show-modal" data-target="modal_move_topic">
                 <?= htmlspecialchars($tr('forum.topic.move', 'Verschieben...')) ?>
             </button>
 
             <!-- Delete Topic -->
-            <form method="post" action="?forum_action=mod_delete_topic" style="margin:0;" onsubmit="return confirm(<?= htmlspecialchars(json_encode($tr('forum.topic.confirm_delete_topic', 'Möchtest du dieses gesamte Thema wirklich löschen?')), ENT_QUOTES) ?>)">
+            <form method="post" action="?forum_action=mod_delete_topic" style="margin:0;" data-forum-confirm="<?= htmlspecialchars($tr('forum.topic.confirm_delete_topic', 'Möchtest du dieses gesamte Thema wirklich löschen?')) ?>">
                 <input type="hidden" name="topic_id" value="<?= htmlspecialchars($topic['id']) ?>">
                 <input type="hidden" name="board_id" value="<?= htmlspecialchars($board['id'] ?? '') ?>">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
@@ -277,7 +277,7 @@ dialog.kunena-dialog::backdrop {
                 </select>
             </div>
             <div style="display:flex; justify-content:flex-end; gap:10px;">
-                <button type="button" class="kunena-btn-secondary" style="cursor:pointer;" onclick="this.closest('dialog').close()"><?= htmlspecialchars($tr('forum.cancel', 'Abbrechen')) ?></button>
+                <button type="button" class="kunena-btn-secondary" style="cursor:pointer;" data-forum-action="close-dialog"><?= htmlspecialchars($tr('forum.cancel', 'Abbrechen')) ?></button>
                 <button type="submit" class="kunena-btn-primary" style="cursor:pointer;"><?= htmlspecialchars($tr('forum.topic.move_btn', 'Verschieben')) ?></button>
             </div>
         </form>
@@ -487,7 +487,7 @@ dialog.kunena-dialog::backdrop {
                             <button type="button" class="kunena-btn-secondary" style="padding:4px 10px; font-size:11.5px; cursor:pointer;"
                                     data-author-b64="<?= $authorB64 ?>"
                                     data-content-b64="<?= $contentB64 ?>"
-                                    onclick="insertQuoteFromButton(this)">
+                                    data-forum-action="quote-post">
                                 <span class="material-icons" style="font-size:14px;">format_quote</span> <?= htmlspecialchars($tr('forum.topic.quote_btn', 'Zitieren')) ?>
                             </button>
                         <?php endif; ?>
@@ -497,14 +497,14 @@ dialog.kunena-dialog::backdrop {
                             <button type="button" class="kunena-btn-secondary" style="padding:4px 10px; font-size:11.5px; cursor:pointer;"
                                     data-post-id="<?= htmlspecialchars($post['id']) ?>"
                                     data-content-b64="<?= $contentB64 ?>"
-                                    onclick="openEditPostFromButton(this)">
+                                    data-forum-action="edit-post">
                                 <span class="material-icons" style="font-size:14px;">edit</span> <?= htmlspecialchars($tr('forum.topic.edit_btn', 'Bearbeiten')) ?>
                             </button>
                         <?php endif; ?>
 
                         <!-- Delete Button (Mod) -->
                         <?php if ($isMod): ?>
-                            <form method="post" action="?forum_action=mod_delete_post" style="margin:0; display:inline;" onsubmit="return confirm(<?= htmlspecialchars(json_encode($tr('forum.topic.confirm_delete_post', 'Diesen Beitrag wirklich löschen?')), ENT_QUOTES) ?>)">
+                            <form method="post" action="?forum_action=mod_delete_post" style="margin:0; display:inline;" data-forum-confirm="<?= htmlspecialchars($tr('forum.topic.confirm_delete_post', 'Diesen Beitrag wirklich löschen?')) ?>">
                                 <input type="hidden" name="post_id" value="<?= htmlspecialchars($post['id']) ?>">
                                 <input type="hidden" name="topic_id" value="<?= htmlspecialchars($topic['id']) ?>">
                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
@@ -517,7 +517,7 @@ dialog.kunena-dialog::backdrop {
                         <!-- Melden Button -->
                         <?php if ($currentUser && !$isAuthor): ?>
                             <button type="button" class="kunena-btn-secondary" style="padding:4px 8px; color:#64748b; cursor:pointer;" title="<?= htmlspecialchars($tr('forum.topic.report_post_title', 'Beitrag melden')) ?>"
-                                     onclick="openReportModal('<?= htmlspecialchars($post['id']) ?>')">
+                                     data-forum-action="report-post" data-post-id="<?= htmlspecialchars($post['id']) ?>">
                                 <span class="material-icons" style="font-size:14px;">flag</span>
                             </button>
                         <?php endif; ?>
@@ -564,11 +564,11 @@ dialog.kunena-dialog::backdrop {
             </h3>
             <div style="display:flex; align-items:center; gap:6px;">
                 <button type="button" id="tab_reply_write" class="kunena-btn-primary" style="cursor:pointer;"
-                        onclick="switchEditorTab('write', 'reply_textarea', 'reply_preview_box', 'tab_reply_write', 'tab_reply_preview')">
+                        data-forum-action="switch-editor-tab" data-mode="write" data-editor="reply_textarea" data-preview="reply_preview_box" data-btn-write="tab_reply_write" data-btn-preview="tab_reply_preview">
                     <?= htmlspecialchars($tr('forum.editor.write', 'Schreiben')) ?>
                 </button>
                 <button type="button" id="tab_reply_preview" class="kunena-btn-secondary" style="cursor:pointer;"
-                        onclick="switchEditorTab('preview', 'reply_textarea', 'reply_preview_box', 'tab_reply_write', 'tab_reply_preview')">
+                        data-forum-action="switch-editor-tab" data-mode="preview" data-editor="reply_textarea" data-preview="reply_preview_box" data-btn-write="tab_reply_write" data-btn-preview="tab_reply_preview">
                     <?= htmlspecialchars($tr('forum.editor.preview', 'Vorschau')) ?>
                 </button>
             </div>
@@ -580,31 +580,31 @@ dialog.kunena-dialog::backdrop {
             <div style="margin-bottom: 14px;">
                 <div class="kunena-editor-bar">
                     <div class="kunena-md-tools">
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.heading', 'Überschrift')) ?>" onclick="insertForumMarkdown('reply_textarea', '## ', '', <?= htmlspecialchars(json_encode($tr('forum.editor.heading', 'Überschrift')), ENT_QUOTES) ?>)">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.heading', 'Überschrift')) ?>" data-forum-action="md-insert" data-textarea="reply_textarea" data-prefix="## " data-suffix="" data-placeholder="<?= htmlspecialchars($tr('forum.editor.heading', 'Überschrift')) ?>">
                             <strong style="font-size: 13.5px; font-weight: 800; line-height: 1; min-width: 14px; text-align: center;">H</strong>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.bold', 'Fett')) ?>" onclick="insertForumMarkdown('reply_textarea', '**', '**', <?= htmlspecialchars(json_encode($tr('forum.editor.bold', 'Fett')), ENT_QUOTES) ?>)">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.bold', 'Fett')) ?>" data-forum-action="md-insert" data-textarea="reply_textarea" data-prefix="**" data-suffix="**" data-placeholder="<?= htmlspecialchars($tr('forum.editor.bold', 'Fett')) ?>">
                             <span class="material-icons" style="font-size: 16px;">format_bold</span>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.italic', 'Kursiv')) ?>" onclick="insertForumMarkdown('reply_textarea', '*', '*', <?= htmlspecialchars(json_encode($tr('forum.editor.italic', 'Kursiv')), ENT_QUOTES) ?>)">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.italic', 'Kursiv')) ?>" data-forum-action="md-insert" data-textarea="reply_textarea" data-prefix="*" data-suffix="*" data-placeholder="<?= htmlspecialchars($tr('forum.editor.italic', 'Kursiv')) ?>">
                             <span class="material-icons" style="font-size: 16px;">format_italic</span>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.list_ul', 'Aufzählung')) ?>" onclick="insertForumList('reply_textarea', 'ul')">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.list_ul', 'Aufzählung')) ?>" data-forum-action="md-list" data-textarea="reply_textarea" data-list-type="ul">
                             <span class="material-icons" style="font-size: 16px;">format_list_bulleted</span>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.list_ol', 'Nummerierte Liste')) ?>" onclick="insertForumList('reply_textarea', 'ol')">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.list_ol', 'Nummerierte Liste')) ?>" data-forum-action="md-list" data-textarea="reply_textarea" data-list-type="ol">
                             <span class="material-icons" style="font-size: 16px;">format_list_numbered</span>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.quote', 'Zitat')) ?>" onclick="insertForumMarkdown('reply_textarea', '> ', '', <?= htmlspecialchars(json_encode($tr('forum.editor.quote', 'Zitat')), ENT_QUOTES) ?>)">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.quote', 'Zitat')) ?>" data-forum-action="md-insert" data-textarea="reply_textarea" data-prefix="> " data-suffix="" data-placeholder="<?= htmlspecialchars($tr('forum.editor.quote', 'Zitat')) ?>">
                             <span class="material-icons" style="font-size: 16px;">format_quote</span> <?= htmlspecialchars($tr('forum.editor.quote', 'Zitat')) ?>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.inline_code', 'Inline')) ?>" onclick="insertForumMarkdown('reply_textarea', '`', '`', 'code')">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.inline_code', 'Inline')) ?>" data-forum-action="md-insert" data-textarea="reply_textarea" data-prefix="`" data-suffix="`" data-placeholder="code">
                             <span class="material-icons" style="font-size: 16px;">code</span> <?= htmlspecialchars($tr('forum.editor.inline_code', 'Inline')) ?>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.code_block', 'Code-Block')) ?>" onclick="insertForumMarkdown('reply_textarea', '```php\n', '\n```', '// code')">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.code_block', 'Code-Block')) ?>" data-forum-action="md-insert" data-textarea="reply_textarea" data-prefix="```php\n" data-suffix="\n```" data-placeholder="// code">
                             <span class="material-icons" style="font-size: 16px;">terminal</span> <?= htmlspecialchars($tr('forum.editor.code_block', 'Code-Block')) ?>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.link', 'Link')) ?>" onclick="insertForumMarkdown('reply_textarea', '[', '](https://)', 'Link')">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.link', 'Link')) ?>" data-forum-action="md-insert" data-textarea="reply_textarea" data-prefix="[" data-suffix="](https://)" data-placeholder="Link">
                             <span class="material-icons" style="font-size: 16px;">link</span> <?= htmlspecialchars($tr('forum.editor.link', 'Link')) ?>
                         </button>
                     </div>
@@ -621,7 +621,7 @@ dialog.kunena-dialog::backdrop {
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                 <span style="font-size:12px; color:#64748b;"><?= htmlspecialchars($tr('forum.topic.reply_tip', 'Tipp: Mit Zitat-Buttons oben kannst du Textstellen direkt zitieren.')) ?></span>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="kunena-btn-secondary" style="padding:10px 16px; font-size:13.5px; cursor:pointer;" onclick="cancelReply()">
+                    <button type="button" class="kunena-btn-secondary" style="padding:10px 16px; font-size:13.5px; cursor:pointer;" data-forum-action="cancel-reply">
                         <span class="material-icons" style="font-size:16px;">close</span> <?= htmlspecialchars($tr('forum.cancel', 'Abbrechen')) ?>
                     </button>
                     <button type="submit" class="kunena-btn-primary" style="padding:10px 22px; font-size:13.5px; cursor:pointer;">
@@ -665,11 +665,11 @@ dialog.kunena-dialog::backdrop {
                 </span>
                 <div style="display:flex; align-items:center; gap:6px;">
                     <button type="button" id="tab_edit_write" class="kunena-btn-primary" style="cursor:pointer; padding:4px 11px; font-size:12px;"
-                            onclick="switchEditorTab('write', 'edit_post_content', 'edit_post_preview_box', 'tab_edit_write', 'tab_edit_preview')">
+                            data-forum-action="switch-editor-tab" data-mode="write" data-editor="edit_post_content" data-preview="edit_post_preview_box" data-btn-write="tab_edit_write" data-btn-preview="tab_edit_preview">
                         <?= htmlspecialchars($tr('forum.editor.write', 'Schreiben')) ?>
                     </button>
                     <button type="button" id="tab_edit_preview" class="kunena-btn-secondary" style="cursor:pointer; padding:4px 11px; font-size:12px;"
-                            onclick="switchEditorTab('preview', 'edit_post_content', 'edit_post_preview_box', 'tab_edit_write', 'tab_edit_preview')">
+                            data-forum-action="switch-editor-tab" data-mode="preview" data-editor="edit_post_content" data-preview="edit_post_preview_box" data-btn-write="tab_edit_write" data-btn-preview="tab_edit_preview">
                         <?= htmlspecialchars($tr('forum.editor.preview', 'Vorschau')) ?>
                     </button>
                 </div>
@@ -678,31 +678,31 @@ dialog.kunena-dialog::backdrop {
             <div style="margin-bottom:14px;">
                 <div class="kunena-editor-bar">
                     <div class="kunena-md-tools">
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.heading', 'Überschrift')) ?>" onclick="insertForumMarkdown('edit_post_content', '## ', '', <?= htmlspecialchars(json_encode($tr('forum.editor.heading', 'Überschrift')), ENT_QUOTES) ?>)">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.heading', 'Überschrift')) ?>" data-forum-action="md-insert" data-textarea="edit_post_content" data-prefix="## " data-suffix="" data-placeholder="<?= htmlspecialchars($tr('forum.editor.heading', 'Überschrift')) ?>">
                             <strong style="font-size: 13.5px; font-weight: 800; line-height: 1; min-width: 14px; text-align: center;">H</strong>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.bold', 'Fett')) ?>" onclick="insertForumMarkdown('edit_post_content', '**', '**', <?= htmlspecialchars(json_encode($tr('forum.editor.bold', 'Fett')), ENT_QUOTES) ?>)">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.bold', 'Fett')) ?>" data-forum-action="md-insert" data-textarea="edit_post_content" data-prefix="**" data-suffix="**" data-placeholder="<?= htmlspecialchars($tr('forum.editor.bold', 'Fett')) ?>">
                             <span class="material-icons" style="font-size: 16px;">format_bold</span>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.italic', 'Kursiv')) ?>" onclick="insertForumMarkdown('edit_post_content', '*', '*', <?= htmlspecialchars(json_encode($tr('forum.editor.italic', 'Kursiv')), ENT_QUOTES) ?>)">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.italic', 'Kursiv')) ?>" data-forum-action="md-insert" data-textarea="edit_post_content" data-prefix="*" data-suffix="*" data-placeholder="<?= htmlspecialchars($tr('forum.editor.italic', 'Kursiv')) ?>">
                             <span class="material-icons" style="font-size: 16px;">format_italic</span>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.list_ul', 'Aufzählung')) ?>" onclick="insertForumList('edit_post_content', 'ul')">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.list_ul', 'Aufzählung')) ?>" data-forum-action="md-list" data-textarea="edit_post_content" data-list-type="ul">
                             <span class="material-icons" style="font-size: 16px;">format_list_bulleted</span>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.list_ol', 'Nummerierte Liste')) ?>" onclick="insertForumList('edit_post_content', 'ol')">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.list_ol', 'Nummerierte Liste')) ?>" data-forum-action="md-list" data-textarea="edit_post_content" data-list-type="ol">
                             <span class="material-icons" style="font-size: 16px;">format_list_numbered</span>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.quote', 'Zitat')) ?>" onclick="insertForumMarkdown('edit_post_content', '> ', '', <?= htmlspecialchars(json_encode($tr('forum.editor.quote', 'Zitat')), ENT_QUOTES) ?>)">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.quote', 'Zitat')) ?>" data-forum-action="md-insert" data-textarea="edit_post_content" data-prefix="> " data-suffix="" data-placeholder="<?= htmlspecialchars($tr('forum.editor.quote', 'Zitat')) ?>">
                             <span class="material-icons" style="font-size: 16px;">format_quote</span> <?= htmlspecialchars($tr('forum.editor.quote', 'Zitat')) ?>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.inline_code', 'Inline')) ?>" onclick="insertForumMarkdown('edit_post_content', '`', '`', 'code')">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.inline_code', 'Inline')) ?>" data-forum-action="md-insert" data-textarea="edit_post_content" data-prefix="`" data-suffix="`" data-placeholder="code">
                             <span class="material-icons" style="font-size: 16px;">code</span> <?= htmlspecialchars($tr('forum.editor.inline_code', 'Inline')) ?>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.code_block', 'Code-Block')) ?>" onclick="insertForumMarkdown('edit_post_content', '```php\n', '\n```', '// code')">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.code_block', 'Code-Block')) ?>" data-forum-action="md-insert" data-textarea="edit_post_content" data-prefix="```php\n" data-suffix="\n```" data-placeholder="// code">
                             <span class="material-icons" style="font-size: 16px;">terminal</span> <?= htmlspecialchars($tr('forum.editor.code_block', 'Code-Block')) ?>
                         </button>
-                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.link', 'Link')) ?>" onclick="insertForumMarkdown('edit_post_content', '[', '](https://)', 'Link')">
+                        <button type="button" class="kunena-md-btn" title="<?= htmlspecialchars($tr('forum.editor.link', 'Link')) ?>" data-forum-action="md-insert" data-textarea="edit_post_content" data-prefix="[" data-suffix="](https://)" data-placeholder="Link">
                             <span class="material-icons" style="font-size: 16px;">link</span> <?= htmlspecialchars($tr('forum.editor.link', 'Link')) ?>
                         </button>
                     </div>
@@ -714,7 +714,7 @@ dialog.kunena-dialog::backdrop {
             </div>
 
             <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px; flex-wrap:wrap;">
-                <button type="button" class="kunena-btn-secondary" style="cursor:pointer; padding:8px 16px; font-size:13px;" onclick="cancelInlineEdit()">
+                <button type="button" class="kunena-btn-secondary" style="cursor:pointer; padding:8px 16px; font-size:13px;" data-forum-action="cancel-inline-edit">
                     <?= htmlspecialchars($tr('forum.cancel', 'Abbrechen')) ?>
                 </button>
                 <button type="submit" class="kunena-btn-primary" style="cursor:pointer; padding:8px 18px; font-size:13px;">
@@ -741,7 +741,7 @@ dialog.kunena-dialog::backdrop {
             <textarea name="reason" rows="3" required style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; font-family:inherit; box-sizing:border-box;" placeholder="<?= htmlspecialchars($tr('forum.topic.report_placeholder', 'Begründung für die Moderatoren...')) ?>"></textarea>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:10px;">
-            <button type="button" class="kunena-btn-secondary" style="cursor:pointer;" onclick="this.closest('dialog').close()"><?= htmlspecialchars($tr('forum.cancel', 'Abbrechen')) ?></button>
+            <button type="button" class="kunena-btn-secondary" style="cursor:pointer;" data-forum-action="close-dialog"><?= htmlspecialchars($tr('forum.cancel', 'Abbrechen')) ?></button>
             <button type="submit" class="kunena-btn-primary" style="background:#dc2626; cursor:pointer;"><?= htmlspecialchars($tr('forum.topic.report_submit', 'Meldung absenden')) ?></button>
         </div>
     </form>

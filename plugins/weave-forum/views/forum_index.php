@@ -44,7 +44,8 @@ $onlineStats = class_exists('ForumUserManager') ? ForumUserManager::getOnlineUse
                     </div>
                     <button type="button" 
                             class="kunena-collapse-btn"
-                            onclick="toggleKunenaCategory('<?= $catCollapseId ?>', this)"
+                            data-forum-action="toggle-category"
+                            data-target="<?= $catCollapseId ?>"
                             title="<?= htmlspecialchars($tr('forum.index.collapse_title', 'Kategorie einklappen / ausklappen')) ?>"
                             aria-label="<?= htmlspecialchars($tr('forum.index.collapse_title', 'Kategorie einklappen / ausklappen')) ?>">
                         <span class="material-icons" style="font-size: 18px;">remove</span>
