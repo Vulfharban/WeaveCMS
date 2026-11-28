@@ -2,6 +2,6 @@
     "latest_version": "1.3.5.1",
     "download_url": "https://github.com/Vulfharban/WeaveCMS/releases/tag/v1.3.5.1",
     "update_download_url": "https://github.com/Vulfharban/WeaveCMS/releases/download/v1.3.5.1/update-v1.3.5.1.zip",
-    "changelog": "WeaveCMS v1.3.5.1 – Plugin-Mehrsprachigkeit (Phase 41), Plugin-DB-Schema-Lebenszyklus (Phase 42), Shop PDF/ZUGFeRD/XRechnung, Weave Flohmarkt, CMS-/Forum-Umfragen & Kalender",
-    "update_sha256": "update: ccc06c1e385d3c6f4476973bfbdd5755d72fe656ad30d2950af624fd8b62fb72"
+    "changelog": "WeaveCMS v1.3.5.1 – Plugin-Mehrsprachigkeit (Phase 41), Plugin-DB-Schema-Lebenszyklus (Phase 42), Shop PDF/ZUGFeRD/XRechnung, Weave Flohmarkt, CMS-/Forum-Umfragen, Kalender & CSP-Fix",
+    "update_sha256": "update: c779c2b5ce35f4073cb585e3abd13cd33a8c7c89954f0eccf4ec06206d6ab08c"
 }
