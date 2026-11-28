@@ -282,7 +282,7 @@ unset($_SESSION['forum_error']);
     </div>
 </div>
 
-<script>
+<script<?= class_exists('SecurityManager') ? SecurityManager::cspNonceAttr() : '' ?>>
 function insertTopicMarkdown(prefix, suffix, placeholder) {
     const area = document.getElementById('new_topic_textarea');
     if (!area) return;

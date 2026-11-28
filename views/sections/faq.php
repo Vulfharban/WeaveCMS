@@ -24,6 +24,7 @@ $faq_subtitle = !empty($data['texts']['faq_subtitle']) ? $data['texts']['faq_sub
     <?php if (empty($faqs)): ?>
         <p style="text-align: center; color: var(--text-secondary);"><?php echo LanguageManager::t('faq.no_items', 'Aktuell sind noch keine FAQ-Einträge hinterlegt.', $cur_lang ?? null); ?></p>
     <?php else: ?>
+        <style>.faq-item-card:hover { border-color: var(--primary) !important; }</style>
         <div style="max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem;">
             <?php foreach ($faqs as $idx => $f): ?>
                 <?php 
@@ -32,7 +33,7 @@ $faq_subtitle = !empty($data['texts']['faq_subtitle']) ? $data['texts']['faq_sub
                     $q = htmlspecialchars($q_raw);
                     $a = MarkdownParser::parse($a_raw);
                 ?>
-                <details class="card" style="padding: 1.25rem 1.5rem; border-radius: 14px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border-color)'">
+                <details class="card faq-item-card" style="padding: 1.25rem 1.5rem; border-radius: 14px; cursor: pointer; transition: background 0.2s, border-color 0.2s;">
                     <summary style="font-weight: 700; font-size: 1.05rem; color: var(--text-primary); list-style: none; display: flex; justify-content: space-between; align-items: center; user-select: none;">
                         <span><?php echo $q; ?></span>
                         <span class="material-icons faq-chevron" style="color: var(--primary); font-size: 22px; transition: transform 0.2s;">expand_more</span>

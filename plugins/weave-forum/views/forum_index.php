@@ -304,7 +304,7 @@ $onlineStats = class_exists('ForumUserManager') ? ForumUserManager::getOnlineUse
     </div>
 </div>
 
-<script>
+<script<?= class_exists('SecurityManager') ? SecurityManager::cspNonceAttr() : '' ?>>
 function toggleKunenaCategory(id, btn) {
     const el = document.getElementById(id);
     if (!el) return;

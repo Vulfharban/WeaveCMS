@@ -45,7 +45,7 @@ $forumTitle = $cfg['forum_title'] ?? 'Community-Diskussionsforum';
                 <span class="material-icons" style="font-size: 18px;">close</span>
             </button>
         </div>
-        <script>
+        <script<?= class_exists('SecurityManager') ? SecurityManager::cspNonceAttr() : '' ?>>
             if (sessionStorage.getItem('forum_announcement_dismissed') === '1') {
                 const ab = document.getElementById('forum_announcement_bar');
                 if (ab) ab.style.display = 'none';
@@ -1021,7 +1021,7 @@ $forumTitle = $cfg['forum_title'] ?? 'Community-Diskussionsforum';
 }
 </style>
 
-<script>
+<script<?= class_exists('SecurityManager') ? SecurityManager::cspNonceAttr() : '' ?>>
 function copyForumCode(btn) {
     const wrapper = btn.closest('.forum-code-wrapper');
     if (!wrapper) return;

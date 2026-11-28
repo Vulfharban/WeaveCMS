@@ -648,7 +648,7 @@ class LanguageManager {
                 <div class="mobile-lang-switch">
                     <span class="mobile-lang-title"><?php echo htmlspecialchars(function_exists('__') ? __('nav.language', 'Sprache') : 'Sprache'); ?></span>
                     <div class="lang-dropdown lang-dropdown-mobile">
-                        <button type="button" class="lang-dropdown-btn" onclick="toggleWeaveLangDropdown(this, event)" aria-haspopup="true" aria-expanded="false">
+                        <button type="button" class="lang-dropdown-btn" data-action="toggle-lang-dropdown" aria-haspopup="true" aria-expanded="false">
                             <span class="lang-dropdown-flag"><?php echo (!empty($activeItem['code'])) ? self::getFlagSvg($activeItem['code'], 20, 14) : ($activeItem['flag'] ?? ''); ?></span>
                             <span class="lang-dropdown-name"><?php echo htmlspecialchars($activeItem['native'] ?? ($activeItem['name'] ?? $activeItem['code'])); ?></span>
                             <span class="lang-dropdown-code"><?php echo strtoupper(htmlspecialchars($activeItem['code'] ?? '')); ?></span>
@@ -673,7 +673,7 @@ class LanguageManager {
                 ?>
                 <div class="sidebar-lang-switch lang-dropdown-wrap">
                     <div class="lang-dropdown lang-dropdown-sidebar">
-                        <button type="button" class="lang-dropdown-btn" onclick="toggleWeaveLangDropdown(this, event)" aria-haspopup="true" aria-expanded="false" title="<?php echo htmlspecialchars($activeItem['name'] ?? ''); ?>">
+                        <button type="button" class="lang-dropdown-btn" data-action="toggle-lang-dropdown" aria-haspopup="true" aria-expanded="false" title="<?php echo htmlspecialchars($activeItem['name'] ?? ''); ?>">
                             <span class="lang-dropdown-flag"><?php echo (!empty($activeItem['code'])) ? self::getFlagSvg($activeItem['code'], 20, 14) : ($activeItem['flag'] ?? ''); ?></span>
                             <span class="lang-dropdown-cur"><?php echo strtoupper(htmlspecialchars($activeItem['code'] ?? '')); ?></span>
                             <span class="material-icons lang-dropdown-caret">expand_more</span>
@@ -698,7 +698,7 @@ class LanguageManager {
                 ?>
                 <div class="header-lang-switch lang-dropdown-wrap">
                     <div class="lang-dropdown lang-dropdown-header">
-                        <button type="button" class="lang-dropdown-btn" onclick="toggleWeaveLangDropdown(this, event)" aria-haspopup="true" aria-expanded="false" title="<?php echo htmlspecialchars($activeItem['name'] ?? ''); ?>">
+                        <button type="button" class="lang-dropdown-btn" data-action="toggle-lang-dropdown" aria-haspopup="true" aria-expanded="false" title="<?php echo htmlspecialchars($activeItem['name'] ?? ''); ?>">
                             <span class="lang-dropdown-flag"><?php echo (!empty($activeItem['code'])) ? self::getFlagSvg($activeItem['code'], 20, 14) : ($activeItem['flag'] ?? ''); ?></span>
                             <span class="lang-dropdown-cur"><?php echo strtoupper(htmlspecialchars($activeItem['code'] ?? '')); ?></span>
                             <span class="material-icons lang-dropdown-caret">expand_more</span>

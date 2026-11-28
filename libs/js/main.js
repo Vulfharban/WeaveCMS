@@ -1171,6 +1171,9 @@ document.addEventListener('click', function(e) {
         case 'toggle-theme':
             if (typeof toggleWeaveTheme === 'function') toggleWeaveTheme();
             break;
+        case 'toggle-lang-dropdown':
+            if (typeof toggleWeaveLangDropdown === 'function') toggleWeaveLangDropdown(actionEl, e);
+            break;
         case 'adjust-font': {
             const delta = parseInt(actionEl.getAttribute('data-delta') || '0', 10);
             if (typeof adjustWeaveFontSize === 'function') adjustWeaveFontSize(delta);

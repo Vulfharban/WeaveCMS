@@ -35,6 +35,7 @@ $tr = static fn(string $key, string $default, array $params = []): string => fun
     : str_replace(array_map(static fn($k) => '{' . $k . '}', array_keys($params)), array_values($params), $default);
 ?>
 
+<style>.kunena-search-focus:focus { border-color: var(--primary) !important; }</style>
 <div class="kunena-search-container" style="max-width: 100%;">
     <!-- Search Form Card -->
     <div class="kunena-cat-card" style="margin-bottom: 24px; border-left-color: var(--primary);">
@@ -65,8 +66,8 @@ $tr = static fn(string $key, string $default, array $params = []): string => fun
                             </span>
                             <input type="text" name="q" value="<?= htmlspecialchars($query) ?>" required minlength="2"
                                    placeholder="<?= htmlspecialchars($tr('forum.search_placeholder', 'Forum durchsuchen...')) ?>"
-                                   style="width: 100%; box-sizing: border-box; padding: 10px 14px 10px 38px; font-size: 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #0f172a; outline: none; transition: border-color 0.2s;"
-                                   onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#cbd5e1'" autofocus>
+                                   class="kunena-search-focus"
+                                   style="width: 100%; box-sizing: border-box; padding: 10px 14px 10px 38px; font-size: 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #0f172a; outline: none; transition: border-color 0.2s;" autofocus>
                         </div>
                     </div>
 
@@ -80,8 +81,8 @@ $tr = static fn(string $key, string $default, array $params = []): string => fun
                                 filter_list
                             </span>
                             <select name="board" 
-                                    style="width: 100%; box-sizing: border-box; padding: 10px 14px 10px 38px; font-size: 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #0f172a; outline: none; transition: border-color 0.2s; cursor: pointer;"
-                                    onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='#cbd5e1'">
+                                    class="kunena-search-focus"
+                                    style="width: 100%; box-sizing: border-box; padding: 10px 14px 10px 38px; font-size: 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #0f172a; outline: none; transition: border-color 0.2s; cursor: pointer;">
                                 <option value="">🌐 <?= htmlspecialchars($tr('forum.search.all_boards', 'Alle Foren und Bereiche durchsuchen')) ?></option>
                                 <?php foreach ($categories as $cat): ?>
                                     <?php 

@@ -747,7 +747,7 @@ dialog.kunena-dialog::backdrop {
     </form>
 </dialog>
 
-<script>
+<script<?= class_exists('SecurityManager') ? SecurityManager::cspNonceAttr() : '' ?>>
 function decodeBase64Utf8(b64) {
     if (!b64) return '';
     try {
