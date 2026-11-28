@@ -11,7 +11,7 @@ require_once __DIR__ . '/storage/StorageManager.php';
 
 class Installer {
     const LOCK_FILE = 'installed.lock';
-    const VERSION = '1.3.4.6';
+    const VERSION = '1.3.5.1';
 
     /**
      * Liefert die aktuelle WeaveCMS-Version.

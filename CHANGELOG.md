@@ -6,6 +6,16 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
+## [v1.3.5.1] - 28. November 2026
+
+### 🚀 Release v1.3.5.1
+
+- 📦 **Release-Pakete & Versionssynchronisation:**
+  - `WEAVE_VERSION` (`config.php`), `Installer::VERSION` (`libs/php/Installer.php`), `version.json` und `README.md` auf `v1.3.5.1` aktualisiert.
+  - Voll-Paket `releases/weavecms-v1.3.5.1.zip` und Update-Paket `releases/update-v1.3.5.1.zip` inkl. SHA-256-Prüfsummen erzeugt.
+
+---
+
 ## [v1.3.4.9] - 27. November 2026
 
 ### 🌐 Plugin-Mehrsprachigkeit (Phase 41) & Plugin-DB-Schema-Lebenszyklus (Phase 42)

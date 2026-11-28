@@ -28,12 +28,23 @@ WeaveCMS is a fast, modern and dependency-free content management system (PHP 8.
 - **31-phase development roadmap:** [`libs/docs/roadmap.md`](libs/docs/roadmap.md)
 - **Complete Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
 
-## Releases & Downloads (v1.3.4.6)
+## Releases & Downloads (v1.3.5.1)
 
-- 📦 **[WeaveCMS v1.3.4.6 Full Package](releases/weavecms-v1.3.4.6.zip)** (`releases/weavecms-v1.3.4.6.zip`, 12.47 MB) – Complete installation archive for new websites.
-- 🔄 **[WeaveCMS v1.3.4.6 Update Package](releases/update-v1.3.4.6.zip)** (`releases/update-v1.3.4.6.zip`, 1.01 MB) – Core system files for upgrading existing installations.
+- 📦 **[WeaveCMS v1.3.5.1 Full Package](releases/weavecms-v1.3.5.1.zip)** (`releases/weavecms-v1.3.5.1.zip`, 12.83 MB) – Complete installation archive for new websites.
+- 🔄 **[WeaveCMS v1.3.5.1 Update Package](releases/update-v1.3.5.1.zip)** (`releases/update-v1.3.5.1.zip`, 1.34 MB) – Core system files for upgrading existing installations.
 
 ## Changelog & Recent Updates
+
+### v1.3.5.1 (28. November 2026)
+
+- 🌐 **Phase 41 – Vollständige Plugin-Mehrsprachigkeit (`LanguageManager`, `plugins/*/lang/`):**
+  - Automatisches Laden von Frontend- (`12` Sprachen: `da, de, el, en, es, fi, fr, it, nl, no, pt, sv`) und Admin-Übersetzungen (`de, en`) für alle 14 Plugins (196 Sprachkataloge) inkl. 3rd-Party-Plugin-Unterstützung und vollständiger UI-Verdrahtung in `weave-games` & `weave-forum`.
+- 🗄️ **Phase 42 – Plugin-Datenbank-Schema-Lebenszyklus (`PluginSchemaManager`, `PluginManager`, `StorageManager`):**
+  - Automatische Tabellenerstellung und Migration bei Installation, Aktivierung und Upgrade über `schema.sql`/`schema.json`, Tracking über `{prefix}plugin_migrations` sowie 1-Klick-Schema-Sync im Plugin-Manager.
+- 🧾 **Shop PDF/ZUGFeRD/XRechnung & 🏷️ Weave Flohmarkt (`weave-shop`, `weave-fleamarket`):**
+  - PDF/1.4- & EN-16931/ZUGFeRD/XRechnung-Rechnungen mit automatischem Mail-Anhang; vollständiger Flohmarkt mit Anbieter-Modi, EXIF-bereinigter Foto-Pipeline, Vor-Ort-Standplätzen, QR-Preisschildern, Ablauf-Automatik und Merkliste.
+- 📊 **CMS- & Forum-Umfragen (`weave-polls`, `weave-forum`) & 📅 Kalender (`weave-calendar`):**
+  - Multi-Poll-Shortcodes, eigenständige Forum-Umfragen in Themen/Beiträgen sowie hybrider Kalender mit `RRULE`-Serienterminen, Google/Microsoft/iCloud-Sync und `.ics`-Erinnerungen.
 
 ### v1.3.4.6 (26. November 2026)
 
@@ -265,7 +276,7 @@ WeaveCMS is a fast, modern and dependency-free content management system (PHP 8.
 
 ## Installation
 
-1. Download **[weavecms-v1.3.4.6.zip](releases/weavecms-v1.3.4.6.zip)** or copy the repository files to your web server (PHP 8.0+).
+1. Download **[weavecms-v1.3.5.1.zip](releases/weavecms-v1.3.5.1.zip)** or copy the repository files to your web server (PHP 8.0+).
 2. Open `install.php` in your browser and follow the guided setup wizard.
 
 ## License
