@@ -123,14 +123,14 @@ if ($regMode === 'closed') {
             <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; line-height: 1.45; color: #1e293b; cursor: pointer;">
                 <input type="checkbox" name="accept_forum_rules" value="1" required style="margin-top: 3px; width: 16px; height: 16px; accent-color: var(--primary, #2e6248); flex-shrink: 0;">
                 <span>
-                    Ich habe die <a href="#forum-guidelines" onclick="document.getElementById('forumGuidelinesModal').showModal(); return false;" style="color: var(--primary, #2e6248); font-weight: 700; text-decoration: underline;">Forum-Richtlinien (Netiquette)</a> gelesen und erkenne diese verbindlich an. *
+                    Ich habe die <a href="#forum-guidelines" data-open-modal="forumGuidelinesModal" style="color: var(--primary, #2e6248); font-weight: 700; text-decoration: underline;">Forum-Richtlinien (Netiquette)</a> gelesen und erkenne diese verbindlich an. *
                 </span>
             </label>
 
             <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; line-height: 1.45; color: #1e293b; cursor: pointer;">
                 <input type="checkbox" name="accept_privacy_dsgvo" value="1" required style="margin-top: 3px; width: 16px; height: 16px; accent-color: var(--primary, #2e6248); flex-shrink: 0;">
                 <span>
-                    Ich habe die <a href="#datenschutz" onclick="event.preventDefault(); event.stopPropagation(); document.getElementById('forumPrivacyModal').showModal(); return false;" style="color: var(--primary, #2e6248); font-weight: 700; text-decoration: underline;">Datenschutzrichtlinien</a> zur Kenntnis genommen und stimme der Speicherung und Verarbeitung meiner personenbezogenen Daten (Benutzername, E-Mail-Adresse, Beiträge) gemäß <strong>DSGVO (Art. 6 Abs. 1 lit. a)</strong> für die Nutzung des Forums zu. *
+                    Ich habe die <a href="#datenschutz" data-open-modal="forumPrivacyModal" style="color: var(--primary, #2e6248); font-weight: 700; text-decoration: underline;">Datenschutzrichtlinien</a> zur Kenntnis genommen und stimme der Speicherung und Verarbeitung meiner personenbezogenen Daten (Benutzername, E-Mail-Adresse, Beiträge) gemäß <strong>DSGVO (Art. 6 Abs. 1 lit. a)</strong> für die Nutzung des Forums zu. *
                 </span>
             </label>
         </div>
@@ -156,13 +156,13 @@ if ($regMode === 'closed') {
             <span class="material-icons" style="color: var(--primary, #2e6248);">gavel</span>
             <span>Forum-Richtlinien &amp; Netiquette</span>
         </h3>
-        <button type="button" onclick="this.closest('dialog').close()" style="background: transparent; border: none; cursor: pointer; color: #64748b; display: flex;">
+        <button type="button" data-close-modal style="background: transparent; border: none; cursor: pointer; color: #64748b; display: flex;">
             <span class="material-icons">close</span>
         </button>
     </div>
     <div style="padding: 22px; font-size: 13.5px; line-height: 1.65; color: #334155; max-height: 60vh; overflow-y: auto; white-space: pre-line;"><?= htmlspecialchars($forumGuidelines) ?></div>
     <div style="padding: 14px 22px; background: #f8fafc; border-top: 1px solid #e2e8f0; text-align: right;">
-        <button type="button" class="kunena-btn-primary" onclick="this.closest('dialog').close()" style="cursor: pointer;">Verstanden &amp; Schließen</button>
+        <button type="button" class="kunena-btn-primary" data-close-modal style="cursor: pointer;">Verstanden &amp; Schließen</button>
     </div>
 </dialog>
 
@@ -173,15 +173,63 @@ if ($regMode === 'closed') {
             <span class="material-icons" style="color: var(--primary, #2e6248);">shield</span>
             <span>Datenschutzrichtlinien (DSGVO)</span>
         </h3>
-        <button type="button" onclick="this.closest('dialog').close()" style="background: transparent; border: none; cursor: pointer; color: #64748b; display: flex;">
+        <button type="button" data-close-modal style="background: transparent; border: none; cursor: pointer; color: #64748b; display: flex;">
             <span class="material-icons">close</span>
         </button>
     </div>
     <div style="padding: 22px; font-size: 13.5px; line-height: 1.65; color: #334155; max-height: 60vh; overflow-y: auto;"><?= $privacyPolicyHtml ?></div>
     <div style="padding: 14px 22px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
-        <button type="button" class="kunena-btn-secondary" style="cursor: pointer;" onclick="this.closest('dialog').close(); var t = document.getElementById('menu-toggle-impressum'); if (t) { t.checked = true; } if (typeof switchLegalTab === 'function') { switchLegalTab('datenschutz'); }">
+        <button type="button" id="openLegalPrivacyBtn" class="kunena-btn-secondary" style="cursor: pointer;">
             <span class="material-icons" style="font-size: 16px;">open_in_new</span> Impressum &amp; Datenschutz öffnen
         </button>
-        <button type="button" class="kunena-btn-primary" onclick="this.closest('dialog').close()" style="cursor: pointer;">Verstanden &amp; Schließen</button>
+        <button type="button" class="kunena-btn-primary" data-close-modal style="cursor: pointer;">Verstanden &amp; Schließen</button>
     </div>
 </dialog>
+
+<?php
+$cspNonce = class_exists('SecurityManager') && method_exists('SecurityManager', 'getCspNonce')
+    ? SecurityManager::getCspNonce()
+    : '';
+$nonceAttr = $cspNonce !== '' ? ' nonce="' . htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') . '"' : '';
+?>
+<script<?= $nonceAttr ?>>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-open-modal]').forEach(function (trigger) {
+        trigger.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            var modalId = this.getAttribute('data-open-modal');
+            var dialog = document.getElementById(modalId);
+            if (dialog && typeof dialog.showModal === 'function') {
+                dialog.showModal();
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var dialog = this.closest('dialog');
+            if (dialog) {
+                dialog.close();
+            }
+        });
+    });
+
+    var legalBtn = document.getElementById('openLegalPrivacyBtn');
+    if (legalBtn) {
+        legalBtn.addEventListener('click', function () {
+            var dialog = this.closest('dialog');
+            if (dialog) {
+                dialog.close();
+            }
+            var toggle = document.getElementById('menu-toggle-impressum');
+            if (toggle) {
+                toggle.checked = true;
+            }
+            if (typeof switchLegalTab === 'function') {
+                switchLegalTab('datenschutz');
+            }
+        });
+    }
+});
+</script>
