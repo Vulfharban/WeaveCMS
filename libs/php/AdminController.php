@@ -25,6 +25,7 @@ require_once __DIR__ . '/storage/StorageManager.php';
 require_once __DIR__ . '/RevisionManager.php';
 require_once __DIR__ . '/ApiTokenManager.php';
 require_once __DIR__ . '/WebhookManager.php';
+require_once __DIR__ . '/GalleryHelper.php';
 
 class AdminController {
 
@@ -198,6 +199,8 @@ class AdminController {
                 break;
 
             case 'add_past_course_image':
+            case 'edit_past_course_image':
+            case 'reorder_past_courses':
             case 'delete_past_course_image':
                 self::handlePastCourseAction($action, $dataFile, $data, $success_msg, $error_msg);
                 break;
@@ -632,7 +635,9 @@ class AdminController {
         }
         $data['settings']['logo_max_height'] = $logo_max_height;
 
-        // Logo Upload
+        // Logo Upload oder Mediathek-Auswahl
+        $logo_media_url = trim((string)($_POST['logo_media_url'] ?? ''));
+        $logo_media_ext = strtolower(pathinfo($logo_media_url, PATHINFO_EXTENSION));
         if (!empty($_FILES['logo_file']['name'])) {
             $uploadedLogo = ImageUploader::uploadLogo('logo_file');
             if ($uploadedLogo) {
@@ -640,6 +645,8 @@ class AdminController {
             } else {
                 $error_msg = __a('admin.msg.logo_upload_error', 'Fehler beim Hochladen des Logos (nur SVG, PNG, WebP, JPG erlaubt).');
             }
+        } elseif ($logo_media_url !== '' && strpos($logo_media_url, '..') === false && (strpos($logo_media_url, '/images/') === 0 || strpos($logo_media_url, 'images/') === 0) && in_array($logo_media_ext, ['svg', 'png', 'jpg', 'jpeg', 'webp', 'gif'], true)) {
+            $data['settings']['logo_image'] = ltrim($logo_media_url, '/');
         } elseif (!empty($_POST['delete_logo'])) {
             $data['settings']['logo_image'] = '';
         }
@@ -741,7 +748,9 @@ class AdminController {
         }
         $data['settings']['logo_max_height'] = $logo_max_height;
 
-        // Logo Upload
+        // Logo Upload oder Mediathek-Auswahl
+        $logo_media_url = trim((string)($_POST['logo_media_url'] ?? ''));
+        $logo_media_ext = strtolower(pathinfo($logo_media_url, PATHINFO_EXTENSION));
         if (!empty($_FILES['logo_file']['name'])) {
             $uploadedLogo = ImageUploader::uploadLogo('logo_file');
             if ($uploadedLogo) {
@@ -749,6 +758,8 @@ class AdminController {
             } else {
                 $error_msg = __a('admin.msg.logo_upload_error', 'Fehler beim Hochladen des Logos (nur SVG, PNG, WebP, JPG erlaubt).');
             }
+        } elseif ($logo_media_url !== '' && strpos($logo_media_url, '..') === false && (strpos($logo_media_url, '/images/') === 0 || strpos($logo_media_url, 'images/') === 0) && in_array($logo_media_ext, ['svg', 'png', 'jpg', 'jpeg', 'webp', 'gif'], true)) {
+            $data['settings']['logo_image'] = ltrim($logo_media_url, '/');
         } elseif (!empty($_POST['delete_logo'])) {
             $data['settings']['logo_image'] = '';
         }
@@ -1496,6 +1507,7 @@ class AdminController {
 
         $text_keys = [
             'hero_title', 'hero_subtitle', 'about_title', 'about_text',
+            'about_image', 'about_image_align', 'about_image_size',
             'custom_text_title', 'custom_text_body',
             'gallery_title', 'gallery_subtitle', 'courses_title', 'courses_subtitle',
             'past_courses_title', 'past_courses_subtitle', 'blog_title', 'blog_subtitle',
@@ -1858,6 +1870,12 @@ class AdminController {
             $title = $_POST['title'] ?? '';
             $date_string = $_POST['date_string'] ?? '';
             $time = $_POST['time'] ?? '10:00 - 16:00 Uhr';
+            $date_mode = in_array($_POST['date_mode'] ?? 'single', ['single', 'range', 'month'], true) ? $_POST['date_mode'] : 'single';
+            $start_date = trim((string)($_POST['start_date'] ?? ''));
+            $end_date = trim((string)($_POST['end_date'] ?? ''));
+            $display_month = trim((string)($_POST['display_month'] ?? ''));
+            $time_start = trim((string)($_POST['time_start'] ?? ''));
+            $time_end = trim((string)($_POST['time_end'] ?? ''));
             $location = $_POST['location'] ?? 'Atelier-Werkstatt, Musterstraße 12, 12345 Musterstadt';
             $description = $_POST['description'] ?? '';
             $price = $_POST['price'] ?? '85 €';
@@ -1907,7 +1925,13 @@ class AdminController {
                     'id' => $next_id,
                     'title' => $title,
                     'date_string' => $date_string,
+                    'date_mode' => $date_mode,
+                    'start_date' => $start_date,
+                    'end_date' => $end_date,
+                    'display_month' => $display_month,
                     'time' => $time,
+                    'time_start' => $time_start,
+                    'time_end' => $time_end,
                     'location' => $location,
                     'description' => $description,
                     'price' => $price,
@@ -1932,7 +1956,13 @@ class AdminController {
                 if ($c['id'] === $id) {
                     $c['title'] = $_POST['title'] ?? '';
                     $c['date_string'] = $_POST['date_string'] ?? '';
+                    $c['date_mode'] = in_array($_POST['date_mode'] ?? 'single', ['single', 'range', 'month'], true) ? $_POST['date_mode'] : 'single';
+                    $c['start_date'] = trim((string)($_POST['start_date'] ?? ''));
+                    $c['end_date'] = trim((string)($_POST['end_date'] ?? ''));
+                    $c['display_month'] = trim((string)($_POST['display_month'] ?? ''));
                     $c['time'] = $_POST['time'] ?? '10:00 - 16:00 Uhr';
+                    $c['time_start'] = trim((string)($_POST['time_start'] ?? ''));
+                    $c['time_end'] = trim((string)($_POST['time_end'] ?? ''));
                     $c['location'] = $_POST['location'] ?? 'Atelier-Werkstatt, Musterstraße 12, 12345 Musterstadt';
                     $c['description'] = $_POST['description'] ?? '';
                     $c['price'] = $_POST['price'] ?? '';
@@ -2008,8 +2038,12 @@ class AdminController {
      * Verarbeitet Impressionen vergangener Workshops (Foto-Upload und Löschung).
      */
     protected static function handlePastCourseAction(string $action, string $dataFile, array &$data, string &$success_msg, string &$error_msg): void {
+        $items = GalleryHelper::normalizeItems($data['past_courses'] ?? []);
+
         if ($action === 'add_past_course_image') {
             $past_media_url = trim($_POST['past_media_url'] ?? '');
+            $title = trim((string)($_POST['title'] ?? ''));
+            $description = trim((string)($_POST['description'] ?? ''));
             $image_path = '';
             if ($past_media_url !== '' && strpos($past_media_url, '..') === false && (strpos($past_media_url, '/images/') === 0 || strpos($past_media_url, 'images/') === 0)) {
                 $image_path = '/' . ltrim($past_media_url, '/');
@@ -2017,7 +2051,22 @@ class AdminController {
                 $image_path = ImageUploader::upload('past_image', $data);
             }
             if (!empty($image_path)) {
-                $data['past_courses'][] = $image_path;
+                $nextId = 1;
+                $maxOrder = 0;
+                foreach ($items as $it) {
+                    if ((int)$it['id'] >= $nextId) $nextId = (int)$it['id'] + 1;
+                    if ((int)$it['sort_order'] > $maxOrder) $maxOrder = (int)$it['sort_order'];
+                }
+                $items[] = [
+                    'id' => $nextId,
+                    'title' => $title,
+                    'description' => $description,
+                    'image' => $image_path,
+                    'category' => '',
+                    'sort_order' => $maxOrder + 1,
+                    'translations' => []
+                ];
+                $data['past_courses'] = $items;
                 if (save_data($dataFile, $data)) {
                     $success_msg = __a('admin.msg.past_course_img_uploaded', 'Bild vergangener Kurse erfolgreich hinzugefügt!');
                 } else {
@@ -2026,22 +2075,63 @@ class AdminController {
             } else {
                 $error_msg = __a('admin.msg.img_upload_error', 'Bitte ein Bild aus der Mediathek wählen oder eine Datei hochladen.');
             }
+        } elseif ($action === 'edit_past_course_image') {
+            $id = (int)($_POST['id'] ?? 0);
+            $title = trim((string)($_POST['title'] ?? ''));
+            $description = trim((string)($_POST['description'] ?? ''));
+            $past_media_url = trim($_POST['past_media_url'] ?? '');
+            $new_image = '';
+            if ($past_media_url !== '' && strpos($past_media_url, '..') === false && (strpos($past_media_url, '/images/') === 0 || strpos($past_media_url, 'images/') === 0)) {
+                $new_image = '/' . ltrim($past_media_url, '/');
+            } elseif (!empty($_FILES['past_image']['name'])) {
+                $new_image = ImageUploader::upload('past_image', $data);
+            }
+            $found = false;
+            foreach ($items as &$it) {
+                if ((int)$it['id'] === $id) {
+                    $it['title'] = $title;
+                    $it['description'] = $description;
+                    if ($new_image !== '') {
+                        $it['image'] = $new_image;
+                    }
+                    $found = true;
+                    break;
+                }
+            }
+            unset($it);
+            if ($found) {
+                $data['past_courses'] = $items;
+                save_data($dataFile, $data);
+                $success_msg = 'Kursimpression erfolgreich aktualisiert!';
+            } else {
+                $error_msg = __a('admin.msg.img_not_found', 'Bild nicht in der Liste gefunden.');
+            }
+        } elseif ($action === 'reorder_past_courses') {
+            $orders = $_POST['order'] ?? [];
+            foreach ($items as &$it) {
+                if (isset($orders[$it['id']])) {
+                    $it['sort_order'] = (int)$orders[$it['id']];
+                }
+            }
+            unset($it);
+            usort($items, fn($a, $b) => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+            $data['past_courses'] = $items;
+            save_data($dataFile, $data);
+            $success_msg = 'Reihenfolge der Kursimpressionen aktualisiert!';
         } elseif ($action === 'delete_past_course_image') {
+            $del_id = (int)($_POST['id'] ?? 0);
             $img_path = trim($_POST['image_path'] ?? '');
             $found = false;
-            if (!isset($data['past_courses']) || !is_array($data['past_courses'])) {
-                $data['past_courses'] = [];
-            }
-            foreach ($data['past_courses'] as $idx => $path) {
-                if ($path === $img_path || ltrim((string)$path, '/\\') === ltrim($img_path, '/\\')) {
-                    unset($data['past_courses'][$idx]);
+            foreach ($items as $idx => $it) {
+                if (($del_id > 0 && (int)$it['id'] === $del_id) || ($img_path !== '' && ltrim((string)$it['image'], '/\\') === ltrim($img_path, '/\\'))) {
+                    unset($items[$idx]);
                     $found = true;
                     break;
                 }
             }
 
             if ($found) {
-                $data['past_courses'] = array_values($data['past_courses']);
+                $data['past_courses'] = array_values($items);
                 save_data($dataFile, $data);
                 $success_msg = __a('admin.msg.img_deleted', 'Bild erfolgreich gelöscht!');
             } else {

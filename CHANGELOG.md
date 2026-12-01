@@ -8,6 +8,19 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ## [Unreleased] - 01. Dezember 2026
 
+### ✨ Kurse, Impressionen-Galerie, Über-mich-Bild, Logo-Mediathek & Galerie-UX
+
+- 📅 **Kurse & Workshops – Kalender- & Uhrzeitauswahl (`admin/views/tab_courses.php`, `libs/php/AdminController.php`):**
+  - Interaktives Kalender- & Uhrzeit-Modal beim Anlegen und Bearbeiten von Kursen mit Modi **Einzelner Tag**, **Zeitraum (Tag A bis Tag B)** und **Nur Monat** (inkl. Monats-/Jahresauswahl z. B. für *März 2027*) sowie Start-/Endzeit (`time_start`, `time_end`) und Schnellvorlagen.
+- 🖼️ **Impressionen vergangener Kurse als Galerie-Modul (`libs/php/GalleryHelper.php`, `admin/views/tab_past.php`, `views/sections/past_courses.php`, `views/sections/gallery.php`):**
+  - Gemeinsame, parametrisierte Galerie-Engine (`GalleryHelper`) für Hauptgalerie und Kurs-Impressionen inkl. Abwärtskompatibilität für bestehende Bildpfade, Mediathek-Auswahl, Titel/Beschreibung, Sortierung, aktivem Galerie-Layout und Lightbox-Zoom.
+- 👤 **„Über mich“ mit Mediathek-Foto & Flow-Text (`admin/views/tab_texts.php`, `views/sections/about.php`):**
+  - Auswahl eines Fotos aus der Mediathek inkl. Ausrichtung (**Links / Rechts mit Text-Umfluss** oder **Zentriert über dem Text**) und Bildgröße (`220 px`, `320 px`, `420 px`).
+- 🏷️ **Logo aus Mediathek auswählen (`admin/views/tab_design.php`, `libs/php/AdminController.php`):**
+  - Im Design-Tab kann ein bestehendes SVG-, PNG- oder JPG-Logo nun direkt aus der Mediathek gewählt werden (zusätzlich zum direkten Datei-Upload).
+- 🗂️ **Zentriertes Galerie-Edit-Modal (`admin/views/tab_gallery.php`):**
+  - Klick auf „Bearbeiten“ öffnet ein zentriertes Overlay-Modal über der aktuellen Scroll-Position (inkl. Mediathek-Auswahl, Upload, Texten, Kategorie & Sprach-Tabs), ohne dass die kompakten Bilderboxen größer werden oder die Seite nach oben springt.
+
 ### 🔧 Forum, E-Mail-Verifizierung & CSP-Fixes (`weave-forum`, `weave-forum-users`)
 
 - 🔐 **Zweistufige E-Mail-Bestätigung (`plugins/weave-forum-users/plugin.php`, `ForumUserManager.php`, `views/login.php`):**

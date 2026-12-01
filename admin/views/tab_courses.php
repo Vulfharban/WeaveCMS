@@ -88,11 +88,27 @@ $cur_safety_ack = !isset($data['settings']['course_safety_require_ack']) || !emp
                             </div>
                             <div class="form-group">
                                 <label><?php echo __a('admin.courses.field_date', 'Datum:'); ?> *</label>
-                                <input type="text" name="date_string" class="form-control" placeholder="<?php echo htmlspecialchars(__a('admin.courses.placeholder_date', 'z. B. Samstag, 15. November 2026')); ?>" required>
+                                <input type="hidden" name="date_mode" id="add_course_date_mode" value="single">
+                                <input type="hidden" name="start_date" id="add_course_start_date" value="">
+                                <input type="hidden" name="end_date" id="add_course_end_date" value="">
+                                <input type="hidden" name="display_month" id="add_course_display_month" value="">
+                                <div style="display:flex; gap:6px; align-items:center;">
+                                    <input type="text" name="date_string" id="add_course_date_string" class="form-control" placeholder="<?php echo htmlspecialchars(__a('admin.courses.placeholder_date', 'z. B. Samstag, 15. November 2026')); ?>" required style="margin-bottom:0; flex:1;">
+                                    <button type="button" class="btn btn-outline" onclick="openCourseDateTimePicker('add_course')" title="Kalender öffnen" style="padding:8px 11px; flex-shrink:0; display:inline-flex; align-items:center; gap:4px;">
+                                        <span class="material-icons" style="font-size:18px;">calendar_month</span>
+                                    </button>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label><?php echo __a('admin.courses.field_time', 'Uhrzeit:'); ?> *</label>
-                                <input type="text" name="time" class="form-control" placeholder="<?php echo htmlspecialchars(__a('admin.courses.placeholder_time', 'z. B. 10:00 – 16:00 Uhr')); ?>" value="10:00 – 16:00 Uhr" required>
+                                <input type="hidden" name="time_start" id="add_course_time_start" value="10:00">
+                                <input type="hidden" name="time_end" id="add_course_time_end" value="16:00">
+                                <div style="display:flex; gap:6px; align-items:center;">
+                                    <input type="text" name="time" id="add_course_time" class="form-control" placeholder="<?php echo htmlspecialchars(__a('admin.courses.placeholder_time', 'z. B. 10:00 – 16:00 Uhr')); ?>" value="10:00 – 16:00 Uhr" required style="margin-bottom:0; flex:1;">
+                                    <button type="button" class="btn btn-outline" onclick="openCourseDateTimePicker('add_course', 'time')" title="Uhrzeit wählen" style="padding:8px 11px; flex-shrink:0; display:inline-flex; align-items:center; gap:4px;">
+                                        <span class="material-icons" style="font-size:18px;">schedule</span>
+                                    </button>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label><?php echo __a('admin.courses.field_location', 'Ort / Treffpunkt:'); ?> *</label>
@@ -264,13 +280,30 @@ $cur_safety_ack = !isset($data['settings']['course_safety_require_ack']) || !emp
                                                 <label><?php echo __a('admin.courses.field_title', 'Kurstitel:'); ?> * <span style="font-size:0.8rem; font-weight:normal; color:var(--text-secondary);">(<?php echo $all_languages[$primary_lang]['name'] ?? 'Hauptsprache'; ?>)</span></label>
                                                 <input type="text" name="title" class="form-control" value="<?php echo htmlspecialchars($c['title']); ?>" required>
                                             </div>
+                                            <?php $dt_prefix = 'edit_course_' . $cid; ?>
                                             <div class="form-group">
                                                 <label><?php echo __a('admin.courses.field_date', 'Datum:'); ?> *</label>
-                                                <input type="text" name="date_string" class="form-control" value="<?php echo htmlspecialchars($c['date_string']); ?>" required>
+                                                <input type="hidden" name="date_mode" id="<?php echo $dt_prefix; ?>_date_mode" value="<?php echo htmlspecialchars($c['date_mode'] ?? 'single'); ?>">
+                                                <input type="hidden" name="start_date" id="<?php echo $dt_prefix; ?>_start_date" value="<?php echo htmlspecialchars($c['start_date'] ?? ''); ?>">
+                                                <input type="hidden" name="end_date" id="<?php echo $dt_prefix; ?>_end_date" value="<?php echo htmlspecialchars($c['end_date'] ?? ''); ?>">
+                                                <input type="hidden" name="display_month" id="<?php echo $dt_prefix; ?>_display_month" value="<?php echo htmlspecialchars($c['display_month'] ?? ''); ?>">
+                                                <div style="display:flex; gap:6px; align-items:center;">
+                                                    <input type="text" name="date_string" id="<?php echo $dt_prefix; ?>_date_string" class="form-control" value="<?php echo htmlspecialchars($c['date_string']); ?>" required style="margin-bottom:0; flex:1;">
+                                                    <button type="button" class="btn btn-outline" onclick="openCourseDateTimePicker('<?php echo $dt_prefix; ?>')" title="Kalender öffnen" style="padding:8px 11px; flex-shrink:0; display:inline-flex; align-items:center; gap:4px;">
+                                                        <span class="material-icons" style="font-size:18px;">calendar_month</span>
+                                                    </button>
+                                                </div>
                                             </div>
                                             <div class="form-group">
                                                 <label><?php echo __a('admin.courses.field_time', 'Uhrzeit:'); ?> *</label>
-                                                <input type="text" name="time" class="form-control" value="<?php echo htmlspecialchars($c['time'] ?? '10:00 – 16:00 Uhr'); ?>" required>
+                                                <input type="hidden" name="time_start" id="<?php echo $dt_prefix; ?>_time_start" value="<?php echo htmlspecialchars($c['time_start'] ?? ''); ?>">
+                                                <input type="hidden" name="time_end" id="<?php echo $dt_prefix; ?>_time_end" value="<?php echo htmlspecialchars($c['time_end'] ?? ''); ?>">
+                                                <div style="display:flex; gap:6px; align-items:center;">
+                                                    <input type="text" name="time" id="<?php echo $dt_prefix; ?>_time" class="form-control" value="<?php echo htmlspecialchars($c['time'] ?? '10:00 – 16:00 Uhr'); ?>" required style="margin-bottom:0; flex:1;">
+                                                    <button type="button" class="btn btn-outline" onclick="openCourseDateTimePicker('<?php echo $dt_prefix; ?>', 'time')" title="Uhrzeit wählen" style="padding:8px 11px; flex-shrink:0; display:inline-flex; align-items:center; gap:4px;">
+                                                        <span class="material-icons" style="font-size:18px;">schedule</span>
+                                                    </button>
+                                                </div>
                                             </div>
                                             <div class="form-group">
                                                 <label><?php echo __a('admin.courses.field_location', 'Ort / Treffpunkt:'); ?> *</label>
@@ -527,4 +560,305 @@ $cur_safety_ack = !isset($data['settings']['course_safety_require_ack']) || !emp
                 activeBtn.classList.add('btn-primary');
             }
         }
+
+        // ─── Kurs-Kalender & Uhrzeit-Picker ───
+        let CDT_PREFIX = null;
+        let CDT_MODE = 'single';
+        let CDT_VIEW_YEAR = new Date().getFullYear();
+        let CDT_VIEW_MONTH = new Date().getMonth();
+        let CDT_START = '';
+        let CDT_END = '';
+        const CDT_MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+        const CDT_DAYS = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+
+        function cdtPad(n) { return String(n).padStart(2, '0'); }
+        function cdtIso(y, m, d) { return `${y}-${cdtPad(m + 1)}-${cdtPad(d)}`; }
+        function cdtParseIso(s) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((s || '').trim());
+            if (!m) return null;
+            return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        }
+
+        function openCourseDateTimePicker(prefix, focusSection) {
+            CDT_PREFIX = prefix;
+            const modal = document.getElementById('modal-course-datetime-picker');
+            if (!modal) return;
+            const modeEl = document.getElementById(prefix + '_date_mode');
+            const startEl = document.getElementById(prefix + '_start_date');
+            const endEl = document.getElementById(prefix + '_end_date');
+            const monEl = document.getElementById(prefix + '_display_month');
+            const tsEl = document.getElementById(prefix + '_time_start');
+            const teEl = document.getElementById(prefix + '_time_end');
+            const timeStrEl = document.getElementById(prefix + '_time');
+
+            CDT_MODE = (modeEl && modeEl.value) ? modeEl.value : 'single';
+            CDT_START = (startEl && startEl.value) ? startEl.value : '';
+            CDT_END = (endEl && endEl.value) ? endEl.value : '';
+
+            const ref = cdtParseIso(CDT_START) || (monEl && /^\d{4}-\d{2}$/.test(monEl.value) ? new Date(Number(monEl.value.slice(0, 4)), Number(monEl.value.slice(5, 7)) - 1, 1) : new Date());
+            CDT_VIEW_YEAR = ref.getFullYear();
+            CDT_VIEW_MONTH = ref.getMonth();
+
+            let ts = (tsEl && tsEl.value) ? tsEl.value : '';
+            let te = (teEl && teEl.value) ? teEl.value : '';
+            if ((!ts || !te) && timeStrEl && timeStrEl.value) {
+                const tm = timeStrEl.value.match(/(\d{1,2}:\d{2})\s*[–\-]\s*(\d{1,2}:\d{2})/);
+                if (tm) {
+                    ts = tm[1].padStart(5, '0');
+                    te = tm[2].padStart(5, '0');
+                }
+            }
+            document.getElementById('cdt-time-start').value = ts || '10:00';
+            document.getElementById('cdt-time-end').value = te || '16:00';
+
+            cdtPopulateMonthYear();
+            setCourseDateMode(CDT_MODE);
+            modal.style.display = 'flex';
+            if (focusSection === 'time') {
+                setTimeout(() => document.getElementById('cdt-time-start').focus(), 40);
+            }
+        }
+
+        function closeCourseDateTimePicker() {
+            const modal = document.getElementById('modal-course-datetime-picker');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function cdtPopulateMonthYear() {
+            const mSel = document.getElementById('cdt-month-select');
+            const ySel = document.getElementById('cdt-year-select');
+            if (mSel && !mSel.options.length) {
+                CDT_MONTHS.forEach((name, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = String(idx);
+                    opt.textContent = name;
+                    mSel.appendChild(opt);
+                });
+            }
+            if (ySel && !ySel.options.length) {
+                const baseY = new Date().getFullYear();
+                for (let y = baseY - 1; y <= baseY + 6; y++) {
+                    const opt = document.createElement('option');
+                    opt.value = String(y);
+                    opt.textContent = String(y);
+                    ySel.appendChild(opt);
+                }
+            }
+            if (mSel) mSel.value = String(CDT_VIEW_MONTH);
+            if (ySel) ySel.value = String(CDT_VIEW_YEAR);
+        }
+
+        function setCourseDateMode(mode) {
+            CDT_MODE = mode;
+            ['single', 'range', 'month'].forEach(m => {
+                const b = document.getElementById('cdt-mode-' + m);
+                if (b) {
+                    b.classList.toggle('btn-primary', m === mode);
+                    b.classList.toggle('btn-outline', m !== mode);
+                }
+            });
+            const calWrap = document.getElementById('cdt-calendar-grid-wrap');
+            const monHint = document.getElementById('cdt-month-only-hint');
+            if (calWrap) calWrap.style.display = (mode === 'month') ? 'none' : 'block';
+            if (monHint) monHint.style.display = (mode === 'month') ? 'block' : 'none';
+            if (mode === 'single' && CDT_START) CDT_END = '';
+            renderCourseCalendar();
+        }
+
+        function cdtShiftMonth(delta) {
+            CDT_VIEW_MONTH += delta;
+            if (CDT_VIEW_MONTH < 0) { CDT_VIEW_MONTH = 11; CDT_VIEW_YEAR--; }
+            if (CDT_VIEW_MONTH > 11) { CDT_VIEW_MONTH = 0; CDT_VIEW_YEAR++; }
+            cdtPopulateMonthYear();
+            renderCourseCalendar();
+        }
+
+        function cdtSelectMonthYear() {
+            const mSel = document.getElementById('cdt-month-select');
+            const ySel = document.getElementById('cdt-year-select');
+            if (mSel) CDT_VIEW_MONTH = Number(mSel.value);
+            if (ySel) CDT_VIEW_YEAR = Number(ySel.value);
+            renderCourseCalendar();
+        }
+
+        function cdtSetTimePreset(startVal, endVal) {
+            document.getElementById('cdt-time-start').value = startVal;
+            document.getElementById('cdt-time-end').value = endVal;
+            cdtUpdatePreview();
+        }
+
+        function renderCourseCalendar() {
+            const grid = document.getElementById('cdt-days-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const first = new Date(CDT_VIEW_YEAR, CDT_VIEW_MONTH, 1);
+            const startOffset = (first.getDay() + 6) % 7;
+            const daysInMonth = new Date(CDT_VIEW_YEAR, CDT_VIEW_MONTH + 1, 0).getDate();
+
+            for (let i = 0; i < startOffset; i++) {
+                const empty = document.createElement('div');
+                grid.appendChild(empty);
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const iso = cdtIso(CDT_VIEW_YEAR, CDT_VIEW_MONTH, d);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = String(d);
+                const isStart = CDT_START === iso;
+                const isEnd = CDT_END === iso;
+                const inRange = (CDT_MODE === 'range' && CDT_START && CDT_END && iso > CDT_START && iso < CDT_END);
+                btn.style.cssText = 'padding:7px 4px; border-radius:8px; border:1px solid var(--border-color); cursor:pointer; font-size:0.86rem; font-weight:600; transition:all 0.12s;';
+                if (isStart || isEnd) {
+                    btn.style.background = 'var(--primary)';
+                    btn.style.color = '#ffffff';
+                    btn.style.borderColor = 'var(--primary)';
+                } else if (inRange) {
+                    btn.style.background = 'rgba(46,98,72,0.18)';
+                    btn.style.color = 'var(--text-primary)';
+                } else {
+                    btn.style.background = 'transparent';
+                    btn.style.color = 'var(--text-primary)';
+                }
+                btn.onclick = () => {
+                    if (CDT_MODE === 'single') {
+                        CDT_START = iso;
+                        CDT_END = '';
+                    } else {
+                        if (!CDT_START || (CDT_START && CDT_END)) {
+                            CDT_START = iso;
+                            CDT_END = '';
+                        } else if (iso < CDT_START) {
+                            CDT_END = CDT_START;
+                            CDT_START = iso;
+                        } else if (iso === CDT_START) {
+                            CDT_END = '';
+                        } else {
+                            CDT_END = iso;
+                        }
+                    }
+                    renderCourseCalendar();
+                };
+                grid.appendChild(btn);
+            }
+            cdtUpdatePreview();
+        }
+
+        function cdtFormatDateLabel() {
+            if (CDT_MODE === 'month') {
+                return `${CDT_MONTHS[CDT_VIEW_MONTH]} ${CDT_VIEW_YEAR}`;
+            }
+            const s = cdtParseIso(CDT_START);
+            if (!s) return '';
+            if (CDT_MODE === 'single' || !CDT_END || CDT_END === CDT_START) {
+                return `${CDT_DAYS[s.getDay()]}, ${s.getDate()}. ${CDT_MONTHS[s.getMonth()]} ${s.getFullYear()}`;
+            }
+            const e = cdtParseIso(CDT_END);
+            if (!e) return '';
+            if (s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth()) {
+                return `${s.getDate()}. – ${e.getDate()}. ${CDT_MONTHS[s.getMonth()]} ${s.getFullYear()}`;
+            }
+            if (s.getFullYear() === e.getFullYear()) {
+                return `${s.getDate()}. ${CDT_MONTHS[s.getMonth()]} – ${e.getDate()}. ${CDT_MONTHS[e.getMonth()]} ${s.getFullYear()}`;
+            }
+            return `${s.getDate()}. ${CDT_MONTHS[s.getMonth()]} ${s.getFullYear()} – ${e.getDate()}. ${CDT_MONTHS[e.getMonth()]} ${e.getFullYear()}`;
+        }
+
+        function cdtUpdatePreview() {
+            const prev = document.getElementById('cdt-preview-text');
+            if (!prev) return;
+            const dLabel = cdtFormatDateLabel() || 'Noch kein Datum gewählt';
+            const ts = document.getElementById('cdt-time-start')?.value || '10:00';
+            const te = document.getElementById('cdt-time-end')?.value || '16:00';
+            const tLabel = `${ts} – ${te} Uhr`;
+            prev.textContent = `${dLabel} · ${tLabel}`;
+        }
+
+        function applyCourseDateTimePicker() {
+            if (!CDT_PREFIX) return;
+            const dLabel = cdtFormatDateLabel();
+            if (!dLabel) {
+                alert('Bitte wähle zuerst ein Datum im Kalender aus.');
+                return;
+            }
+            const ts = document.getElementById('cdt-time-start').value || '10:00';
+            const te = document.getElementById('cdt-time-end').value || '16:00';
+            const tLabel = `${ts} – ${te} Uhr`;
+
+            const setVal = (suffix, val) => {
+                const el = document.getElementById(CDT_PREFIX + suffix);
+                if (el) el.value = val;
+            };
+            setVal('_date_mode', CDT_MODE);
+            setVal('_start_date', CDT_MODE === 'month' ? '' : CDT_START);
+            setVal('_end_date', CDT_MODE === 'range' ? CDT_END : '');
+            setVal('_display_month', CDT_MODE === 'month' ? `${CDT_VIEW_YEAR}-${cdtPad(CDT_VIEW_MONTH + 1)}` : '');
+            setVal('_date_string', dLabel);
+            setVal('_time_start', ts);
+            setVal('_time_end', te);
+            setVal('_time', tLabel);
+            closeCourseDateTimePicker();
+        }
         </script>
+
+        <!-- MODAL: KURS KALENDER & UHRZEITAUSWAHL -->
+        <div id="modal-course-datetime-picker" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.72); z-index:3450; align-items:center; justify-content:center; backdrop-filter:blur(5px);" onclick="if(event.target===this) closeCourseDateTimePicker();">
+            <div style="background:var(--bg-card, #1e293b); border:1px solid var(--border-color); border-radius:16px; max-width:460px; width:calc(100% - 2rem); overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.35);">
+                <div style="padding:1rem 1.25rem; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="margin:0; font-size:1.05rem; color:var(--primary); display:flex; align-items:center; gap:8px;">
+                        <span class="material-icons">calendar_month</span> Termin &amp; Uhrzeit wählen
+                    </h3>
+                    <button type="button" class="btn btn-outline" onclick="closeCourseDateTimePicker()" style="padding:4px 8px;">
+                        <span class="material-icons" style="font-size:16px;">close</span>
+                    </button>
+                </div>
+                <div style="padding:1.25rem;">
+                    <div style="display:flex; gap:6px; margin-bottom:1rem; flex-wrap:wrap;">
+                        <button type="button" id="cdt-mode-single" class="btn btn-primary" onclick="setCourseDateMode('single')" style="flex:1; padding:6px 10px; font-size:0.82rem;">Einzelner Tag</button>
+                        <button type="button" id="cdt-mode-range" class="btn btn-outline" onclick="setCourseDateMode('range')" style="flex:1; padding:6px 10px; font-size:0.82rem;">Tag A bis Tag B</button>
+                        <button type="button" id="cdt-mode-month" class="btn btn-outline" onclick="setCourseDateMode('month')" style="flex:1; padding:6px 10px; font-size:0.82rem;">Nur Monat</button>
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:0.85rem;">
+                        <button type="button" class="btn btn-outline" onclick="cdtShiftMonth(-1)" style="padding:5px 9px;"><span class="material-icons" style="font-size:17px;">chevron_left</span></button>
+                        <div style="display:flex; gap:6px; flex:1; justify-content:center;">
+                            <select id="cdt-month-select" class="form-control" onchange="cdtSelectMonthYear()" style="margin:0; padding:6px 8px; font-size:0.88rem; width:auto;"></select>
+                            <select id="cdt-year-select" class="form-control" onchange="cdtSelectMonthYear()" style="margin:0; padding:6px 8px; font-size:0.88rem; width:auto;"></select>
+                        </div>
+                        <button type="button" class="btn btn-outline" onclick="cdtShiftMonth(1)" style="padding:5px 9px;"><span class="material-icons" style="font-size:17px;">chevron_right</span></button>
+                    </div>
+
+                    <div id="cdt-calendar-grid-wrap">
+                        <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; font-size:0.74rem; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">
+                            <div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div>
+                        </div>
+                        <div id="cdt-days-grid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px;"></div>
+                    </div>
+
+                    <div id="cdt-month-only-hint" style="display:none; padding:1rem; border-radius:10px; background:rgba(46,98,72,0.08); border:1px dashed var(--primary); text-align:center; font-size:0.88rem; color:var(--text-primary);">
+                        Im Kurs wird nur der ausgewählte Monat angezeigt (z. B. <strong>März 2027</strong>).
+                    </div>
+
+                    <div style="margin-top:1.1rem; padding-top:1rem; border-top:1px solid var(--border-color);">
+                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:6px; color:var(--text-secondary);">Uhrzeit (Von – Bis):</label>
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                            <input type="time" id="cdt-time-start" class="form-control" value="10:00" onchange="cdtUpdatePreview()" style="margin:0; flex:1;">
+                            <span style="color:var(--text-secondary); font-weight:700;">–</span>
+                            <input type="time" id="cdt-time-end" class="form-control" value="16:00" onchange="cdtUpdatePreview()" style="margin:0; flex:1;">
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline" onclick="cdtSetTimePreset('10:00','16:00')" style="padding:3px 8px; font-size:0.75rem;">10:00–16:00</button>
+                            <button type="button" class="btn btn-outline" onclick="cdtSetTimePreset('14:00','18:00')" style="padding:3px 8px; font-size:0.75rem;">14:00–18:00</button>
+                            <button type="button" class="btn btn-outline" onclick="cdtSetTimePreset('09:00','17:00')" style="padding:3px 8px; font-size:0.75rem;">09:00–17:00</button>
+                        </div>
+                    </div>
+
+                    <div id="cdt-preview-text" style="margin-top:0.9rem; padding:8px 10px; border-radius:8px; background:rgba(255,255,255,0.04); border:1px solid var(--border-color); font-size:0.84rem; font-weight:600; color:var(--primary); text-align:center;"></div>
+                </div>
+                <div style="padding:0.9rem 1.25rem; border-top:1px solid var(--border-color); display:flex; justify-content:flex-end; gap:8px;">
+                    <button type="button" class="btn btn-outline" onclick="closeCourseDateTimePicker()">Abbrechen</button>
+                    <button type="button" class="btn btn-primary" onclick="applyCourseDateTimePicker()">
+                        <span class="material-icons" style="font-size:17px;">check</span> Übernehmen
+                    </button>
+                </div>
+            </div>
+        </div>

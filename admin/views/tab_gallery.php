@@ -197,18 +197,19 @@ $all_languages = LanguageManager::getSupportedLanguages();
                 </div>
             </div>
 
-            <!-- ──────────────── EDIT DRAWER ──────────────── -->
-            <div id="gallery-edit-box" style="display:none; background:rgba(255,255,255,0.02); border:1px solid var(--primary); border-radius:16px; padding:2rem; margin-bottom:2.5rem; animation: fadeInTab 0.25s ease;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
-                    <h3 style="color:var(--primary); margin:0; display:flex; align-items:center; gap:8px;">
-                        <span class="material-icons">edit</span> <?php echo __a('admin.gallery.drawer_edit'); ?>
-                    </h3>
-                    <button type="button" class="btn btn-secondary" onclick="closeGalleryEditor()" style="padding:4px 10px; font-size:0.8rem;">
-                        <span class="material-icons" style="font-size:16px;">close</span> <?php echo __a('admin.gallery.drawer_close'); ?>
-                    </button>
-                </div>
+            <!-- ──────────────── ZENTRIERTES EDIT-MODAL ──────────────── -->
+            <div id="gallery-edit-box" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:3350; align-items:center; justify-content:center; padding:1rem; backdrop-filter:blur(5px);" onclick="if(event.target===this) closeGalleryEditor();">
+                <div style="background:var(--bg-card, #1e293b); border:1px solid var(--primary); border-radius:16px; max-width:680px; width:100%; max-height:90vh; overflow-y:auto; padding:2rem; box-shadow:0 24px 60px rgba(0,0,0,0.4); animation: fadeInTab 0.2s ease;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
+                        <h3 style="color:var(--primary); margin:0; display:flex; align-items:center; gap:8px;">
+                            <span class="material-icons">edit</span> <?php echo __a('admin.gallery.drawer_edit'); ?>
+                        </h3>
+                        <button type="button" class="btn btn-secondary" onclick="closeGalleryEditor()" style="padding:4px 10px; font-size:0.8rem;">
+                            <span class="material-icons" style="font-size:16px;">close</span> <?php echo __a('admin.gallery.drawer_close'); ?>
+                        </button>
+                    </div>
 
-                <form method="POST" action="" enctype="multipart/form-data" id="gallery-edit-form">
+                    <form method="POST" action="" enctype="multipart/form-data" id="gallery-edit-form">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
                     <input type="hidden" name="action" value="edit_gallery">
                     <input type="hidden" name="id" id="edit_gal_id" value="">
@@ -296,6 +297,7 @@ $all_languages = LanguageManager::getSupportedLanguages();
                         </button>
                     </div>
                 </form>
+                </div>
             </div>
 
             <!-- List and Reorder -->
@@ -342,7 +344,7 @@ $all_languages = LanguageManager::getSupportedLanguages();
                         <div style="display:flex; flex-direction:column; gap:1rem; margin-bottom: 1.5rem;">
                             <?php foreach ($data['gallery'] as $item): ?>
                                 <?php $gal_thumb = class_exists('MediaManager') ? MediaManager::getThumbUrl($item['image'] ?? '', 'thumb') : ($item['image'] ?? ''); ?>
-                                <div style="display:flex; align-items:center; gap:1rem; background:rgba(255,255,255,0.02); padding:1rem; border-radius:12px; border:1px solid var(--border-color); flex-wrap:wrap;">
+                                <div id="gal-item-<?php echo (int)$item['id']; ?>" style="display:flex; align-items:center; gap:1rem; background:rgba(255,255,255,0.02); padding:1rem; border-radius:12px; border:1px solid var(--border-color); flex-wrap:wrap;">
                                     <img src="../<?php echo htmlspecialchars(ltrim($gal_thumb, '/')); ?>" loading="lazy" decoding="async" class="preview-img" alt="">
                                     <div style="flex:1; min-width:200px;">
                                         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -419,11 +421,22 @@ $all_languages = LanguageManager::getSupportedLanguages();
         }
 
         function openGalleryEditor(item) {
-            document.getElementById('gallery-edit-box').style.display = 'block';
+            const modal = document.getElementById('gallery-edit-box');
+            if (!modal || !item) return;
             document.getElementById('edit_gal_id').value = item.id || '';
             document.getElementById('edit_gal_title').value = item.title || '';
             document.getElementById('edit_gal_desc').value = item.description || '';
             document.getElementById('edit_gal_category').value = item.category || 'Sonstiges';
+            document.getElementById('edit-gal-image-input').value = '';
+            const prev = document.getElementById('edit-gal-image-preview');
+            const lbl = document.getElementById('edit-gal-image-label');
+            const clr = document.getElementById('edit-gal-image-clear');
+            if (prev && item.image) {
+                prev.src = '../' + String(item.image).replace(/^\/+/, '');
+                prev.style.display = 'block';
+            }
+            if (lbl) lbl.textContent = item.image ? String(item.image).split('/').pop() : 'Aktuelles Bild beibehalten';
+            if (clr) clr.style.display = 'none';
 
             const tr = item.translations || {};
             activeGalLangs.forEach(al => {
@@ -436,7 +449,7 @@ $all_languages = LanguageManager::getSupportedLanguages();
             });
 
             switchGalLangTab('edit_gal', primaryGalLang);
-            document.getElementById('gallery-edit-box').scrollIntoView({ behavior: 'smooth' });
+            modal.style.display = 'flex';
         }
 
         function closeGalleryEditor() {

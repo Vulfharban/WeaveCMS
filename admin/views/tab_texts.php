@@ -351,6 +351,45 @@
                         <label><?php echo __a('admin.texts.field_about_title'); ?></label>
                         <input type="text" name="about_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['about_title'] ?? ''); ?>" required>
                     </div>
+                    <?php
+                        $cur_about_img = trim((string)($primary_texts['about_image'] ?? ''));
+                        $cur_about_align = $primary_texts['about_image_align'] ?? 'flow_left';
+                        $cur_about_size = $primary_texts['about_image_size'] ?? 'medium';
+                        $cur_about_thumb = ($cur_about_img !== '' && class_exists('MediaManager')) ? MediaManager::getThumbUrl($cur_about_img, 'thumb') : $cur_about_img;
+                        $cur_about_preview = $cur_about_thumb !== '' ? ((strpos($cur_about_thumb, 'http://') === 0 || strpos($cur_about_thumb, 'https://') === 0) ? $cur_about_thumb : '../' . ltrim($cur_about_thumb, './')) : '';
+                    ?>
+                    <div class="form-group" style="margin-bottom: 1.25rem; padding: 1rem; border: 1px dashed var(--border-color); border-radius: 12px; background: rgba(255,255,255,0.015);">
+                        <label style="display:block; margin-bottom:0.5rem;">Foto für „Über mich“ (aus Mediathek) &amp; Text-Ausrichtung</label>
+                        <input type="hidden" name="about_image" id="about-image-input" value="<?php echo htmlspecialchars($cur_about_img); ?>">
+                        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:0.85rem;">
+                            <img id="about-image-preview" src="<?php echo htmlspecialchars($cur_about_preview); ?>" alt="" style="<?php echo $cur_about_img !== '' ? 'display:block;' : 'display:none;'; ?> width:64px; height:50px; object-fit:cover; border-radius:8px; border:1px solid var(--border-color); flex-shrink:0;">
+                            <span id="about-image-label" style="font-size:0.85rem; color:var(--text-secondary);"><?php echo $cur_about_img !== '' ? htmlspecialchars(basename($cur_about_img)) : 'Kein Bild gewählt'; ?></span>
+                            <button type="button" class="btn btn-outline" style="padding:5px 12px; font-size:0.82rem; display:inline-flex; align-items:center; gap:5px;" onclick="openCourseMediaPicker('about-image')">
+                                <span class="material-icons" style="font-size:16px;">perm_media</span> Aus Mediathek wählen
+                            </button>
+                            <button type="button" id="about-image-clear" class="btn btn-outline" style="<?php echo $cur_about_img !== '' ? 'display:inline-flex;' : 'display:none;'; ?> padding:5px 10px; font-size:0.82rem; color:#ef4444; border-color:rgba(239,68,68,0.35);" onclick="clearCourseMedia('about-image')">
+                                Entfernen
+                            </button>
+                        </div>
+                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                            <div>
+                                <label style="font-size:0.82rem; color:var(--text-secondary);">Ausrichtung im Text (Flow-Text):</label>
+                                <select name="about_image_align" class="form-control" style="margin-bottom:0;">
+                                    <option value="flow_left" <?php echo ($cur_about_align === 'flow_left') ? 'selected' : ''; ?>>Links – Text umfließt Bild (Flow-Text)</option>
+                                    <option value="flow_right" <?php echo ($cur_about_align === 'flow_right') ? 'selected' : ''; ?>>Rechts – Text umfließt Bild (Flow-Text)</option>
+                                    <option value="top_center" <?php echo ($cur_about_align === 'top_center') ? 'selected' : ''; ?>>Zentriert über dem Text</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.82rem; color:var(--text-secondary);">Bildgröße:</label>
+                                <select name="about_image_size" class="form-control" style="margin-bottom:0;">
+                                    <option value="small" <?php echo ($cur_about_size === 'small') ? 'selected' : ''; ?>>Klein (220 px)</option>
+                                    <option value="medium" <?php echo ($cur_about_size === 'medium') ? 'selected' : ''; ?>>Mittel (320 px)</option>
+                                    <option value="large" <?php echo ($cur_about_size === 'large') ? 'selected' : ''; ?>>Groß (420 px)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
                     <div class="form-group" style="margin-bottom: 1.5rem;">
                         <label><?php echo __a('admin.texts.field_about_text'); ?></label>
                         <?php 

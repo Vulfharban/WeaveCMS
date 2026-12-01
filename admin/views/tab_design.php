@@ -99,10 +99,24 @@
                     </p>
 
                     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; align-items:start;">
-                        <!-- Upload & Slider -->
+                        <!-- Upload, Mediathek & Slider -->
                         <div>
+                            <div class="form-group" style="margin-bottom: 1rem; padding: 0.85rem 1rem; border: 1px dashed var(--border-color); border-radius: 10px;">
+                                <label style="font-weight:600; font-size:0.86rem; display:block; margin-bottom:6px;">Logo aus Mediathek wählen (SVG, PNG, JPG):</label>
+                                <input type="hidden" name="logo_media_url" id="design-logo-image-input" value="">
+                                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                    <img id="design-logo-image-preview" src="" alt="" style="display:none; width:44px; height:44px; object-fit:contain; border-radius:6px; border:1px solid var(--border-color); background:#fff; padding:2px;">
+                                    <span id="design-logo-image-label" style="font-size:0.82rem; color:var(--text-secondary);">Kein Mediathek-Logo gewählt</span>
+                                    <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.8rem; display:inline-flex; align-items:center; gap:5px;" onclick="openCourseMediaPicker('design-logo-image')">
+                                        <span class="material-icons" style="font-size:16px;">perm_media</span> Aus Mediathek wählen
+                                    </button>
+                                    <button type="button" id="design-logo-image-clear" class="btn btn-outline" style="display:none; padding:4px 8px; font-size:0.78rem; color:#ef4444;" onclick="clearCourseMedia('design-logo-image')">
+                                        Entfernen
+                                    </button>
+                                </div>
+                            </div>
                             <div class="form-group" style="margin-bottom: 1.25rem;">
-                                <label style="font-weight:600; font-size:0.88rem; display:block; margin-bottom:6px;"><?php echo __a('admin.design.upload_input_label', 'Neue Logo-Datei auswählen:'); ?></label>
+                                <label style="font-weight:600; font-size:0.88rem; display:block; margin-bottom:6px;"><?php echo __a('admin.design.upload_input_label', 'Oder neue Logo-Datei hochladen:'); ?></label>
                                 <input type="file" name="logo_file" id="logo_file_input" accept=".svg,.png,.webp,.jpg,.jpeg,.gif" class="form-control" onchange="previewLogoFile(this)" style="background:#fff; padding:8px 12px;">
                             </div>
 
