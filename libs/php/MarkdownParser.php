@@ -105,6 +105,73 @@ class MarkdownParser {
         }, $text);
     }
 
+    private static bool $inlineImgCssEmitted = false;
+
+    /**
+     * Wandelt [img src="..." align="left|right|center|full" size="small|medium|large" alt="..."] Shortcodes um.
+     */
+    private static function parseImageShortcodes(string $text): string {
+        if (stripos($text, '[img') === false) {
+            return $text;
+        }
+
+        $sizes = ['small' => 220, 'medium' => 320, 'large' => 420];
+        $allowedAlign = ['left', 'right', 'center', 'full'];
+
+        $result = preg_replace_callback('/\[img\s+([^\]]+)\]/i', function($m) use ($sizes, $allowedAlign) {
+            $attrs = $m[1];
+            $src = '';
+            $align = 'left';
+            $size = 'medium';
+            $alt = '';
+
+            if (preg_match('/src\s*=\s*["\']([^"\']+)["\']/i', $attrs, $sm)) {
+                $src = trim($sm[1]);
+            }
+            if ($src === '' || strpos($src, '..') !== false || preg_match('/^\s*(?:javascript|vbscript|data):/i', $src)) {
+                return '';
+            }
+            if (preg_match('/align\s*=\s*["\']?([a-z]+)["\']?/i', $attrs, $am) && in_array(strtolower($am[1]), $allowedAlign, true)) {
+                $align = strtolower($am[1]);
+            }
+            if (preg_match('/size\s*=\s*["\']?([a-z]+)["\']?/i', $attrs, $szm) && isset($sizes[strtolower($szm[1])])) {
+                $size = strtolower($szm[1]);
+            }
+            if (preg_match('/alt\s*=\s*["\']([^"\']*)["\']/i', $attrs, $alm)) {
+                $alt = trim($alm[1]);
+            }
+
+            if (strpos($src, 'http://') !== 0 && strpos($src, 'https://') !== 0) {
+                $src = (strpos($src, '/') === 0) ? '.' . $src : './' . ltrim($src, './');
+            }
+            $px = $sizes[$size] ?? 320;
+            $widthStyle = ($align === 'full') ? 'width:100%;' : 'width:' . (int)$px . 'px;';
+            $focusStyle = class_exists('MediaManager') ? MediaManager::getFocusStyle($src) : '';
+
+            return '<figure class="weave-inline-img weave-img-align-' . htmlspecialchars($align, ENT_QUOTES, 'UTF-8') . '" style="' . $widthStyle . '">'
+                 . '<img src="' . htmlspecialchars($src, ENT_QUOTES, 'UTF-8') . '" alt="' . htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') . '" loading="lazy" style="' . htmlspecialchars($focusStyle, ENT_QUOTES, 'UTF-8') . '">'
+                 . '</figure>';
+        }, $text);
+
+        if (!self::$inlineImgCssEmitted && strpos($result, 'weave-inline-img') !== false) {
+            self::$inlineImgCssEmitted = true;
+            $css = '<style>'
+                 . '.weave-inline-img{margin:0 0 1.25rem 0;max-width:100%;}'
+                 . '.weave-inline-img img{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.1);object-fit:cover;}'
+                 . '.weave-inline-img.weave-img-align-center{margin:1.25rem auto;float:none;}'
+                 . '.weave-inline-img.weave-img-align-full{width:100%!important;margin:1.25rem 0;float:none;}'
+                 . '.about-text-body h2,.about-text-body h3,.about-text-body hr{clear:both;}'
+                 . '@media(min-width:769px){'
+                 . '.weave-inline-img.weave-img-align-left{float:left;margin:0.25rem 1.75rem 1rem 0;}'
+                 . '.weave-inline-img.weave-img-align-right{float:right;margin:0.25rem 0 1rem 1.75rem;}'
+                 . '}'
+                 . '</style>';
+            $result = $css . "\n" . $result;
+        }
+
+        return $result;
+    }
+
     /**
      * Konvertiert Markdown in sicheren HTML-Code.
      * @param string|null $text
@@ -124,11 +191,14 @@ class MarkdownParser {
         // 0c. Box-Shortcodes [box] in Box-Markup umwandeln
         $text = self::parseBoxShortcodes($text);
 
+        // 0d. Inline-Bild-Shortcodes [img ...] umwandeln
+        $text = self::parseImageShortcodes($text);
+
         // 1. Sichere HTML-Tags extrahieren und durch typisierte Platzhalter schützen (Block vs. Inline)
         $htmlTokens = [];
         $tokenIndex = 0;
         
-        $blockTags = 'div|p|hr|h[1-6]|table|thead|tbody|tfoot|tr|th|td|ul|ol|li|blockquote|pre|svg|path|symbol|use';
+        $blockTags = 'div|p|hr|h[1-6]|table|thead|tbody|tfoot|tr|th|td|ul|ol|li|blockquote|pre|figure|figcaption|style|svg|path|symbol|use';
         $inlineTags = 'span|a|button|br|img|strong|b|em|i|u|s|small|code';
         
         $text = preg_replace_callback('/<(\/?(?:' . $blockTags . '|' . $inlineTags . ')\b[^>]*)>/is', function($matches) use (&$htmlTokens, &$tokenIndex, $blockTags) {

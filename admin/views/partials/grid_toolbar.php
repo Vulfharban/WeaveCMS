@@ -84,6 +84,11 @@ $grid_icon_layouts = [
         <?php endforeach; ?>
     </span>
 
+    <!-- Bild aus Mediathek an Cursor-Position einfügen -->
+    <button type="button" onclick="openInlineImageInserter('<?php echo $tb_id; ?>')" class="btn btn-secondary" title="Bild aus Mediathek an Cursor-Position einfügen" style="padding:4px 9px; font-size:0.8rem; border-radius:8px; display:inline-flex; align-items:center; gap:4px;">
+        <span class="material-icons" style="font-size:16px;">add_photo_alternate</span> Bild
+    </button>
+
     <!-- Block-Vorlagen -->
     <select onchange="insertUniversalSnippet(this, 'preset', '<?php echo $tb_id; ?>')" class="form-control" style="width:auto; padding:4px 8px; font-size:0.8rem; border-radius:8px; cursor:pointer;" title="<?php echo htmlspecialchars(__a('admin.pages.toolbar_preset_style', 'Fertige Vorlage einfügen')); ?>">
         <option value=""><?php echo __a('admin.pages.toolbar_preset_style', 'Vorlage...'); ?></option>

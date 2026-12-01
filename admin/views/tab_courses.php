@@ -814,7 +814,102 @@ $cur_safety_ack = !isset($data['settings']['course_safety_require_ack']) || !emp
             setVal('_time', tLabel);
             closeCourseDateTimePicker();
         }
+
+        // ─── Inline-Bild in Textfelder (Über mich, Freitext, Seiten, Blog) einfügen ───
+        let INLINE_IMG_TARGET_ID = '';
+        function openInlineImageInserter(targetId) {
+            INLINE_IMG_TARGET_ID = targetId || '';
+            const modal = document.getElementById('modal-inline-image-inserter');
+            if (!modal) return;
+            clearCourseMedia('inline-md-image');
+            const altEl = document.getElementById('inline-md-image-alt');
+            if (altEl) altEl.value = '';
+            modal.style.display = 'flex';
+        }
+        function closeInlineImageInserter() {
+            const modal = document.getElementById('modal-inline-image-inserter');
+            if (modal) modal.style.display = 'none';
+        }
+        function insertInlineImageShortcode() {
+            const src = (document.getElementById('inline-md-image-input')?.value || '').trim();
+            if (!src) {
+                alert('Bitte wähle zuerst ein Bild aus der Mediathek aus.');
+                return;
+            }
+            const align = document.getElementById('inline-md-image-align')?.value || 'left';
+            const size = document.getElementById('inline-md-image-size')?.value || 'medium';
+            const alt = (document.getElementById('inline-md-image-alt')?.value || '').replace(/"/g, "'").trim();
+            const tag = `[img src="${src}" align="${align}" size="${size}" alt="${alt}"]`;
+
+            const ta = INLINE_IMG_TARGET_ID ? document.getElementById(INLINE_IMG_TARGET_ID) : document.activeElement;
+            if (ta && typeof ta.value === 'string') {
+                const start = ta.selectionStart ?? ta.value.length;
+                const end = ta.selectionEnd ?? ta.value.length;
+                ta.value = ta.value.slice(0, start) + tag + '\n' + ta.value.slice(end);
+                ta.focus();
+                ta.selectionStart = ta.selectionEnd = start + tag.length + 1;
+            }
+            closeInlineImageInserter();
+        }
         </script>
+
+        <!-- MODAL: INLINE-BILD AUS MEDIATHEK IN TEXT EINFÜGEN -->
+        <div id="modal-inline-image-inserter" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:3360; align-items:center; justify-content:center; padding:1rem; backdrop-filter:blur(5px);" onclick="if(event.target===this) closeInlineImageInserter();">
+            <div style="background:var(--bg-card, #1e293b); border:1px solid var(--border-color); border-radius:16px; max-width:480px; width:100%; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.4);">
+                <div style="padding:1rem 1.25rem; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="margin:0; font-size:1.05rem; color:var(--primary); display:flex; align-items:center; gap:8px;">
+                        <span class="material-icons">add_photo_alternate</span> Bild an Cursor-Position einfügen
+                    </h3>
+                    <button type="button" class="btn btn-outline" onclick="closeInlineImageInserter()" style="padding:4px 8px;">
+                        <span class="material-icons" style="font-size:16px;">close</span>
+                    </button>
+                </div>
+                <div style="padding:1.25rem; display:flex; flex-direction:column; gap:1rem;">
+                    <div style="padding:0.85rem; border:1px dashed var(--border-color); border-radius:10px;">
+                        <input type="hidden" id="inline-md-image-input" value="">
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <img id="inline-md-image-preview" src="" alt="" style="display:none; width:56px; height:44px; object-fit:cover; border-radius:6px; border:1px solid var(--border-color);">
+                            <span id="inline-md-image-label" style="font-size:0.84rem; color:var(--text-secondary);">Kein Bild gewählt</span>
+                            <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.82rem; display:inline-flex; align-items:center; gap:5px;" onclick="openCourseMediaPicker('inline-md-image')">
+                                <span class="material-icons" style="font-size:16px;">perm_media</span> Aus Mediathek wählen
+                            </button>
+                            <button type="button" id="inline-md-image-clear" class="btn btn-outline" style="display:none; padding:4px 8px; font-size:0.78rem; color:#ef4444;" onclick="clearCourseMedia('inline-md-image')">
+                                Entfernen
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid" style="grid-template-columns:1fr 1fr; gap:0.85rem;">
+                        <div>
+                            <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Ausrichtung:</label>
+                            <select id="inline-md-image-align" class="form-control" style="margin:0;">
+                                <option value="left">Links (Flow-Text)</option>
+                                <option value="right">Rechts (Flow-Text)</option>
+                                <option value="center">Zentriert</option>
+                                <option value="full">Volle Breite</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Größe:</label>
+                            <select id="inline-md-image-size" class="form-control" style="margin:0;">
+                                <option value="small">Klein (220 px)</option>
+                                <option value="medium" selected>Mittel (320 px)</option>
+                                <option value="large">Groß (420 px)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Bildbeschreibung / Alt-Text (optional):</label>
+                        <input type="text" id="inline-md-image-alt" class="form-control" placeholder="z. B. Weidenkorb beim Flechten" style="margin:0;">
+                    </div>
+                </div>
+                <div style="padding:0.9rem 1.25rem; border-top:1px solid var(--border-color); display:flex; justify-content:flex-end; gap:8px;">
+                    <button type="button" class="btn btn-outline" onclick="closeInlineImageInserter()">Abbrechen</button>
+                    <button type="button" class="btn btn-primary" onclick="insertInlineImageShortcode()">
+                        <span class="material-icons" style="font-size:17px;">check</span> Einfügen
+                    </button>
+                </div>
+            </div>
+        </div>
 
         <!-- MODAL: KURS KALENDER & UHRZEITAUSWAHL -->
         <div id="modal-course-datetime-picker" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.72); z-index:3450; align-items:center; justify-content:center; backdrop-filter:blur(5px);" onclick="if(event.target===this) closeCourseDateTimePicker();">
