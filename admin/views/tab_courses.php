@@ -460,7 +460,14 @@ $cur_safety_ack = !isset($data['settings']['course_safety_require_ack']) || !emp
         }
         function openCourseMediaPicker(prefix) {
             COURSE_PICKER_PREFIX = prefix;
-            document.getElementById('modal-course-media-picker').style.display = 'flex';
+            const modal = document.getElementById('modal-course-media-picker');
+            if (modal) {
+                if (modal.parentElement !== document.body) {
+                    document.body.appendChild(modal);
+                }
+                modal.style.zIndex = '9999';
+                modal.style.display = 'flex';
+            }
             fetch('index.php?action=get_media&filter=images&sort=date_desc')
                 .then(r => r.json())
                 .then(res => {
