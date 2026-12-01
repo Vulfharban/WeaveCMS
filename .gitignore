@@ -31,6 +31,7 @@ data/media_meta.json
 data/api_tokens.json
 data/webhooks.json
 data/webhook_logs.json
+data/shop_invoices.json
 logs/
 
 # Uploads

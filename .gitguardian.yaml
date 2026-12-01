@@ -2,3 +2,7 @@ version: 2
 secret:
   ignored_paths:
     - "tests/**"
+    - "data/shop_invoices.json"
+  ignored_matches:
+    - name: "Auto-generated local InvoiceManager app_key in shop_invoices.json"
+      match: "ed5482e63dedfc2c5620346b6b0d85e0a3b1913f0ce22fb4a07130832f33865f"
