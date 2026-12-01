@@ -6,6 +6,22 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
+## [Unreleased] - 01. Dezember 2026
+
+### 🔧 Forum, E-Mail-Verifizierung & CSP-Fixes (`weave-forum`, `weave-forum-users`)
+
+- 🔐 **Zweistufige E-Mail-Bestätigung (`plugins/weave-forum-users/plugin.php`, `ForumUserManager.php`, `views/login.php`):**
+  - Verifizierungs-Links (`?forum_auth=verify_email&token=...`) verbrauchen das Token nicht mehr beim `GET`-Aufruf (Schutz vor automatischen E-Mail-Link-Scannern und Browser-Prefetching), sondern zeigen eine Bestätigungskarte mit Button (`POST` + CSRF-Schutz).
+- 📧 **Erneute E-Mail-Bestätigung bei Profil-Änderung (`plugins/weave-forum-users/plugin.php`, `ForumUserManager.php`, `views/profile.php`):**
+  - Bei Änderung der E-Mail-Adresse im Forum-Profil bleibt die bisherige Adresse aktiv, bis die neue Adresse (`pending_email`) über den zugesendeten Bestätigungslink verifiziert wurde.
+- 👍 **Selbst-Likes im Forum blockiert (`plugins/weave-forum/ForumManager.php`, `views/forum_topic.php`):**
+  - Eigene Beiträge können weder im Frontend noch serverseitig (`toggleLike()`) als „Hilfreich“ markiert werden.
+- 🛡️ **CSP & Barrierefreiheit / Autocomplete (`plugins/weave-forum-users/views/register.php`, `login.php`, `messages.php`, `plugins/weave-forum/views/forum_main.php`):**
+  - Verbliebene Inline-Event-Handler (`onclick`) in `messages.php` auf `data-forum-confirm` umgestellt und `data-forum-action`-Delegation in `forum_main.php` erweitert.
+  - Fehlende `autocomplete`-Attribute (`username`, `email`, `new-password`, `current-password`) in Registrierung und Login ergänzt.
+
+---
+
 ## [v1.3.5.1] - 28. November 2026
 
 ### 🚀 Release v1.3.5.1
