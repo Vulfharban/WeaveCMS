@@ -279,7 +279,8 @@ class UserManager {
         // Reine Content-Aktionen (Redakteur & Moderator erlaubt)
         $editorialActions = [
             'update_texts', 'update_impressum', 'add_gallery', 'edit_gallery', 'delete_gallery', 'reorder_gallery',
-            'add_course', 'delete_course', 'add_past_course', 'delete_past_course',
+            'add_course', 'edit_course', 'delete_course',
+            'add_past_course', 'delete_past_course', 'add_past_course_image', 'edit_past_course_image', 'reorder_past_courses', 'delete_past_course_image',
             'add_custom_page', 'update_custom_page', 'delete_custom_page',
             'add_faq', 'update_faq', 'delete_faq',
             'add_team_member', 'update_team_member', 'delete_team_member',

@@ -1525,7 +1525,11 @@ class AdminController {
         if ($target_lang === $primary_lang || empty($_POST['target_lang'])) {
             foreach ($text_keys as $k) {
                 if (isset($_POST[$k])) {
-                    $data['texts'][$k] = trim((string)$_POST[$k]);
+                    $val = trim((string)$_POST[$k]);
+                    if ($k === 'about_image' && strpos($val, '..') !== false) {
+                        $val = '';
+                    }
+                    $data['texts'][$k] = $val;
                 }
             }
         }

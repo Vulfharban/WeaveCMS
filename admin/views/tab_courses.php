@@ -514,6 +514,12 @@ $cur_safety_ack = !isset($data['settings']['course_safety_require_ack']) || !emp
             if (prev) { prev.src = '../' + relUrl; prev.style.display = 'block'; }
             if (lbl) lbl.textContent = filename;
             if (clr) clr.style.display = 'inline-flex';
+            if (COURSE_PICKER_PREFIX === 'design-logo-image') {
+                ['light', 'dark'].forEach(mode => {
+                    const imgEl = document.getElementById('preview-logo-img-' + mode);
+                    if (imgEl) imgEl.src = '../' + relUrl;
+                });
+            }
         }
         function clearCourseMedia(prefix) {
             const inp = document.getElementById(prefix + '-input');
@@ -568,6 +574,7 @@ $cur_safety_ack = !isset($data['settings']['course_safety_require_ack']) || !emp
         let CDT_VIEW_MONTH = new Date().getMonth();
         let CDT_START = '';
         let CDT_END = '';
+        let CDT_ORIG_DATE_STRING = '';
         const CDT_MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
         const CDT_DAYS = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 
@@ -578,6 +585,13 @@ $cur_safety_ack = !isset($data['settings']['course_safety_require_ack']) || !emp
             if (!m) return null;
             return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
         }
+        function cdtTryParseGermanDate(str) {
+            const m = /(\d{1,2})\.\s*([A-Za-zäöüÄÖÜ]+)\s+(\d{4})/.exec(str || '');
+            if (!m) return '';
+            const mIdx = CDT_MONTHS.findIndex(name => name.toLowerCase() === m[2].toLowerCase());
+            if (mIdx < 0) return '';
+            return cdtIso(Number(m[3]), mIdx, Number(m[1]));
+        }
 
         function openCourseDateTimePicker(prefix, focusSection) {
             CDT_PREFIX = prefix;
@@ -587,12 +601,14 @@ $cur_safety_ack = !isset($data['settings']['course_safety_require_ack']) || !emp
             const startEl = document.getElementById(prefix + '_start_date');
             const endEl = document.getElementById(prefix + '_end_date');
             const monEl = document.getElementById(prefix + '_display_month');
+            const dateStrEl = document.getElementById(prefix + '_date_string');
             const tsEl = document.getElementById(prefix + '_time_start');
             const teEl = document.getElementById(prefix + '_time_end');
             const timeStrEl = document.getElementById(prefix + '_time');
 
             CDT_MODE = (modeEl && modeEl.value) ? modeEl.value : 'single';
-            CDT_START = (startEl && startEl.value) ? startEl.value : '';
+            CDT_ORIG_DATE_STRING = (dateStrEl && dateStrEl.value) ? dateStrEl.value : '';
+            CDT_START = (startEl && startEl.value) ? startEl.value : cdtTryParseGermanDate(CDT_ORIG_DATE_STRING);
             CDT_END = (endEl && endEl.value) ? endEl.value : '';
 
             const ref = cdtParseIso(CDT_START) || (monEl && /^\d{4}-\d{2}$/.test(monEl.value) ? new Date(Number(monEl.value.slice(0, 4)), Number(monEl.value.slice(5, 7)) - 1, 1) : new Date());
@@ -775,7 +791,7 @@ $cur_safety_ack = !isset($data['settings']['course_safety_require_ack']) || !emp
 
         function applyCourseDateTimePicker() {
             if (!CDT_PREFIX) return;
-            const dLabel = cdtFormatDateLabel();
+            const dLabel = cdtFormatDateLabel() || CDT_ORIG_DATE_STRING;
             if (!dLabel) {
                 alert('Bitte wähle zuerst ein Datum im Kalender aus.');
                 return;
