@@ -156,11 +156,11 @@ class MarkdownParser {
         if (!self::$inlineImgCssEmitted && strpos($result, 'weave-inline-img') !== false) {
             self::$inlineImgCssEmitted = true;
             $css = '<style>'
-                 . '.weave-inline-img{margin:0 0 1.25rem 0;max-width:100%;}'
+                 . '.weave-inline-img{margin:0 0 1.25rem 0;max-width:100%;clear:both;}'
                  . '.weave-inline-img img{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.1);object-fit:cover;}'
                  . '.weave-inline-img.weave-img-align-center{margin:1.25rem auto;float:none;}'
                  . '.weave-inline-img.weave-img-align-full{width:100%!important;margin:1.25rem 0;float:none;}'
-                 . '.about-text-body h2,.about-text-body h3,.about-text-body hr{clear:both;}'
+                 . '.about-text-body hr{clear:both;}'
                  . '@media(min-width:769px){'
                  . '.weave-inline-img.weave-img-align-left{float:left;margin:0.25rem 1.75rem 1rem 0;}'
                  . '.weave-inline-img.weave-img-align-right{float:right;margin:0.25rem 0 1rem 1.75rem;}'
