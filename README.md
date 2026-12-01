@@ -28,12 +28,25 @@ WeaveCMS is a fast, modern and dependency-free content management system (PHP 8.
 - **31-phase development roadmap:** [`libs/docs/roadmap.md`](libs/docs/roadmap.md)
 - **Complete Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
 
-## Releases & Downloads (v1.3.5.1)
+## Releases & Downloads (v1.3.5.2)
 
-- 📦 **[WeaveCMS v1.3.5.1 Full Package](releases/weavecms-v1.3.5.1.zip)** (`releases/weavecms-v1.3.5.1.zip`, 12.83 MB) – Complete installation archive for new websites.
-- 🔄 **[WeaveCMS v1.3.5.1 Update Package](releases/update-v1.3.5.1.zip)** (`releases/update-v1.3.5.1.zip`, 1.34 MB) – Core system files for upgrading existing installations.
+- 📦 **[WeaveCMS v1.3.5.2 Full Package](releases/weavecms-v1.3.5.2.zip)** (`releases/weavecms-v1.3.5.2.zip`, 12.84 MB) – Complete installation archive for new websites.
+- 🔄 **[WeaveCMS v1.3.5.2 Update Package](releases/update-v1.3.5.2.zip)** (`releases/update-v1.3.5.2.zip`, 1.35 MB) – Core system files for upgrading existing installations.
 
 ## Changelog & Recent Updates
+
+### v1.3.5.2 (01. Dezember 2026)
+
+- 📅 **Kurse & Workshops (`tab_courses`, `AdminController`):**
+  - Interaktiver Kalender- & Uhrzeit-Picker (Einzelner Tag, Tag A bis Tag B, Nur Monat z. B. *März 2027*, Start-/Endzeit & Schnellvorlagen).
+- 🖼️ **Impressionen vergangener Kurse (`GalleryHelper`, `tab_past`, `past_courses`):**
+  - Auf gemeinsame Galerie-Engine umgestellt inkl. Mediathek-Auswahl, optionalem Titel/Beschreibung, Sortierung, Galerie-Layouts und Lightbox.
+- 👤 **„Über mich“ mit Mediathek-Foto & Flow-Text (`tab_texts`, `about`):**
+  - Foto direkt aus der Mediathek wählbar mit Links-/Rechts-Textumfluss oder zentrierter Darstellung sowie Größenwahl.
+- 🏷️ **Logo aus Mediathek & Zentriertes Galerie-Edit-Modal (`tab_design`, `tab_gallery`, `admin.js`):**
+  - SVG/PNG/JPG-Logos direkt aus der Mediathek wählbar; Galerie-Bearbeitung als mittiges Overlay-Modal inkl. Beibehaltung der Scroll-Position nach dem Speichern.
+- 🔐 **Forum & Verifizierung (`weave-forum`, `weave-forum-users`):**
+  - Zweistufige E-Mail-Bestätigung (Schutz vor Mail-Link-Scannern), erneute Bestätigung bei E-Mail-Änderung im Profil, Selbst-Likes („Hilfreich“) blockiert, `autocomplete` & CSP-Fixes.
 
 ### v1.3.5.1 (28. November 2026)
 
@@ -276,7 +289,7 @@ WeaveCMS is a fast, modern and dependency-free content management system (PHP 8.
 
 ## Installation
 
-1. Download **[weavecms-v1.3.5.1.zip](releases/weavecms-v1.3.5.1.zip)** or copy the repository files to your web server (PHP 8.0+).
+1. Download **[weavecms-v1.3.5.2.zip](releases/weavecms-v1.3.5.2.zip)** or copy the repository files to your web server (PHP 8.0+).
 2. Open `install.php` in your browser and follow the guided setup wizard.
 
 ## License
