@@ -41,8 +41,8 @@ WeaveCMS is a fast, modern and dependency-free content management system (PHP 8.
   - Interaktiver Kalender- & Uhrzeit-Picker (Einzelner Tag, Tag A bis Tag B, Nur Monat z. B. *März 2027*, Start-/Endzeit & Schnellvorlagen).
 - 🖼️ **Impressionen vergangener Kurse (`GalleryHelper`, `tab_past`, `past_courses`):**
   - Auf gemeinsame Galerie-Engine umgestellt inkl. Mediathek-Auswahl, optionalem Titel/Beschreibung, Sortierung, Galerie-Layouts und Lightbox.
-- 👤 **„Über mich“ mit Mediathek-Foto & Flow-Text (`tab_texts`, `about`):**
-  - Foto direkt aus der Mediathek wählbar mit Links-/Rechts-Textumfluss oder zentrierter Darstellung sowie Größenwahl.
+- 👤 **„Über mich“ mit Mediathek-Foto & freien `[img]`-Bildern (`tab_texts`, `about`, `MarkdownParser`, `grid_toolbar`):**
+  - Foto direkt aus der Mediathek wählbar mit Links-/Rechts-Textumfluss oder zentrierter Darstellung sowie Größenwahl; zusätzlich `[img ...]`-Shortcode + Toolbar-Button für beliebig viele Bilder an der Cursor-Position.
 - 🏷️ **Logo aus Mediathek & Zentriertes Galerie-Edit-Modal (`tab_design`, `tab_gallery`, `admin.js`):**
   - SVG/PNG/JPG-Logos direkt aus der Mediathek wählbar; Galerie-Bearbeitung als mittiges Overlay-Modal inkl. Beibehaltung der Scroll-Position nach dem Speichern.
 - 🔐 **Forum & Verifizierung (`weave-forum`, `weave-forum-users`):**

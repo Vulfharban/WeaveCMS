@@ -14,8 +14,9 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
   - Interaktives Kalender- & Uhrzeit-Modal beim Anlegen und Bearbeiten von Kursen mit Modi **Einzelner Tag**, **Zeitraum (Tag A bis Tag B)** und **Nur Monat** (inkl. Monats-/Jahresauswahl z. B. für *März 2027*) sowie Start-/Endzeit (`time_start`, `time_end`) und Schnellvorlagen.
 - 🖼️ **Impressionen vergangener Kurse als Galerie-Modul (`libs/php/GalleryHelper.php`, `admin/views/tab_past.php`, `views/sections/past_courses.php`, `views/sections/gallery.php`):**
   - Gemeinsame, parametrisierte Galerie-Engine (`GalleryHelper`) für Hauptgalerie und Kurs-Impressionen inkl. Abwärtskompatibilität für bestehende Bildpfade, Mediathek-Auswahl, Titel/Beschreibung, Sortierung, aktivem Galerie-Layout und Lightbox-Zoom.
-- 👤 **„Über mich“ mit Mediathek-Foto & Flow-Text (`admin/views/tab_texts.php`, `views/sections/about.php`):**
+- 👤 **„Über mich“ mit Mediathek-Foto & Flow-Text (`tab_texts.php`, `about.php`, `MarkdownParser.php`, `grid_toolbar.php`):**
   - Auswahl eines Fotos aus der Mediathek inkl. Ausrichtung (**Links / Rechts mit Text-Umfluss** oder **Zentriert über dem Text**) und Bildgröße (`220 px`, `320 px`, `420 px`).
+  - Neuer `[img src="..." align="left|right|center|full" size="small|medium|large" alt="..."]`-Shortcode inkl. **„Bild“**-Button in der Text-Toolbar, um beliebig viele Bilder frei an der Cursor-Position (auch nebeneinander) einzufügen.
 - 🏷️ **Logo aus Mediathek auswählen (`admin/views/tab_design.php`, `libs/php/AdminController.php`):**
   - Im Design-Tab kann ein bestehendes SVG-, PNG- oder JPG-Logo nun direkt aus der Mediathek gewählt werden (zusätzlich zum direkten Datei-Upload).
 - 🗂️ **Zentriertes Galerie-Edit-Modal (`admin/views/tab_gallery.php`):**
