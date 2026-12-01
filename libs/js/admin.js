@@ -804,6 +804,40 @@ function initAdminListeners() {
         switchTab(targetTab, false);
     }
 
+    // Scroll-Position / Anchor nach Speichern in Listen (Galerie, Impressionen, Kurse) wiederherstellen
+    try {
+        const rawRestore = sessionStorage.getItem('weave_admin_restore_scroll');
+        if (rawRestore) {
+            sessionStorage.removeItem('weave_admin_restore_scroll');
+            const info = JSON.parse(rawRestore);
+            requestAnimationFrame(() => {
+                const anchorEl = info && info.anchor ? document.getElementById(info.anchor) : null;
+                if (anchorEl) {
+                    anchorEl.scrollIntoView({ behavior: 'auto', block: 'center' });
+                } else if (info && typeof info.y === 'number') {
+                    window.scrollTo(0, info.y);
+                }
+            });
+        }
+    } catch (e) {}
+
+    document.addEventListener('submit', (ev) => {
+        const form = ev.target;
+        if (!form || !form.querySelector) return;
+        const actEl = form.querySelector('input[name="action"]');
+        const act = actEl ? actEl.value : '';
+        if (['edit_gallery', 'reorder_gallery', 'delete_gallery', 'edit_past_course_image', 'reorder_past_courses', 'delete_past_course_image', 'edit_course'].includes(act)) {
+            const idEl = form.querySelector('input[name="id"]');
+            const itemId = idEl ? idEl.value : '';
+            let anchor = '';
+            if (act === 'edit_gallery' && itemId) anchor = 'gal-item-' + itemId;
+            else if (act === 'edit_past_course_image' && itemId) anchor = 'past-item-' + itemId;
+            try {
+                sessionStorage.setItem('weave_admin_restore_scroll', JSON.stringify({ anchor, y: window.scrollY }));
+            } catch (e) {}
+        }
+    });
+
     // Automatisch geöffnetes Plugin-Drawer aufrufen, falls plugin_settings übergeben wurde
     if (window.location.search) {
         const urlParams = new URLSearchParams(window.location.search);
