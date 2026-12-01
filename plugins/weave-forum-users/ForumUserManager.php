@@ -450,7 +450,7 @@ class ForumUserManager {
                 $res[$k] = !empty($raw[$k]);
             }
         }
-        foreach (['profile_location', 'profile_interests', 'profile_website'] as $strKey) {
+        foreach (['profile_location', 'profile_interests', 'profile_website', 'pending_email'] as $strKey) {
             if (array_key_exists($strKey, $raw) && is_string($raw[$strKey])) {
                 $res[$strKey] = trim($raw[$strKey]);
             }
@@ -998,7 +998,25 @@ class ForumUserManager {
     }
 
     /**
-     * Bestätigt die E-Mail-Adresse eines neuen Benutzers anhand des Bestätigungs-Tokens (Double-Opt-In).
+     * Sucht einen Benutzer anhand seines Bestätigungs-Tokens, ohne das Token zu verbrauchen.
+     */
+    public static function findUserByVerificationToken(string $token): ?array {
+        $token = trim($token);
+        if (strlen($token) < 16) {
+            return null;
+        }
+        $users = self::getAllUsers();
+        foreach ($users as $u) {
+            $uToken = trim((string)($u['verification_token'] ?? ''));
+            if ($uToken !== '' && hash_equals($uToken, $token)) {
+                return $u;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Bestätigt die E-Mail-Adresse eines neuen Benutzers oder einer E-Mail-Änderung anhand des Bestätigungs-Tokens (Double-Opt-In).
      */
     public static function verifyEmailToken(string $token, string $registrationMode = 'email_verify'): array {
         $token = trim($token);
@@ -1006,18 +1024,45 @@ class ForumUserManager {
             return ['success' => false, 'message' => 'Ungültiger oder beschädigter Bestätigungslink.'];
         }
 
-        $users = self::getAllUsers();
-        $foundUser = null;
-        foreach ($users as $u) {
-            $uToken = trim((string)($u['verification_token'] ?? ''));
-            if ($uToken !== '' && hash_equals($uToken, $token)) {
-                $foundUser = $u;
-                break;
-            }
-        }
-
+        $foundUser = self::findUserByVerificationToken($token);
         if (!$foundUser) {
             return ['success' => false, 'message' => 'Dieser Bestätigungslink ist ungültig oder wurde bereits ausgeführt.'];
+        }
+
+        $priv = self::getPrivacySettings($foundUser);
+        $pendingEmail = trim(mb_strtolower((string)($priv['pending_email'] ?? '')));
+
+        if ($pendingEmail !== '') {
+            if (!filter_var($pendingEmail, FILTER_VALIDATE_EMAIL)) {
+                return ['success' => false, 'message' => 'Die hinterlegte neue E-Mail-Adresse ist ungültig.'];
+            }
+            $existing = self::findUser($pendingEmail);
+            if ($existing && $existing['id'] !== $foundUser['id']) {
+                return ['success' => false, 'message' => 'Diese E-Mail-Adresse wird bereits von einem anderen Konto verwendet.'];
+            }
+
+            $foundUser['email'] = $pendingEmail;
+            unset($priv['pending_email']);
+            $foundUser['privacy_settings'] = $priv;
+            $foundUser['verification_token'] = '';
+            if (($foundUser['status'] ?? '') === self::STATUS_UNVERIFIED) {
+                $foundUser['status'] = self::STATUS_ACTIVE;
+            }
+
+            if (!self::saveUser($foundUser)) {
+                return ['success' => false, 'message' => 'Fehler beim Aktualisieren der E-Mail-Adresse.'];
+            }
+
+            if (class_exists('SecurityManager')) {
+                SecurityManager::logEvent('FORUM_USER_EMAIL_CHANGED', "Foren-Benutzer E-Mail-Änderung bestätigt: {$foundUser['username']} ({$pendingEmail})", 'INFO');
+            }
+
+            return [
+                'success' => true,
+                'type' => 'email_change',
+                'status' => $foundUser['status'],
+                'message' => 'Deine neue E-Mail-Adresse (' . $pendingEmail . ') wurde erfolgreich bestätigt und aktiviert!'
+            ];
         }
 
         $foundUser['verification_token'] = '';
@@ -1038,6 +1083,7 @@ class ForumUserManager {
         if ($foundUser['status'] === self::STATUS_PENDING) {
             return [
                 'success' => true,
+                'type' => 'registration',
                 'status' => 'pending',
                 'message' => 'Deine E-Mail-Adresse wurde erfolgreich bestätigt! Dein Konto wartet nun noch auf die Freigabe durch einen Administrator.'
             ];
@@ -1045,15 +1091,16 @@ class ForumUserManager {
 
         return [
             'success' => true,
+            'type' => 'registration',
             'status' => 'active',
             'message' => 'Deine E-Mail-Adresse wurde erfolgreich bestätigt! Dein Benutzerkonto ist nun freigeschaltet – du kannst dich jetzt im Forum anmelden.'
         ];
     }
 
     /**
-     * Versendet die Double-Opt-In Bestätigungs-E-Mail mit Token-Link an den neu registrierten Benutzer.
+     * Versendet die Double-Opt-In Bestätigungs-E-Mail mit Token-Link an den Benutzer.
      */
-    public static function sendVerificationEmail(array $user, string $token): array {
+    public static function sendVerificationEmail(array $user, string $token, string $targetEmail = '', bool $isEmailChange = false): array {
         $mailerFile = dirname(__DIR__, 2) . '/libs/php/Mailer.php';
         if (file_exists($mailerFile)) {
             require_once $mailerFile;
@@ -1079,11 +1126,20 @@ class ForumUserManager {
         $scriptDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/');
         $verifyUrl = $scheme . '://' . $host . $scriptDir . '/?page=forum&view=login&forum_auth=verify_email&token=' . urlencode($token);
 
+        $recipientEmail = $targetEmail !== '' ? $targetEmail : (string)($user['email'] ?? '');
         $safeUser = htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8');
         $safeBrand = htmlspecialchars($siteBrand, ENT_QUOTES, 'UTF-8');
         $safeUrl = htmlspecialchars($verifyUrl, ENT_QUOTES, 'UTF-8');
 
-        $subject = "Bitte bestätige dein Forum-Konto | {$siteBrand}";
+        $subject = $isEmailChange
+            ? "Bitte bestätige deine neue E-Mail-Adresse | {$siteBrand}"
+            : "Bitte bestätige dein Forum-Konto | {$siteBrand}";
+        $heading = $isEmailChange
+            ? "Neue E-Mail-Adresse bestätigen, {$safeUser}"
+            : "Willkommen im Forum, {$safeUser}!";
+        $introText = $isEmailChange
+            ? "du hast in deinem Profil bei <strong>{$safeBrand}</strong> eine neue E-Mail-Adresse hinterlegt. Damit diese Änderung wirksam wird, bestätige bitte deine neue E-Mail-Adresse über folgenden Button:"
+            : "Vielen Dank für deine Registrierung bei <strong>{$safeBrand}</strong>. Damit dein Benutzerkonto für die Anmeldung im Forum freigeschaltet wird, bestätige bitte deine E-Mail-Adresse über folgenden Button:";
 
         $htmlBody = <<<HTML
 <!DOCTYPE html>
@@ -1091,9 +1147,9 @@ class ForumUserManager {
 <head><meta charset="UTF-8"><title>E-Mail-Bestätigung</title></head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px; color: #0f172a;">
     <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-top: 5px solid #2e6248; border-radius: 14px; padding: 32px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);">
-        <h2 style="color: #0f172a; margin: 0 0 12px 0; font-size: 20px;">Willkommen im Forum, {$safeUser}!</h2>
+        <h2 style="color: #0f172a; margin: 0 0 12px 0; font-size: 20px;">{$heading}</h2>
         <p style="font-size: 14.5px; line-height: 1.6; color: #334155; margin: 0 0 20px 0;">
-            Vielen Dank für deine Registrierung bei <strong>{$safeBrand}</strong>. Damit dein Benutzerkonto für die Anmeldung im Forum freigeschaltet wird, bestätige bitte deine E-Mail-Adresse über folgenden Button:
+            {$introText}
         </p>
         <div style="text-align: center; margin: 28px 0;">
             <a href="{$safeUrl}" style="display: inline-block; background-color: #2e6248; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 14.5px; padding: 13px 26px; border-radius: 8px;">
@@ -1115,13 +1171,19 @@ class ForumUserManager {
 </html>
 HTML;
 
-        $textBody = "Willkommen im Forum, {$user['username']}!\n\n"
-                  . "Vielen Dank für deine Registrierung bei {$siteBrand}.\n"
-                  . "Bitte klicke auf den folgenden Link, um deine E-Mail-Adresse zu bestätigen und dein Benutzerkonto zur Anmeldung freizuschalten:\n\n"
-                  . $verifyUrl . "\n\n"
-                  . "Falls du dieses Konto nicht selbst erstellt hast, kannst du diese E-Mail ignorieren.";
+        $textBody = $isEmailChange
+            ? "Hallo {$user['username']},\n\n"
+              . "du hast in deinem Profil bei {$siteBrand} eine neue E-Mail-Adresse hinterlegt.\n"
+              . "Bitte klicke auf den folgenden Link, um deine neue E-Mail-Adresse zu bestätigen:\n\n"
+              . $verifyUrl . "\n\n"
+              . "Falls du diese Änderung nicht angefordert hast, kannst du diese E-Mail ignorieren."
+            : "Willkommen im Forum, {$user['username']}!\n\n"
+              . "Vielen Dank für deine Registrierung bei {$siteBrand}.\n"
+              . "Bitte klicke auf den folgenden Link, um deine E-Mail-Adresse zu bestätigen und dein Benutzerkonto zur Anmeldung freizuschalten:\n\n"
+              . $verifyUrl . "\n\n"
+              . "Falls du dieses Konto nicht selbst erstellt hast, kannst du diese E-Mail ignorieren.";
 
-        return SimpleMailer::send($user['email'], $subject, $htmlBody, $textBody, '', $siteBrand, $smtpConfig);
+        return SimpleMailer::send($recipientEmail, $subject, $htmlBody, $textBody, '', $siteBrand, $smtpConfig);
     }
 
     /**

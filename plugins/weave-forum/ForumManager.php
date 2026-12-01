@@ -1579,12 +1579,21 @@ class ForumManager {
             return ['success' => false, 'message' => 'Ungültige Anfrage.'];
         }
 
-        $likes = self::getPostLikes($postId);
-        $hasLiked = in_array($userId, $likes, true);
-
         if (self::isDatabase()) {
             try {
                 $pdo = self::getSqlitePdo();
+                $authorStmt = $pdo->prepare("SELECT author_id FROM weave_forum_posts WHERE id = ? LIMIT 1");
+                $authorStmt->execute([$postId]);
+                $authorId = $authorStmt->fetchColumn();
+                if ($authorId === false) {
+                    return ['success' => false, 'message' => 'Beitrag nicht gefunden.'];
+                }
+                if ((string)$authorId === $userId) {
+                    return ['success' => false, 'message' => 'Du kannst deine eigenen Beiträge nicht als hilfreich markieren.'];
+                }
+
+                $likes = self::getPostLikes($postId);
+                $hasLiked = in_array($userId, $likes, true);
                 if ($hasLiked) {
                     $stmt = $pdo->prepare("DELETE FROM weave_forum_likes WHERE post_id = ? AND user_id = ?");
                     $stmt->execute([$postId, $userId]);
@@ -1601,10 +1610,16 @@ class ForumManager {
             }
         }
 
+        $likes = self::getPostLikes($postId);
+        $hasLiked = in_array($userId, $likes, true);
+
         $data = self::loadJsonData();
         $liked = false;
         foreach ($data['posts'] as &$p) {
             if ($p['id'] === $postId) {
+                if ((string)($p['author_id'] ?? '') === $userId) {
+                    return ['success' => false, 'message' => 'Du kannst deine eigenen Beiträge nicht als hilfreich markieren.'];
+                }
                 if (!isset($p['likes']) || !is_array($p['likes'])) {
                     $p['likes'] = [];
                 }

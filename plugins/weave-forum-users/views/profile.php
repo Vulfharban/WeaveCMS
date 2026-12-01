@@ -223,6 +223,21 @@ $isOnlineHidden = ForumUserManager::isOnlineStatusHidden($currentUser);
                     <span class="material-icons">check_circle</span>
                     <span>Deine Profileinstellungen, Alias- und Privatsphäre-Optionen wurden erfolgreich gespeichert!</span>
                 </div>
+            <?php elseif ($msg === 'saved_email_pending'): ?>
+                <div style="margin-bottom:20px; padding:13px 16px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; display:flex; align-items:center; gap:10px; font-size:13.5px; font-weight:600;">
+                    <span class="material-icons">mark_email_unread</span>
+                    <span>Deine Profileinstellungen wurden gespeichert. Wir haben einen Bestätigungslink an deine neue E-Mail-Adresse gesendet – erst nach Bestätigung wird die neue Adresse aktiv.</span>
+                </div>
+            <?php elseif ($msg === 'email_verified'): ?>
+                <div style="margin-bottom:20px; padding:13px 16px; border-radius:10px; background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; display:flex; align-items:center; gap:10px; font-size:13.5px; font-weight:600;">
+                    <span class="material-icons">verified</span>
+                    <span>Deine neue E-Mail-Adresse wurde erfolgreich bestätigt und aktiviert!</span>
+                </div>
+            <?php elseif ($msg === 'email_verify_send_failed'): ?>
+                <div style="margin-bottom:20px; padding:13px 16px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; display:flex; align-items:center; gap:10px; font-size:13.5px; font-weight:600;">
+                    <span class="material-icons">error</span>
+                    <span>Die Bestätigungs-E-Mail an die neue Adresse konnte nicht versendet werden. Deine bisherige E-Mail-Adresse wurde beibehalten.</span>
+                </div>
             <?php elseif ($msg === 'invalid_email'): ?>
                 <div style="margin-bottom:20px; padding:13px 16px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; display:flex; align-items:center; gap:10px; font-size:13.5px; font-weight:600;">
                     <span class="material-icons">error</span>
@@ -315,6 +330,12 @@ $isOnlineHidden = ForumUserManager::isOnlineStatusHidden($currentUser);
                     <div class="kunena-field">
                         <label>E-Mail-Adresse (für Benachrichtigungen, Login &amp; optionale Freigabe/Kontakt):</label>
                         <input type="email" name="email" value="<?= htmlspecialchars($currentUser['email']) ?>" required class="kunena-input">
+                        <?php if (!empty($privacySettings['pending_email'])): ?>
+                            <div style="margin-top:8px; padding:8px 12px; border-radius:8px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:12.5px; display:flex; align-items:center; gap:8px;">
+                                <span class="material-icons" style="font-size:16px;">hourglass_top</span>
+                                <span>Ausstehende E-Mail-Änderung: <strong><?= htmlspecialchars($privacySettings['pending_email']) ?></strong> (wartet auf Bestätigung über den Link in der E-Mail).</span>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <div class="kunena-field">

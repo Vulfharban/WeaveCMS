@@ -457,7 +457,7 @@ dialog.kunena-dialog::backdrop {
                     $hasLiked = $currentUser ? in_array($currentUser['id'], $likes, true) : false;
                     ?>
                     <div>
-                        <?php if ($currentUser): ?>
+                        <?php if ($currentUser && !$isAuthor): ?>
                             <form method="post" action="?forum_action=toggle_like" style="margin:0; display:inline;">
                                 <input type="hidden" name="post_id" value="<?= htmlspecialchars($post['id']) ?>">
                                 <input type="hidden" name="topic_id" value="<?= htmlspecialchars($topic['id']) ?>">

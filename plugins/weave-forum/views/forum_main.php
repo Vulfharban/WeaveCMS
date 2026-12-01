@@ -1132,6 +1132,8 @@ document.addEventListener('click', function(e) {
             }
             break;
         case 'show-modal': {
+            e.preventDefault();
+            e.stopPropagation();
             const dlg = document.getElementById(el.getAttribute('data-target') || '');
             if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
             break;
@@ -1139,6 +1141,14 @@ document.addEventListener('click', function(e) {
         case 'close-dialog': {
             const dlg = el.closest('dialog');
             if (dlg && typeof dlg.close === 'function') dlg.close();
+            break;
+        }
+        case 'open-legal-privacy': {
+            const dlg = el.closest('dialog');
+            if (dlg && typeof dlg.close === 'function') dlg.close();
+            const t = document.getElementById('menu-toggle-impressum');
+            if (t) t.checked = true;
+            if (typeof switchLegalTab === 'function') switchLegalTab('datenschutz');
             break;
         }
         case 'quote-post':

@@ -206,11 +206,11 @@ $prefillSubject = trim((string)($_GET['subject'] ?? ''));
                                     <span class="material-icons" style="font-size:15px;">reply</span> Antworten
                                 </a>
                             <?php endif; ?>
-                            <form method="post" action="?forum_auth=delete_pm" style="margin:0;">
+                            <form method="post" action="?forum_auth=delete_pm" data-forum-confirm="Nachricht aus deinem Postfach entfernen?" style="margin:0;">
                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
                                 <input type="hidden" name="msg_id" value="<?= htmlspecialchars($activeMessage['id']) ?>">
                                 <input type="hidden" name="box" value="<?= htmlspecialchars($backBox) ?>">
-                                <button type="submit" class="kunena-btn-secondary" style="padding:7px 12px; font-size:12.5px; color:#dc2626; cursor:pointer;" onclick="return confirm('Nachricht aus deinem Postfach entfernen?');">
+                                <button type="submit" class="kunena-btn-secondary" style="padding:7px 12px; font-size:12.5px; color:#dc2626; cursor:pointer;">
                                     <span class="material-icons" style="font-size:15px;">delete</span> Löschen
                                 </button>
                             </form>

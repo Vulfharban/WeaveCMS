@@ -200,20 +200,37 @@ if (!empty($_GET['forum_auth'])) {
     }
     $authAction = $_GET['forum_auth'];
 
-    // E-Mail-Verifizierung via Token-Link (Double-Opt-In)
+    // E-Mail-Verifizierung via Token-Link (Double-Opt-In: GET zeigt Bestätigungsbutton, POST verbraucht das Token)
     if ($authAction === 'verify_email') {
-        global $data;
-        $cfg = PluginManager::getPluginConfig('weave-forum-users', $data ?? []);
-        $mode = $cfg['registration_mode'] ?? 'email_verify';
-        $token = trim($_GET['token'] ?? '');
-        $res = ForumUserManager::verifyEmailToken($token, $mode);
-        if ($res['success']) {
-            $_SESSION['forum_auth_success'] = $res['message'];
-        } else {
-            $_SESSION['forum_auth_error'] = $res['message'];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!empty($_POST['csrf_token']) && hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+                global $data;
+                $cfg = PluginManager::getPluginConfig('weave-forum-users', $data ?? []);
+                $mode = $cfg['registration_mode'] ?? 'email_verify';
+                $token = trim((string)($_POST['token'] ?? ''));
+                $res = ForumUserManager::verifyEmailToken($token, $mode);
+                if (!empty($res['success'])) {
+                    if (($res['type'] ?? '') === 'email_change' && ForumUserManager::getCurrentUser()) {
+                        $_SESSION['forum_profile_msg'] = 'email_verified';
+                        header('Location: ?page=forum&view=profile');
+                        exit;
+                    }
+                    $_SESSION['forum_auth_success'] = $res['message'];
+                } else {
+                    $_SESSION['forum_auth_error'] = $res['message'];
+                }
+            } else {
+                $_SESSION['forum_auth_error'] = 'Ungültige Anfrage (CSRF-Token abgelaufen). Bitte lade die Seite neu.';
+            }
+            header('Location: ?page=forum&view=login');
+            exit;
         }
-        header('Location: ?page=forum&view=login');
-        exit;
+
+        if (($_GET['page'] ?? '') !== 'forum' || ($_GET['view'] ?? '') !== 'login') {
+            $token = trim((string)($_GET['token'] ?? ''));
+            header('Location: ?page=forum&view=login&forum_auth=verify_email&token=' . urlencode($token));
+            exit;
+        }
     }
 
     // Logout
@@ -277,17 +294,32 @@ if (!empty($_GET['forum_auth'])) {
             if ($authAction === 'update_profile') {
                 $cur = ForumUserManager::getCurrentUser();
                 if ($cur) {
-                    $newEmail = trim(mb_strtolower($_POST['email'] ?? $cur['email']));
+                    $currentEmail = trim(mb_strtolower((string)($cur['email'] ?? '')));
+                    $newEmail = trim(mb_strtolower($_POST['email'] ?? $currentEmail));
                     if (!filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
                         $_SESSION['forum_profile_msg'] = 'invalid_email';
                         header('Location: ?page=forum&view=profile');
                         exit;
                     }
-                    $existing = ForumUserManager::findUser($newEmail);
-                    if ($existing && $existing['id'] !== $cur['id']) {
-                        $_SESSION['forum_profile_msg'] = 'email_taken';
-                        header('Location: ?page=forum&view=profile');
-                        exit;
+                    $emailChanged = ($newEmail !== $currentEmail);
+                    if ($emailChanged) {
+                        $existing = ForumUserManager::findUser($newEmail);
+                        if ($existing && $existing['id'] !== $cur['id']) {
+                            $_SESSION['forum_profile_msg'] = 'email_taken';
+                            header('Location: ?page=forum&view=profile');
+                            exit;
+                        }
+                        foreach (ForumUserManager::getAllUsers() as $uItem) {
+                            if (($uItem['id'] ?? '') === $cur['id']) {
+                                continue;
+                            }
+                            $uPriv = ForumUserManager::getPrivacySettings($uItem);
+                            if (mb_strtolower((string)($uPriv['pending_email'] ?? '')) === $newEmail) {
+                                $_SESSION['forum_profile_msg'] = 'email_taken';
+                                header('Location: ?page=forum&view=profile');
+                                exit;
+                            }
+                        }
                     }
 
                     // Alias-Verwaltung (für Admins und Moderatoren)
@@ -328,6 +360,7 @@ if (!empty($_GET['forum_auth'])) {
                         }
                     }
 
+                    $existingPriv = ForumUserManager::getPrivacySettings($cur);
                     $cur['privacy_settings'] = [
                         'show_role'           => !empty($_POST['priv_show_role']),
                         'show_post_count'     => !empty($_POST['priv_show_post_count']),
@@ -346,14 +379,32 @@ if (!empty($_GET['forum_auth'])) {
                         'profile_interests'   => $profileInterests,
                         'profile_website'     => $profileWebsite,
                     ];
+                    if (!empty($existingPriv['pending_email'])) {
+                        $cur['privacy_settings']['pending_email'] = $existingPriv['pending_email'];
+                    }
 
-                    $cur['email'] = $newEmail;
                     $cur['bio'] = trim($_POST['bio'] ?? '');
                     $cur['signature'] = trim($_POST['signature'] ?? '');
                     $cur['notification_email'] = !empty($_POST['notification_email']) ? 1 : 0;
-                    ForumUserManager::saveUser($cur);
-                    ForumUserManager::touchOnlineActivity($cur);
-                    $_SESSION['forum_profile_msg'] = 'saved';
+
+                    if ($emailChanged) {
+                        $verifyToken = bin2hex(random_bytes(24));
+                        $mailRes = ForumUserManager::sendVerificationEmail($cur, $verifyToken, $newEmail, true);
+                        if (empty($mailRes['success'])) {
+                            $_SESSION['forum_profile_msg'] = 'email_verify_send_failed';
+                            header('Location: ?page=forum&view=profile');
+                            exit;
+                        }
+                        $cur['privacy_settings']['pending_email'] = $newEmail;
+                        $cur['verification_token'] = $verifyToken;
+                        ForumUserManager::saveUser($cur);
+                        ForumUserManager::touchOnlineActivity($cur);
+                        $_SESSION['forum_profile_msg'] = 'saved_email_pending';
+                    } else {
+                        ForumUserManager::saveUser($cur);
+                        ForumUserManager::touchOnlineActivity($cur);
+                        $_SESSION['forum_profile_msg'] = 'saved';
+                    }
                 }
                 header('Location: ?page=forum&view=profile');
                 exit;

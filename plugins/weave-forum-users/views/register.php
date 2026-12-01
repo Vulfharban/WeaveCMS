@@ -95,26 +95,26 @@ if ($regMode === 'closed') {
         
         <div>
             <label style="display: block; font-size: 12.5px; font-weight: 700; color: #1e293b; margin-bottom: 5px;">Gewünschter Benutzername:</label>
-            <input type="text" name="username" required autofocus placeholder="z. B. Holzwurm99" pattern="^[a-zA-Z0-9_\-\.]+$" title="Buchstaben, Zahlen, Punkte, Bindestriche"
+            <input type="text" name="username" required autofocus autocomplete="username" placeholder="z. B. Holzwurm99" pattern="^[a-zA-Z0-9_\-\.]+$" title="Buchstaben, Zahlen, Punkte, Bindestriche"
                    style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
             <span style="display:block; font-size: 11px; color: #64748b; margin-top: 4px;">Mindestens 3 Zeichen. Nur Buchstaben, Zahlen, Punkte und Bindestriche.</span>
         </div>
 
         <div>
             <label style="display: block; font-size: 12.5px; font-weight: 700; color: #1e293b; margin-bottom: 5px;">E-Mail-Adresse (für Bestätigungs-Link):</label>
-            <input type="email" name="email" required placeholder="max@beispiel.de"
+            <input type="email" name="email" required autocomplete="email" placeholder="max@beispiel.de"
                    style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
         </div>
 
         <div>
             <label style="display: block; font-size: 12.5px; font-weight: 700; color: #1e293b; margin-bottom: 5px;">Passwort:</label>
-            <input type="password" name="password" required minlength="8" placeholder="Mindestens 8 Zeichen"
+            <input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Mindestens 8 Zeichen"
                    style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
         </div>
 
         <div>
             <label style="display: block; font-size: 12.5px; font-weight: 700; color: #1e293b; margin-bottom: 5px;">Passwort wiederholen:</label>
-            <input type="password" name="password_confirm" required minlength="8" placeholder="Passwort bestätigen"
+            <input type="password" name="password_confirm" required minlength="8" autocomplete="new-password" placeholder="Passwort bestätigen"
                    style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
         </div>
 
