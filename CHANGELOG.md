@@ -6,6 +6,14 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
+## [Unreleased] - 02. Dezember 2026
+
+### 💡 SMTP-Hilfe & Konfiguration (`admin/views/tab_security.php`)
+
+- ❓ **SMTP-Passwort-Hilfe (`(?)`-Icon):** Direkt neben dem Feld *„SMTP-Passwort“* zeigt ein umschaltbarer Hilfetext die Voraussetzungen für Gmail (`2FA` + 16-stelliges App-Passwort wegen `535 5.7.8`), GMX/Web.de (POP3/IMAP/SMTP-Freigabe) und reguläre Domain-Postfächer.
+
+---
+
 ## [v1.3.5.2] - 01. Dezember 2026
 
 ### ✨ Kurse, Impressionen-Galerie, Über-mich-Bild, Logo-Mediathek & Galerie-UX
