@@ -195,10 +195,23 @@
                             <input type="text" name="smtp_user" class="form-control" value="<?php echo htmlspecialchars($cur_smtp['user'] ?? ''); ?>" placeholder="z. B. kontakt@maxima-musterfrau.de">
                         </div>
                         <div class="form-group">
-                            <label><?php echo __a('admin.security.smtp_pass', 'SMTP-Passwort'); ?></label>
+                            <label style="display:flex; align-items:center; gap:6px;">
+                                <span><?php echo __a('admin.security.smtp_pass', 'SMTP-Passwort'); ?></span>
+                                <button type="button" onclick="var b=document.getElementById('smtp-pass-help-box'); b.style.display=(b.style.display==='none'?'block':'none');" title="Hilfe zu Gmail, GMX &amp; App-Passwörtern" style="background:none; border:none; padding:0; cursor:pointer; color:var(--primary); display:inline-flex; align-items:center;">
+                                    <span class="material-icons" style="font-size:18px;">help_outline</span>
+                                </button>
+                            </label>
                             <div style="position:relative;">
                                 <input type="password" id="smtp_pass" name="smtp_pass" class="form-control" placeholder="<?php echo !empty($cur_smtp['pass']) ? htmlspecialchars(__a('admin.security.smtp_pass_placeholder_saved', '•••••••• (bereits hinterlegt)')) : htmlspecialchars(__a('admin.security.smtp_pass_placeholder_empty', 'Postfach-Passwort')); ?>" style="padding-right:40px;">
                                 <span class="material-icons" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--text-secondary); cursor:pointer; font-size:18px;" onclick="toggleVisibility('smtp_pass')">visibility</span>
+                            </div>
+                            <div id="smtp-pass-help-box" style="display:none; margin-top:8px; padding:10px 12px; border-radius:10px; background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.28); font-size:0.82rem; line-height:1.5; color:var(--text-secondary);">
+                                <strong style="color:var(--text-primary); display:block; margin-bottom:4px;">💡 Hinweise zum SMTP-Passwort:</strong>
+                                <ul style="margin:0; padding-left:1.15rem;">
+                                    <li><strong>Gmail (<code>smtp.gmail.com</code>):</strong> Das normale Google-Passwort wird abgelehnt (<code>535 5.7.8</code>). Im Google-Konto die <em>Bestätigung in zwei Schritten (2FA)</em> aktivieren und unter <em>App-Passwörter</em> ein <strong>16-stelliges App-Passwort</strong> erzeugen und hier eintragen.</li>
+                                    <li><strong>GMX / Web.de:</strong> In den Postfach-Einstellungen den Zugriff per <em>POP3/IMAP/SMTP</em> für externe Programme freischalten (bei aktivem 2FA ebenfalls App-Passwort nutzen).</li>
+                                    <li><strong>Eigene Domain (IONOS, Strato, All-Inkl usw.):</strong> Reguläres Postfach-Passwort verwenden.</li>
+                                </ul>
                             </div>
                         </div>
                     </div>
