@@ -2871,6 +2871,18 @@ class AdminController {
      * Verarbeitet Aktionen für Downloads & Software (Phase 16).
      */
     public static function handleDownloadAction(string $action, string $dataFile, array &$data, string &$success_msg, string &$error_msg): void {
+        if (!empty($_POST['waf_encoded']) && $_POST['waf_encoded'] === '1') {
+            foreach ($_POST as $postKey => $postVal) {
+                if (is_string($postKey) && str_ends_with($postKey, '_b64') && is_string($postVal)) {
+                    $origKey = substr($postKey, 0, -4);
+                    $decoded = base64_decode($postVal, true);
+                    if ($decoded !== false) {
+                        $_POST[$origKey] = $decoded;
+                    }
+                }
+            }
+        }
+
         if (!isset($data['downloads']) || !is_array($data['downloads'])) {
             $data['downloads'] = [];
         }

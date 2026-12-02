@@ -713,6 +713,59 @@ $all_languages = LanguageManager::getSupportedLanguages();
             }
         }
 
+        // WAF-Schutz: Textfelder beim Absenden UTF-8-Base64-kodieren (verhindert False-Positive-Blocks durch Hoster-WAF)
+        (function() {
+            const dlForm = document.getElementById('download-form');
+            if (!dlForm) return;
+            const toBase64Utf8 = (str) => {
+                const bytes = new TextEncoder().encode(str || '');
+                let bin = '';
+                for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                return btoa(bin);
+            };
+            dlForm.addEventListener('submit', function() {
+                try {
+                    const fields = dlForm.querySelectorAll('input[name="title"], textarea[name="description"], textarea[name="features"], textarea[name="changelog"], input[name^="trans_"], textarea[name^="trans_"]');
+                    fields.forEach(el => {
+                        const fieldName = el.getAttribute('name');
+                        if (!fieldName || fieldName.endsWith('_b64')) return;
+                        let hid = dlForm.querySelector('input[type="hidden"][name="' + fieldName + '_b64"]');
+                        if (!hid) {
+                            hid = document.createElement('input');
+                            hid.type = 'hidden';
+                            hid.name = fieldName + '_b64';
+                            hid.setAttribute('data-waf-generated', '1');
+                            dlForm.appendChild(hid);
+                        }
+                        hid.value = toBase64Utf8(el.value || '');
+                        el.dataset.wafOrigName = fieldName;
+                        el.removeAttribute('name');
+                    });
+                    let flag = dlForm.querySelector('input[type="hidden"][name="waf_encoded"]');
+                    if (!flag) {
+                        flag = document.createElement('input');
+                        flag.type = 'hidden';
+                        flag.name = 'waf_encoded';
+                        flag.value = '1';
+                        flag.setAttribute('data-waf-generated', '1');
+                        dlForm.appendChild(flag);
+                    }
+                } catch (e) {
+                    dlForm.querySelectorAll('[data-waf-orig-name]').forEach(el => {
+                        el.setAttribute('name', el.dataset.wafOrigName);
+                        delete el.dataset.wafOrigName;
+                    });
+                }
+            });
+            window.addEventListener('pageshow', function() {
+                dlForm.querySelectorAll('[data-waf-orig-name]').forEach(el => {
+                    if (!el.getAttribute('name')) el.setAttribute('name', el.dataset.wafOrigName);
+                    delete el.dataset.wafOrigName;
+                });
+                dlForm.querySelectorAll('input[data-waf-generated="1"]').forEach(el => el.remove());
+            });
+        })();
+
         function openDownloadEditor() {
             document.getElementById('download-editor-box').style.display = 'block';
             document.getElementById('download-editor-title').innerHTML = '<span class="material-icons">add_circle</span> ' + <?php echo json_encode(__a('admin.downloads.drawer_new', 'Neuen Download anlegen')); ?>;
