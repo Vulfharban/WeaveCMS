@@ -96,6 +96,45 @@
                     </div>
                 </div>
 
+                <!-- ──────────────── COOKIE-HINWEIS & EINWILLIGUNGS-BANNER ──────────────── -->
+                <?php
+                    $cookieProf = class_exists('CookieConsentManager')
+                        ? CookieConsentManager::getDetectedProfile($data)
+                        : ['configured_mode' => 'auto', 'effective_mode' => 'notice', 'external_plugins' => [], 'essential_reasons' => []];
+                    $curCookieMode = $cookieProf['configured_mode'];
+                    $curCookieText = $data['settings']['cookie_banner_text'] ?? '';
+                ?>
+                <div style="background: rgba(59, 130, 246, 0.04); border: 1px solid rgba(59, 130, 246, 0.22); border-radius: 14px; padding: 1.5rem; margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.2rem; margin: 0 0 0.5rem 0; color: var(--text-primary); display:flex; align-items:center; gap:8px;">
+                        <span>🍪</span>
+                        <span><?php echo __a('admin.impressum.section_cookie', 'Cookie-Hinweis & Einwilligungs-Banner (TTDSG § 25 / DSGVO)'); ?></span>
+                    </h3>
+                    <p style="color: var(--text-secondary); font-size: 0.88rem; margin: 0 0 1rem 0;">
+                        <?php echo __a('admin.impressum.cookie_status_label', 'Erkannte Plugin-Anforderung:'); ?>
+                        <?php if (!empty($cookieProf['external_plugins'])): ?>
+                            <strong style="color: #b45309;">Opt-In erforderlich</strong> (aktive externe Integrationen: <?php echo htmlspecialchars(implode(', ', $cookieProf['external_plugins'])); ?>)
+                        <?php else: ?>
+                            <strong style="color: var(--primary);">Nur technisch notwendige Cookies</strong> (<?php echo htmlspecialchars(implode(', ', array_slice($cookieProf['essential_reasons'], 0, 4))); ?>)
+                        <?php endif; ?>
+                    </p>
+
+                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label><?php echo __a('admin.impressum.cookie_mode_label', 'Banner-Modus'); ?></label>
+                            <select name="cookie_banner_mode" class="form-control">
+                                <option value="auto" <?php echo $curCookieMode === 'auto' ? 'selected' : ''; ?>>Automatisch nach aktiven Plugins (Empfohlen)</option>
+                                <option value="notice" <?php echo $curCookieMode === 'notice' ? 'selected' : ''; ?>>Immer kompakter Hinweis (Nur technisch notwendig)</option>
+                                <option value="opt_in" <?php echo $curCookieMode === 'opt_in' ? 'selected' : ''; ?>>Immer mit Opt-In (Alle akzeptieren / Nur notwendige)</option>
+                                <option value="disabled" <?php echo $curCookieMode === 'disabled' ? 'selected' : ''; ?>>Deaktiviert (Kein Banner anzeigen)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label><?php echo __a('admin.impressum.cookie_text_label', 'Eigener Hinweistext (optional, leer = Standardtext)'); ?></label>
+                            <input type="text" name="cookie_banner_text" class="form-control" value="<?php echo htmlspecialchars($curCookieText); ?>" placeholder="Leer lassen für automatischen Text je nach Modus">
+                        </div>
+                    </div>
+                </div>
+
                 <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
                     ✉️ <?php echo __a('admin.impressum.section_email', 'E-Mail-Texte & Vorlagen'); ?>
                 </h3>

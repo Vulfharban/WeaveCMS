@@ -46,8 +46,11 @@ if (!$canReadBoard) {
     return;
 }
 
-// Aufrufe nur bei leseberechtigtem Zugriff erhöhen
-ForumManager::incrementTopicViews($topicId);
+// Aufrufe nur bei leseberechtigtem Zugriff erhöhen (einmal pro Session)
+if (ForumManager::incrementTopicViews($topicId)) {
+    $topic['views'] = (int)($topic['views'] ?? 0) + 1;
+}
+$topicViews = (int)($topic['views'] ?? 0);
 
 $page = max(1, (int)($_GET['p'] ?? 1));
 $perPage = 15;
@@ -176,6 +179,9 @@ dialog.kunena-dialog::backdrop {
             <?php endif; ?>
             <span style="font-size:12px; color:#64748b;">
                 <?= htmlspecialchars($tr('forum.topic.in_board', 'In Forum:')) ?> <a href="?page=forum&view=board&id=<?= urlencode($board['id'] ?? '') ?>" style="color:var(--primary, #2e6248); font-weight:700; text-decoration:none;"><?= htmlspecialchars($board['title'] ?? $tr('forum.nav_label', 'Forum')) ?></a>
+            </span>
+            <span class="kunena-topic-badge" style="background:#f1f5f9; color:#475569; border:1px solid #e2e8f0;" title="<?= htmlspecialchars($tr('forum.views_label', 'Aufrufe')) ?>">
+                <span class="material-icons" style="font-size:13px;">visibility</span> <?= $topicViews ?> <?= htmlspecialchars($topicViews === 1 ? $tr('forum.view_singular', 'Aufruf') : $tr('forum.views_label', 'Aufrufe')) ?>
             </span>
         </div>
         <h2 style="margin:0; font-size:1.5rem; font-weight:800; color:#0f172a;"><?= htmlspecialchars($topic['title']) ?></h2>

@@ -2,6 +2,6 @@
     "latest_version": "1.3.5.2",
     "download_url": "https://github.com/Vulfharban/WeaveCMS/releases/tag/v1.3.5.2",
     "update_download_url": "https://github.com/Vulfharban/WeaveCMS/releases/download/v1.3.5.2/update-v1.3.5.2.zip",
-    "changelog": "WeaveCMS v1.3.5.2 – Kurs-Kalender & Uhrzeit-Picker, Impressionen-Galerie, Über-mich Flow-Foto & [img]-Shortcodes, Logo aus Mediathek, zentriertes Galerie-Edit-Modal & Forum-Verifizierungs-Fixes",
-    "update_sha256": "update: 8cbbd77daea5cfc4bc0557fe66cfd27d6a6bf6ac090afdfc9f58c4507401a855"
+    "changelog": "WeaveCMS v1.3.5.2 – Hybrider Cookie-Hinweis & Opt-In-Banner, Forum echtes Gäste-Tracking & Themen-Aufrufe, 3rd-Party-Plugin-Doku, Kurs-Kalender, Galerie-UX & SMTP-Hilfe",
+    "update_sha256": "update: a5ede645d5c43333427fa45c3fe10fd386aa56f4edde6446290cccc6cf6eee83"
 }

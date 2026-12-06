@@ -1610,6 +1610,13 @@ class AdminController {
         $data['settings']['privacy_policy_text'] = $privacy_text;
         $data['texts']['privacy_policy_text'] = $privacy_text;
 
+        $cookieMode = trim((string)($_POST['cookie_banner_mode'] ?? 'auto'));
+        if (!in_array($cookieMode, CookieConsentManager::VALID_MODES, true)) {
+            $cookieMode = 'auto';
+        }
+        $data['settings']['cookie_banner_mode'] = $cookieMode;
+        $data['settings']['cookie_banner_text'] = trim((string)($_POST['cookie_banner_text'] ?? ''));
+
         if (save_data($dataFile, $data)) {
             $success_msg = __a('admin.msg.impressum_saved', 'Impressum, Kontaktdaten &amp; Datenschutzerklärung erfolgreich gespeichert!');
         } else {

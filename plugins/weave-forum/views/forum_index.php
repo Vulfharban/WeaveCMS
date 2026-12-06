@@ -13,7 +13,7 @@ $categories = ForumManager::getCategories();
 $allBoards = ForumManager::getBoards();
 $globalStats = ForumManager::getGlobalStats();
 $onlineStats = class_exists('ForumUserManager') ? ForumUserManager::getOnlineUsersStats() : [
-    'members' => [], 'member_count' => 0, 'guest_count' => 8, 'total_online' => 8
+    'members' => [], 'member_count' => 0, 'guest_count' => 1, 'total_online' => 1
 ];
 ?>
 

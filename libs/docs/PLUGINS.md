@@ -43,6 +43,10 @@ Jedes WeaveCMS-Plugin ist als eigenständiger Ordner in `/plugins/<slug>/` gekap
     "requires_core": ">=1.3.0",
     "requires_plugins": [],
     "settings_tab": "weave-plugin-slug",
+    "cookies": {
+        "requires_consent": false,
+        "category": "essential"
+    },
     "github_repo": "owner/repository",
     "update_url": "https://example.com/plugin_manifest.json"
 }
@@ -53,6 +57,31 @@ Jedes WeaveCMS-Plugin ist als eigenständiger Ordner in `/plugins/<slug>/` gekap
 * **Filter-Hooks (Filters):** `PluginManager::addFilter('filter_name', callable $callback, int $priority = 10)`
 * **Aktivierung & Status:** Verwaltet in `data.json` unter `plugins.active` und `plugins.configs.<slug>`.
 * **Core-Kompatibilitätsprüfung:** `PluginManager::isCoreCompatible($requirement)` prüft SemVer-Bedingungen (`>=1.3.0`, `^1.3`, `*`).
+
+### Cookie- & Einwilligungs-Integration (TTDSG § 25 / DSGVO)
+Der Core-[`CookieConsentManager`](../php/CookieConsentManager.php) erkennt automatisch anhand der aktiven Plugins, ob ein kompakter Hinweis (*nur technisch notwendig*) oder ein vollständiges Opt-In-Banner (*externe Inhalte / Tracking*) angezeigt wird:
+
+1. **Deklaration in `plugin.json`:**
+   * Setzt ein 3rd-Party-Plugin externe Dienste, Embeds, iFrames oder Analytics-Skripte ein, muss in `plugin.json` folgender Block gesetzt werden:
+     ```json
+     "cookies": {
+         "requires_consent": true,
+         "category": "external"
+     }
+     ```
+   * Bei rein technisch notwendigen Session-/CSRF-/Funktions-Plugins entfällt der Block oder nutzt `"requires_consent": false`.
+2. **Frontend-Abfrage vor dem Laden externer Inhalte:**
+   * Externe Skripte oder iFrames erst aktivieren, wenn die Einwilligung vorliegt:
+     ```javascript
+     function initMyExternalEmbed() {
+         if (window.WeaveCookieConsent && !window.WeaveCookieConsent.hasConsent('external')) {
+             return; // Platzhalter anzeigen oder auf Zustimmung warten
+         }
+         // Externes Embed / Script laden
+     }
+     window.addEventListener('weave:cookie-consent-updated', initMyExternalEmbed);
+     ```
+   * Zum gezielten Öffnen der Cookie-Einstellungen steht `window.WeaveCookieConsent.openSettings()` bereit.
 
 ---
 

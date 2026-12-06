@@ -31,12 +31,16 @@ WeaveCMS is a fast, modern and dependency-free content management system (PHP 8.
 ## Releases & Downloads (v1.3.5.2)
 
 - 📦 **[WeaveCMS v1.3.5.2 Full Package](releases/weavecms-v1.3.5.2.zip)** (`releases/weavecms-v1.3.5.2.zip`, 12.84 MB) – Complete installation archive for new websites.
-- 🔄 **[WeaveCMS v1.3.5.2 Update Package](releases/update-v1.3.5.2.zip)** (`releases/update-v1.3.5.2.zip`, 1.35 MB) – Core system files for upgrading existing installations.
+- 🔄 **[WeaveCMS v1.3.5.2 Update Package](releases/update-v1.3.5.2.zip)** (`releases/update-v1.3.5.2.zip`, 1.36 MB) – Core system files for upgrading existing installations.
 
 ## Changelog & Recent Updates
 
-### v1.3.5.2 (01. Dezember 2026)
+### v1.3.5.2 (06. Dezember 2026)
 
+- 🍪 **Hybrider Cookie-Hinweis & Einwilligungs-Banner (`CookieConsentManager`, `tab_impressum`, `PLUGINS.md`):**
+  - Automatische Plugin-Erkennung (kompakter Hinweis bei nur technisch notwendigen Cookies, vollständiges Opt-In bei externen Integrationen wie `universal-integrations`), konfigurierbar im Backend unter *Impressum & Datenschutz* inkl. 3rd-Party-JS-API.
+- 👥 **Forum-Verbesserungen (`weave-forum`, `weave-forum-users`):**
+  - Echtes datenschutzfreundliches Gäste-Online-Tracking statt Zufallszahlen, Session-Deduplizierung bei Themen-Aufrufen sowie Aufrufzähler direkt im Themen-Header.
 - 📅 **Kurse & Workshops (`tab_courses`, `AdminController`):**
   - Interaktiver Kalender- & Uhrzeit-Picker (Einzelner Tag, Tag A bis Tag B, Nur Monat z. B. *März 2027*, Start-/Endzeit & Schnellvorlagen).
 - 🖼️ **Impressionen vergangener Kurse (`GalleryHelper`, `tab_past`, `past_courses`):**

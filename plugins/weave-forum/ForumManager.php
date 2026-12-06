@@ -1026,12 +1026,24 @@ class ForumManager {
         return null;
     }
 
-    public static function incrementTopicViews(string $id): void {
+    public static function incrementTopicViews(string $id): bool {
+        if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_ACTIVE) {
+            if (!isset($_SESSION['forum_viewed_topics']) || !is_array($_SESSION['forum_viewed_topics'])) {
+                $_SESSION['forum_viewed_topics'] = [];
+            }
+            if (!empty($_SESSION['forum_viewed_topics'][$id])) {
+                return false;
+            }
+            $_SESSION['forum_viewed_topics'][$id] = time();
+        }
+
         if (self::isDatabase()) {
             try {
                 self::getSqlitePdo()->prepare("UPDATE weave_forum_topics SET views = views + 1 WHERE id = ?")->execute([$id]);
-            } catch (Exception $e) {}
-            return;
+                return true;
+            } catch (Exception $e) {
+                return false;
+            }
         }
 
         $data = self::loadJsonData();
@@ -1042,6 +1054,7 @@ class ForumManager {
             }
         }
         self::saveJsonData($data);
+        return true;
     }
 
     public static function getPosts(string $topicId, int $page = 1, int $perPage = 20): array {

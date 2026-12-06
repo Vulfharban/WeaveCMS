@@ -15,7 +15,7 @@ if (file_exists(dirname(__DIR__, 2) . '/weave-forum-users/ForumMessageManager.ph
 }
 
 $currentUser = class_exists('ForumUserManager') ? ForumUserManager::getCurrentUser() : null;
-if ($currentUser && class_exists('ForumUserManager')) {
+if (class_exists('ForumUserManager')) {
     ForumUserManager::touchOnlineActivity($currentUser);
 }
 $view = trim($_GET['view'] ?? 'index');

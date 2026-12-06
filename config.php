@@ -48,6 +48,7 @@ require_once __DIR__ . '/libs/php/QuickActionManager.php';
 require_once __DIR__ . '/libs/php/TaxonomyManager.php';
 require_once __DIR__ . '/libs/php/CustomFieldManager.php';
 require_once __DIR__ . '/libs/php/TotpManager.php';
+require_once __DIR__ . '/libs/php/CookieConsentManager.php';
 
 // Phase 15 & Plugin-Frühinitialisierung: Sandbox-Plugin nur einbinden, falls vorhanden und nicht deaktiviert
 if (file_exists(__DIR__ . '/plugins/interactive-sandbox/SandboxManager.php')) {

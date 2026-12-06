@@ -536,12 +536,89 @@ class ForumUserManager {
     }
 
     /**
-     * Aktualisiert den Online-Zeitstempel eines Benutzers bzw. entfernt ihn sofort im Unsichtbar-Modus.
+     * Pfad zur Gäste-Online-Aktivitätsdatei.
      */
-    public static function touchOnlineActivity(?array $user): void {
-        if (!$user || empty($user['id'])) {
+    public static function getOnlineGuestsFilePath(): string {
+        return dirname(__DIR__, 2) . '/data/forum_online_guests.json';
+    }
+
+    protected static function loadOnlineGuestsMap(): array {
+        $file = self::getOnlineGuestsFilePath();
+        if (class_exists('StorageManager')) {
+            $decoded = StorageManager::loadPluginData('forum_online_guests', [], $file);
+        } else {
+            if (!file_exists($file)) {
+                return [];
+            }
+            $raw = @file_get_contents($file);
+            $decoded = json_decode((string)$raw, true);
+        }
+        if (!is_array($decoded)) {
+            return [];
+        }
+        $cutoff = time() - 900; // 15 Minuten Aktivitätsfenster
+        $cleaned = [];
+        foreach ($decoded as $gid => $ts) {
+            if (is_string($gid) && is_numeric($ts) && (int)$ts >= $cutoff) {
+                $cleaned[$gid] = (int)$ts;
+            }
+        }
+        return $cleaned;
+    }
+
+    protected static function saveOnlineGuestsMap(array $map): void {
+        $file = self::getOnlineGuestsFilePath();
+        if (class_exists('StorageManager')) {
+            StorageManager::savePluginData('forum_online_guests', $map, $file);
             return;
         }
+        $dir = dirname($file);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        $tmp = $file . '.tmp.' . bin2hex(random_bytes(4));
+        if (@file_put_contents($tmp, json_encode($map, JSON_PRETTY_PRINT)) !== false) {
+            @rename($tmp, $file);
+        }
+    }
+
+    protected static function getCurrentGuestHash(): string {
+        $sid = session_id();
+        if ($sid === '') {
+            return '';
+        }
+        return hash('sha256', 'weave_guest_' . $sid);
+    }
+
+    /**
+     * Aktualisiert den Online-Zeitstempel eines Benutzers bzw. entfernt ihn sofort im Unsichtbar-Modus.
+     * Erfasst für nicht eingeloggte Besucher datenschutzfreundlich die gehashte Session-ID als Gast.
+     */
+    public static function touchOnlineActivity(?array $user): void {
+        $guestHash = self::getCurrentGuestHash();
+        $now = time();
+
+        if (!$user || empty($user['id'])) {
+            if ($guestHash === '' || php_sapi_name() === 'cli') {
+                return;
+            }
+            $guests = self::loadOnlineGuestsMap();
+            if (!isset($guests[$guestHash]) || ($now - (int)$guests[$guestHash]) >= 30) {
+                $guests[$guestHash] = $now;
+                self::saveOnlineGuestsMap($guests);
+            }
+            return;
+        }
+
+        // Eingeloggt: ggf. bisherigen Gast-Eintrag dieser Session entfernen
+        if ($guestHash !== '') {
+            $guests = self::loadOnlineGuestsMap();
+            if (isset($guests[$guestHash])) {
+                unset($guests[$guestHash]);
+                self::saveOnlineGuestsMap($guests);
+            }
+        }
+
         $uid = (string)$user['id'];
         $map = self::loadOnlineMap();
         if (self::isOnlineStatusHidden($user)) {
@@ -551,7 +628,6 @@ class ForumUserManager {
             }
             return;
         }
-        $now = time();
         if (!isset($map[$uid]) || ($now - (int)$map[$uid]) >= 30) {
             $map[$uid] = $now;
             self::saveOnlineMap($map);
@@ -1741,10 +1817,8 @@ HTML;
             ];
         }
 
-        if (empty($_SESSION['forum_guests_simulated'])) {
-            $_SESSION['forum_guests_simulated'] = rand(8, 24);
-        }
-        $guestCount = (int)$_SESSION['forum_guests_simulated'];
+        $guestMap = self::loadOnlineGuestsMap();
+        $guestCount = count($guestMap);
         $memberCount = count($onlineMembers);
 
         return [

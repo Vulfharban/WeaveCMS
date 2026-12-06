@@ -6,15 +6,27 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
-## [Unreleased] - 02. Dezember 2026
+## [v1.3.5.2] - 06. Dezember 2026
 
-### 💡 SMTP-Hilfe & Konfiguration (`admin/views/tab_security.php`)
+### 🍪 Cookie-Hinweis, Plugin-Doku & Forum-Fixes (`CookieConsentManager`, `weave-forum`)
 
-- ❓ **SMTP-Passwort-Hilfe (`(?)`-Icon):** Direkt neben dem Feld *„SMTP-Passwort“* zeigt ein umschaltbarer Hilfetext die Voraussetzungen für Gmail (`2FA` + 16-stelliges App-Passwort wegen `535 5.7.8`), GMX/Web.de (POP3/IMAP/SMTP-Freigabe) und reguläre Domain-Postfächer.
+- 🍪 **Hybrides Cookie- & Einwilligungssystem (`libs/php/CookieConsentManager.php`, `views/partials/cookie_banner.php`, `admin/views/tab_impressum.php`):**
+  - Automatische Erkennung anhand aktiver Plugins: technisch notwendige Plugins (Shop, Forum, Session/CSRF) zeigen einen kompakten Hinweis (*„Verstanden“*), externe Integrationen (z. B. `universal-integrations` oder `cookies.requires_consent: true` in `plugin.json`) schalten automatisch auf ein vollständiges **Opt-In-Banner** (*Alle akzeptieren / Nur notwendige / Auswahl speichern*).
+  - Im Backend unter *Impressum & Datenschutz* konfigurier- und übersteuerbar (`auto`, `notice`, `opt_in`, `disabled`, eigener Hinweistext) inkl. Live-Status erkannter Plugins.
+  - Frontend-JS-API (`window.WeaveCookieConsent.hasConsent('external')`, `openSettings()`, Event `weave:cookie-consent-updated`) sowie [`libs/docs/PLUGINS.md`](libs/docs/PLUGINS.md) für 3rd-Party-Plugins aktualisiert.
+- 👥 **Echtes Gäste-Online-Tracking im Forum (`plugins/weave-forum-users/ForumUserManager.php`, `forum_main.php`, `forum_index.php`):**
+  - Simulierte Zufallszahl (`rand(8, 24)`) durch datenschutzfreundliches Echtzeit-Tracking gehashter Gäste-Sessions (15-Minuten-Fenster) ersetzt.
+- 👁️ **Themen-Aufrufe dedupliciert & im Themen-Header sichtbar (`plugins/weave-forum/ForumManager.php`, `views/forum_topic.php`):**
+  - `incrementTopicViews()` zählt pro Browser-Session maximal 1× hoch (kein Hochzählen bei `F5` oder Seitenwechsel) und zeigt die Aufrufe direkt im Header der Themenansicht.
+
+### 💡 SMTP-Hilfe & Downloads-WAF (`admin/views/tab_security.php`, `admin/views/tab_downloads.php`)
+
+- ❓ **SMTP-Passwort-Hilfe (`(?)`-Icon):** Direkt neben dem Feld *„SMTP-Passwort“* zeigt ein umschaltbarer Hilfetext die Voraussetzungen für Gmail (`2FA` + 16-stelliges App-Passwort wegen `535 5.7.8`), GMX/Web.de und reguläre Domain-Postfächer.
+- 🛡️ **Downloads-Formular WAF-Fix:** Base64-Kodierung für Downloads-Formularfelder ergänzt.
 
 ---
 
-## [v1.3.5.2] - 01. Dezember 2026
+## [v1.3.5.2-base] - 01. Dezember 2026
 
 ### ✨ Kurse, Impressionen-Galerie, Über-mich-Bild, Logo-Mediathek & Galerie-UX
 

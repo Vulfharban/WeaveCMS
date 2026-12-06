@@ -94,5 +94,6 @@
             switchLegalTab('datenschutz');
         }
     </script>
+    <?php include __DIR__ . '/cookie_banner.php'; ?>
 </body>
 </html>

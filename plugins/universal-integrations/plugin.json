@@ -9,6 +9,10 @@
     "entry_file": "plugin.php",
     "requires_core": ">=0.4.0",
     "settings_tab": "universal-integrations",
+    "cookies": {
+        "requires_consent": true,
+        "category": "external"
+    },
     "storage": {
         "mode": "plugin_data",
         "schema_version": "1.0.0",
