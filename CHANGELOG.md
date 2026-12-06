@@ -6,7 +6,7 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
-## [v1.3.5.2] - 06. Dezember 2026
+## [v1.3.5.3] - 06. Dezember 2026
 
 ### 🍪 Cookie-Hinweis, Plugin-Doku & Forum-Fixes (`CookieConsentManager`, `weave-forum`)
 
@@ -26,7 +26,7 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
-## [v1.3.5.2-base] - 01. Dezember 2026
+## [v1.3.5.2] - 01. Dezember 2026
 
 ### ✨ Kurse, Impressionen-Galerie, Über-mich-Bild, Logo-Mediathek & Galerie-UX
 
