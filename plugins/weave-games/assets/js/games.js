@@ -798,7 +798,7 @@ function initSpaceOrbitGame() {
                     b.pierce = (b.pierce || 1) - 1;
                     if (b.pierce <= 0) bullets.splice(bi, 1);
                     if (b.splashRadius) {
-                        applyMissileSplash(b.x, b.y, b.splashRadius, (b.dmg || 1) * 0.55);
+                        applyMissileSplash(b.x, b.y, b.splashRadius, (b.dmg || 1) * 0.55, e);
                     }
                     t.hp -= (b.dmg || 1);
                     createExplosion(b.x, b.y, b.color || '#fbbf24', b.splashRadius ? 12 : 5);
@@ -854,6 +854,15 @@ function initSpaceOrbitGame() {
         // Minion-Wellen
         for (let ei = enemies.length - 1; ei >= 0; ei--) {
             const e = enemies[ei];
+            if (!e) continue;
+            if (e.hp <= 0) {
+                createExplosion(e.x + e.w / 2, e.y + e.h / 2, '#f97316', 14);
+                maybeDropPowerup(e.x + e.w / 2, e.y + e.h / 2, 0);
+                enemies.splice(ei, 1);
+                score += 120;
+                if (levelState === 'waves') minionsKilled++;
+                continue;
+            }
             e.y += e.speed;
             e.x += (e.vx || 0);
             const eb = getCorridorBoundsAtScreenY(e.y + e.h / 2);
@@ -897,7 +906,7 @@ function initSpaceOrbitGame() {
                     b.pierce = (b.pierce || 1) - 1;
                     if (b.pierce <= 0) bullets.splice(bi, 1);
                     if (b.splashRadius) {
-                        applyMissileSplash(b.x, b.y, b.splashRadius, (b.dmg || 1) * 0.55);
+                        applyMissileSplash(b.x, b.y, b.splashRadius, (b.dmg || 1) * 0.55, e);
                     }
                     e.hp -= (b.dmg || 1);
                     createExplosion(b.x, b.y, b.color || '#fbbf24', b.splashRadius ? 12 : 5);
@@ -1411,21 +1420,15 @@ function initSpaceOrbitGame() {
         }
     }
 
-    function applyMissileSplash(hx, hy, radius, splashDmg) {
+    function applyMissileSplash(hx, hy, radius, splashDmg, directTarget) {
         const r2 = radius * radius;
-        for (let ei = enemies.length - 1; ei >= 0; ei--) {
-            const e = enemies[ei];
-            const cx = e.x + e.w / 2;
-            const cy = e.y + e.h / 2;
+        for (let i = 0; i < enemies.length; i++) {
+            const target = enemies[i];
+            if (!target || target === directTarget) continue;
+            const cx = target.x + target.w / 2;
+            const cy = target.y + target.h / 2;
             if ((cx - hx) * (cx - hx) + (cy - hy) * (cy - hy) <= r2) {
-                e.hp -= splashDmg;
-                if (e.hp <= 0) {
-                    createExplosion(cx, cy, '#fb923c', 12);
-                    maybeDropPowerup(cx, cy, 0);
-                    enemies.splice(ei, 1);
-                    score += 120;
-                    if (levelState === 'waves') minionsKilled++;
-                }
+                target.hp -= splashDmg;
             }
         }
     }
