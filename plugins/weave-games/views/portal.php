@@ -323,51 +323,67 @@ $htmlLang = function_exists('getCurrentLang') ? (string)getCurrentLang() : 'de';
                     $defaultAlias = $player
                         ? (trim((string)($player['nickname'] ?? '')) !== '' ? (string)$player['nickname'] : (string)($player['username'] ?? ''))
                         : '';
+                    $orbitI18n = [
+                        'mission_failed'     => $t('games.orbit_mission_failed', 'MISSION FEHLGESCHLAGEN'),
+                        'victory_title'      => $t('games.orbit_victory_title', '🏆 GLÜCKWUNSCH! SIEG! 🏆'),
+                        'highscores_empty'   => $t('games.orbit_highscores_empty', 'Noch keine Highscores eingetragen — sei der Erste!'),
+                        'highscores_error'   => $t('games.orbit_highscores_error', 'Highscores konnten nicht geladen werden.'),
+                        'col_pilot'          => $t('games.orbit_col_pilot', 'Pilot'),
+                        'col_score'          => $t('games.orbit_col_score', 'Punkte'),
+                        'col_level'          => $t('games.orbit_col_level', 'Level'),
+                        'col_weapon'         => $t('games.orbit_col_weapon', 'Waffe'),
+                        'saving_score'       => $t('games.orbit_saving_score', 'Speichere Highscore...'),
+                        'saved_auto'         => $t('games.orbit_saved_auto', '✓ Automatisch gespeichert ({name})!'),
+                        'saved_manual'       => $t('games.orbit_saved_manual', '✓ Highscore gespeichert ({name})!'),
+                        'save_error'         => $t('games.orbit_save_error', 'Fehler beim Speichern.'),
+                        'save_network_error' => $t('games.orbit_save_network_error', 'Netzwerkfehler beim Speichern.'),
+                        'points'             => $t('games.orbit_points', 'Punkte'),
+                    ];
                     ?>
                     <div class="wg-browser-game-card" style="margin-top: 16px; border: none; padding: 0;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
-                            <span style="color: var(--wg-text-muted); font-size: 13px;">5 längere Kampagnen-Level • 4 sammelbare Waffensysteme (Laser, Plasma-Schrot, Railgun, Zielraketen) • Highscore-Rangliste</span>
-                            <button type="button" class="wg-btn wg-btn-primary" data-space-orbit-start="1">▶ Kampagne starten</button>
+                            <span style="color: var(--wg-text-muted); font-size: 13px;"><?= htmlspecialchars($t('games.orbit_subtitle', '5 längere Kampagnen-Level • 4 sammelbare Waffensysteme (Laser, Plasma-Schrot, Railgun, Zielraketen) • Highscore-Rangliste')) ?></span>
+                            <button type="button" class="wg-btn wg-btn-primary" data-space-orbit-start="1">▶ <?= htmlspecialchars($t('games.orbit_start_campaign', 'Kampagne starten')) ?></button>
                         </div>
-                        <div id="spaceOrbitContainer" data-player="<?= htmlspecialchars(json_encode($player ? ['username' => (string)($player['username'] ?? ''), 'nickname' => $defaultAlias] : null, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>" style="width: 100%; height: 460px; background: #020617; border-radius: 8px; border: 1px solid var(--wg-border); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                        <div id="spaceOrbitContainer" data-player="<?= htmlspecialchars(json_encode($player ? ['username' => (string)($player['username'] ?? ''), 'nickname' => $defaultAlias] : null, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>" data-i18n="<?= htmlspecialchars(json_encode($orbitI18n, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>" style="width: 100%; height: 460px; background: #020617; border-radius: 8px; border: 1px solid var(--wg-border); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
                             <canvas id="spaceOrbitCanvas" width="800" height="460" style="display: none; width: 100%; height: 100%; cursor: crosshair;"></canvas>
                             <div id="spaceOrbitIntro" style="text-align: center; color: #94a3b8; padding: 16px;">
                                 <span style="font-size: 48px; display: block; margin-bottom: 8px;">🛸</span>
-                                <strong style="color: #f8fafc; font-size: 16px;">Space Orbit – 5-Level Boss-Kampagne</strong><br>
-                                <span style="font-size: 13px;">Steuerung: Maus / Touch oder WASD / Pfeiltasten &bull; Schießen: Klick oder Leertaste</span><br>
-                                <span style="font-size: 12px; color: #38bdf8;">Waffen-Drops: [L] Puls-Laser &bull; [S] Plasma-Schrot &bull; [R] Railgun (Durchschlag) &bull; [M] Zielraketen</span><br><br>
-                                <button type="button" class="wg-btn wg-btn-primary" data-space-orbit-start="1">Kampagne jetzt starten</button>
+                                <strong style="color: #f8fafc; font-size: 16px;"><?= htmlspecialchars($t('games.orbit_title', 'Space Orbit – 5-Level Boss-Kampagne')) ?></strong><br>
+                                <span style="font-size: 13px;"><?= htmlspecialchars($t('games.orbit_controls', 'Steuerung: Maus / Touch oder WASD / Pfeiltasten • Schießen: Klick oder Leertaste')) ?></span><br>
+                                <span style="font-size: 12px; color: #38bdf8;"><?= htmlspecialchars($t('games.orbit_drops_hint', 'Waffen-Drops: [L] Puls-Laser • [S] Plasma-Schrot • [R] Railgun (Durchschlag) • [M] Zielraketen')) ?></span><br><br>
+                                <button type="button" class="wg-btn wg-btn-primary" data-space-orbit-start="1"><?= htmlspecialchars($t('games.orbit_start_now', 'Kampagne jetzt starten')) ?></button>
                             </div>
                             <div id="spaceOrbitEndOverlay" style="display: none; position: absolute; inset: 0; background: rgba(2, 6, 23, 0.90); color: #f8fafc; z-index: 5; align-items: center; justify-content: center; padding: 20px;">
                                 <div style="max-width: 420px; width: 100%; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
-                                    <h3 id="spaceOrbitEndTitle" style="margin: 0 0 8px 0; font-size: 22px;">MISSION FEHLGESCHLAGEN</h3>
+                                    <h3 id="spaceOrbitEndTitle" style="margin: 0 0 8px 0; font-size: 22px;"><?= htmlspecialchars($t('games.orbit_mission_failed', 'MISSION FEHLGESCHLAGEN')) ?></h3>
                                     <p id="spaceOrbitEndSummary" style="margin: 0 0 14px 0; font-size: 14px; color: #cbd5e1;"></p>
                                     <div style="text-align: left; margin-bottom: 12px;">
-                                        <label for="spaceOrbitNickname" style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">Nickname für Highscore:</label>
-                                        <input id="spaceOrbitNickname" type="text" maxlength="24" value="<?= htmlspecialchars($defaultAlias, ENT_QUOTES, 'UTF-8') ?>" placeholder="Dein Nickname" style="width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 14px; box-sizing: border-box;">
+                                        <label for="spaceOrbitNickname" style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;"><?= htmlspecialchars($t('games.orbit_nick_label', 'Nickname für Highscore:')) ?></label>
+                                        <input id="spaceOrbitNickname" type="text" maxlength="24" value="<?= htmlspecialchars($defaultAlias, ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= htmlspecialchars($t('games.orbit_nick_placeholder', 'Dein Nickname'), ENT_QUOTES, 'UTF-8') ?>" style="width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 14px; box-sizing: border-box;">
                                     </div>
                                     <div id="spaceOrbitSaveStatus" style="min-height: 18px; font-size: 12px; color: #4ade80; margin-bottom: 10px;"></div>
                                     <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-                                        <button type="button" id="spaceOrbitSaveScoreBtn" class="wg-btn wg-btn-outline">🏆 Highscore speichern</button>
-                                        <button type="button" id="spaceOrbitRestartBtn" class="wg-btn wg-btn-primary">↻ Erneut spielen</button>
+                                        <button type="button" id="spaceOrbitSaveScoreBtn" class="wg-btn wg-btn-outline">🏆 <?= htmlspecialchars($t('games.orbit_save_score', 'Highscore speichern')) ?></button>
+                                        <button type="button" id="spaceOrbitRestartBtn" class="wg-btn wg-btn-primary">↻ <?= htmlspecialchars($t('games.orbit_play_again', 'Erneut spielen')) ?></button>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div style="margin-top: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--wg-border); background: rgba(15, 23, 42, 0.04); display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 12px;">
-                            <strong style="font-size: 12.5px;">🔫 Waffen &amp; Drops:</strong>
-                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#38bdf8; color:#0f172a;">L</strong> Puls-Laser <span style="color:var(--wg-text-muted);">(Schnellfeuer, bis 5 Strahlen)</span></span>
-                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#34d399; color:#0f172a;">S</strong> Plasma-Schrot <span style="color:var(--wg-text-muted);">(Breiter Fächer, bis 9 Kugeln)</span></span>
-                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#c084fc; color:#0f172a;">R</strong> Railgun <span style="color:var(--wg-text-muted);">(Durchschlag gegen Bosse/Türme)</span></span>
-                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#fb923c; color:#0f172a;">M</strong> Zielraketen <span style="color:var(--wg-text-muted);">(Zielsuchend + Flächenschaden)</span></span>
-                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#ef4444; color:#fff;">♥</strong> Schild +1</span>
+                            <strong style="font-size: 12.5px;">🔫 <?= htmlspecialchars($t('games.orbit_legend_title', 'Waffen & Drops:')) ?></strong>
+                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#38bdf8; color:#0f172a;">L</strong> <?= htmlspecialchars($t('games.orbit_wpn_laser', 'Puls-Laser')) ?> <span style="color:var(--wg-text-muted);"><?= htmlspecialchars($t('games.orbit_wpn_laser_desc', '(Schnellfeuer, bis 5 Strahlen)')) ?></span></span>
+                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#34d399; color:#0f172a;">S</strong> <?= htmlspecialchars($t('games.orbit_wpn_spread', 'Plasma-Schrot')) ?> <span style="color:var(--wg-text-muted);"><?= htmlspecialchars($t('games.orbit_wpn_spread_desc', '(Breiter Fächer, bis 9 Kugeln)')) ?></span></span>
+                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#c084fc; color:#0f172a;">R</strong> <?= htmlspecialchars($t('games.orbit_wpn_rail', 'Railgun')) ?> <span style="color:var(--wg-text-muted);"><?= htmlspecialchars($t('games.orbit_wpn_rail_desc', '(Durchschlag gegen Bosse/Türme)')) ?></span></span>
+                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#fb923c; color:#0f172a;">M</strong> <?= htmlspecialchars($t('games.orbit_wpn_missile', 'Zielraketen')) ?> <span style="color:var(--wg-text-muted);"><?= htmlspecialchars($t('games.orbit_wpn_missile_desc', '(Zielsuchend + Flächenschaden)')) ?></span></span>
+                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#ef4444; color:#fff;">♥</strong> <?= htmlspecialchars($t('games.orbit_drop_shield', 'Schild +1')) ?></span>
                         </div>
                         <div style="margin-top: 14px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--wg-border); background: rgba(15, 23, 42, 0.04);">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                                <strong style="font-size: 14px;">🏆 Top 10 Highscores – Space Orbit</strong>
-                                <span style="font-size: 11px; color: var(--wg-text-muted);">Nickname oder Seiten-Username</span>
+                                <strong style="font-size: 14px;">🏆 <?= htmlspecialchars($t('games.orbit_highscores_title', 'Top 10 Highscores – Space Orbit')) ?></strong>
+                                <span style="font-size: 11px; color: var(--wg-text-muted);"><?= htmlspecialchars($t('games.orbit_highscores_sub', 'Nickname oder Seiten-Username')) ?></span>
                             </div>
-                            <div id="spaceOrbitHighscoreList" style="font-size: 13px; color: var(--wg-text-muted);">Lade Highscores...</div>
+                            <div id="spaceOrbitHighscoreList" style="font-size: 13px; color: var(--wg-text-muted);"><?= htmlspecialchars($t('games.orbit_highscores_loading', 'Lade Highscores...')) ?></div>
                         </div>
                     </div>
                 <?php endif; ?>

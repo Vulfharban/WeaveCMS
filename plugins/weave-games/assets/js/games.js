@@ -13,19 +13,20 @@
 window.renderSpaceOrbitHighscores = function (rows) {
     const el = document.getElementById('spaceOrbitHighscoreList');
     if (!el) return;
+    const i18n = window.WEAVE_GAMES_I18N || {};
     if (!Array.isArray(rows) || rows.length === 0) {
-        el.textContent = 'Noch keine Highscores eingetragen — sei der Erste!';
+        el.textContent = i18n.highscores_empty || 'Noch keine Highscores eingetragen — sei der Erste!';
         return;
     }
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     let html = '<table style="width:100%; border-collapse:collapse; font-size:12.5px;">';
-    html += '<thead><tr style="text-align:left; border-bottom:1px solid rgba(148,163,184,0.25);"><th style="padding:4px 6px;">#</th><th style="padding:4px 6px;">Pilot</th><th style="padding:4px 6px;">Punkte</th><th style="padding:4px 6px;">Level</th><th style="padding:4px 6px;">Waffe</th></tr></thead><tbody>';
+    html += '<thead><tr style="text-align:left; border-bottom:1px solid rgba(148,163,184,0.25);"><th style="padding:4px 6px;">#</th><th style="padding:4px 6px;">' + esc(i18n.col_pilot || 'Pilot') + '</th><th style="padding:4px 6px;">' + esc(i18n.col_score || 'Punkte') + '</th><th style="padding:4px 6px;">' + esc(i18n.col_level || 'Level') + '</th><th style="padding:4px 6px;">' + esc(i18n.col_weapon || 'Waffe') + '</th></tr></thead><tbody>';
     rows.forEach((r, i) => {
         const medal = i === 0 ? '🥇 ' : (i === 1 ? '🥈 ' : (i === 2 ? '🥉 ' : ''));
         html += '<tr style="border-bottom:1px solid rgba(148,163,184,0.12);">';
         html += '<td style="padding:4px 6px;">' + (i + 1) + '</td>';
         html += '<td style="padding:4px 6px; font-weight:600;">' + medal + esc(r.nickname || r.username || 'Pilot') + (r.victory ? ' 🏆' : '') + '</td>';
-        html += '<td style="padding:4px 6px; font-weight:700;">' + Number(r.score || 0).toLocaleString('de-DE') + '</td>';
+        html += '<td style="padding:4px 6px; font-weight:700;">' + Number(r.score || 0).toLocaleString() + '</td>';
         html += '<td style="padding:4px 6px;">Lv.' + Number(r.level || 1) + '</td>';
         html += '<td style="padding:4px 6px;">' + esc(r.weapon || '') + '</td>';
         html += '</tr>';
@@ -37,6 +38,7 @@ window.renderSpaceOrbitHighscores = function (rows) {
 window.loadSpaceOrbitHighscores = async function () {
     const el = document.getElementById('spaceOrbitHighscoreList');
     if (!el) return;
+    const i18n = window.WEAVE_GAMES_I18N || {};
     try {
         const resp = await fetch('api/games.php?action=get_highscores&game=space-orbit');
         const data = await resp.json();
@@ -44,7 +46,7 @@ window.loadSpaceOrbitHighscores = async function () {
             window.renderSpaceOrbitHighscores(data.highscores || []);
         }
     } catch (e) {
-        el.textContent = 'Highscores konnten nicht geladen werden.';
+        el.textContent = i18n.highscores_error || 'Highscores konnten nicht geladen werden.';
     }
 };
 
@@ -53,6 +55,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (container && container.dataset.player && !window.WEAVE_GAMES_PLAYER) {
         try {
             window.WEAVE_GAMES_PLAYER = JSON.parse(container.dataset.player);
+        } catch (e) {}
+    }
+    if (container && container.dataset.i18n && !window.WEAVE_GAMES_I18N) {
+        try {
+            window.WEAVE_GAMES_I18N = JSON.parse(container.dataset.i18n);
         } catch (e) {}
     }
 

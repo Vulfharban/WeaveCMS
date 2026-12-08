@@ -783,13 +783,16 @@
             const restartBtn = document.getElementById('spaceOrbitRestartBtn');
             if (!overlay) return;
 
+            const i18n = global.WEAVE_GAMES_I18N || {};
             const wpn = SpaceOrbit.getWeaponSpec(state.player.weaponType, state.player.weaponLevel);
             if (titleEl) {
-                titleEl.textContent = isVictory ? '🏆 GLÜCKWUNSCH! SIEG! 🏆' : 'MISSION FEHLGESCHLAGEN';
+                titleEl.textContent = isVictory
+                    ? (i18n.victory_title || '🏆 GLÜCKWUNSCH! SIEG! 🏆')
+                    : (i18n.mission_failed || 'MISSION FEHLGESCHLAGEN');
                 titleEl.style.color = isVictory ? '#eab308' : '#ef4444';
             }
             if (summaryEl) {
-                summaryEl.textContent = 'Level ' + state.currentLevel + '/' + SpaceOrbit.TOTAL_LEVELS + ' • ' + state.score + ' Punkte • ' + wpn.label;
+                summaryEl.textContent = 'Level ' + state.currentLevel + '/' + SpaceOrbit.TOTAL_LEVELS + ' • ' + state.score + ' ' + (i18n.points || 'Punkte') + ' • ' + wpn.label;
             }
             if (nickEl && !nickEl.value.trim()) {
                 const siteAlias = (global.WEAVE_GAMES_PLAYER && (global.WEAVE_GAMES_PLAYER.nickname || global.WEAVE_GAMES_PLAYER.username)) || '';
@@ -806,7 +809,7 @@
                 if (saveBtn) saveBtn.disabled = true;
                 if (statusEl) {
                     statusEl.style.color = '#94a3b8';
-                    statusEl.textContent = 'Speichere Highscore...';
+                    statusEl.textContent = i18n.saving_score || 'Speichere Highscore...';
                 }
                 try {
                     const resp = await fetch('api/games.php?action=save_highscore', {
@@ -826,7 +829,10 @@
                     if (data && data.success) {
                         if (statusEl) {
                             statusEl.style.color = '#4ade80';
-                            statusEl.textContent = (isAuto ? '✓ Automatisch gespeichert (' : '✓ Highscore gespeichert (') + finalNick + ')!';
+                            const tpl = isAuto
+                                ? (i18n.saved_auto || '✓ Automatisch gespeichert ({name})!')
+                                : (i18n.saved_manual || '✓ Highscore gespeichert ({name})!');
+                            statusEl.textContent = tpl.replace('{name}', finalNick);
                         }
                         if (typeof global.renderSpaceOrbitHighscores === 'function') {
                             global.renderSpaceOrbitHighscores(data.highscores || []);
@@ -834,13 +840,13 @@
                     } else {
                         if (statusEl) {
                             statusEl.style.color = '#ef4444';
-                            statusEl.textContent = (data && data.error) ? data.error : 'Fehler beim Speichern.';
+                            statusEl.textContent = (data && data.error) ? data.error : (i18n.save_error || 'Fehler beim Speichern.');
                         }
                     }
                 } catch (err) {
                     if (statusEl) {
                         statusEl.style.color = '#ef4444';
-                        statusEl.textContent = 'Netzwerkfehler beim Speichern.';
+                        statusEl.textContent = i18n.save_network_error || 'Netzwerkfehler beim Speichern.';
                     }
                 } finally {
                     if (saveBtn) saveBtn.disabled = false;
