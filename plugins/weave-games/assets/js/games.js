@@ -229,6 +229,8 @@ function initSpaceOrbitGame() {
     let minionsKilled = 0;
     let stateTimer = 0;
     let activeBoss = null;
+    let levelLifeDropsSpawned = 0;
+    let levelLifeDropsMax = 2 + Math.floor(Math.random() * 3); // 2-4 Leben je Level
 
     let worldScrollY = 0;
     let frameCount = 0;
@@ -446,7 +448,20 @@ function initSpaceOrbitGame() {
     function maybeDropPowerup(x, y, bonusChance = 0) {
         const roll = Math.random();
         if (roll < 0.28 + bonusChance) {
-            if (Math.random() < 0.78) {
+            const canDropLife = levelLifeDropsSpawned < levelLifeDropsMax;
+            const lifeWeight = (player.lives < player.maxLives) ? 0.26 : 0.14;
+            if (canDropLife && Math.random() < lifeWeight) {
+                levelLifeDropsSpawned++;
+                powerups.push({
+                    x: x - 11,
+                    y: y - 11,
+                    w: 22,
+                    h: 22,
+                    vy: 1.8,
+                    type: 'life',
+                    weaponKind: null
+                });
+            } else {
                 const weaponKind = WEAPON_KEYS[Math.floor(Math.random() * WEAPON_KEYS.length)];
                 powerups.push({
                     x: x - 11,
@@ -456,16 +471,6 @@ function initSpaceOrbitGame() {
                     vy: 1.85,
                     type: 'weapon',
                     weaponKind
-                });
-            } else {
-                powerups.push({
-                    x: x - 11,
-                    y: y - 11,
-                    w: 22,
-                    h: 22,
-                    vy: 1.85,
-                    type: 'shield',
-                    weaponKind: null
                 });
             }
         }
@@ -573,6 +578,8 @@ function initSpaceOrbitGame() {
             currentLevel++;
             levelState = 'waves';
             minionsKilled = 0;
+            levelLifeDropsSpawned = 0;
+            levelLifeDropsMax = 2 + Math.floor(Math.random() * 3);
             edgeTurrets = [];
             enemyBullets = [];
             if (player.lives < player.maxLives) player.lives++;
@@ -589,6 +596,8 @@ function initSpaceOrbitGame() {
         currentLevel = 1;
         levelState = 'waves';
         minionsKilled = 0;
+        levelLifeDropsSpawned = 0;
+        levelLifeDropsMax = 2 + Math.floor(Math.random() * 3);
         stateTimer = 0;
         activeBoss = null;
         worldScrollY = 0;
@@ -839,9 +848,13 @@ function initSpaceOrbitGame() {
                     }
                     createExplosion(p.x + 11, p.y + 11, sys.color, 18);
                 } else {
-                    if (player.lives < player.maxLives) player.lives++;
+                    if (player.lives < player.maxLives) {
+                        player.lives++;
+                    } else {
+                        score += 250;
+                    }
                     score += 150;
-                    createExplosion(p.x + 11, p.y + 11, '#22c55e', 16);
+                    createExplosion(p.x + 11, p.y + 11, '#ef4444', 18);
                 }
                 powerups.splice(pi, 1);
                 continue;
@@ -1240,17 +1253,17 @@ function initSpaceOrbitGame() {
         // Power-Ups zeichnen
         powerups.forEach(p => {
             const sys = p.type === 'weapon' ? (WEAPON_SYSTEMS[p.weaponKind] || WEAPON_SYSTEMS.laser) : null;
-            ctx.fillStyle = sys ? sys.color : '#10b981';
+            ctx.fillStyle = sys ? sys.color : '#ef4444';
             ctx.beginPath();
             ctx.arc(p.x + p.w / 2, p.y + p.h / 2, 11, 0, Math.PI * 2);
             ctx.fill();
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 1.5;
             ctx.stroke();
-            ctx.fillStyle = '#0f172a';
+            ctx.fillStyle = sys ? '#0f172a' : '#ffffff';
             ctx.font = 'bold 12px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(sys ? sys.badge : '+', p.x + p.w / 2, p.y + p.h / 2 + 4);
+            ctx.fillText(sys ? sys.badge : '♥', p.x + p.w / 2, p.y + p.h / 2 + 4);
         });
 
         // Spieler-Laser
