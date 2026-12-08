@@ -1561,5 +1561,47 @@ window.loadSpaceOrbitHighscores = async function () {
 };
 
 document.addEventListener('DOMContentLoaded', function () {
+    const container = document.getElementById('spaceOrbitContainer');
+    if (container && container.dataset.player && !window.WEAVE_GAMES_PLAYER) {
+        try {
+            window.WEAVE_GAMES_PLAYER = JSON.parse(container.dataset.player);
+        } catch (e) {}
+    }
+
+    document.querySelectorAll('[data-space-orbit-start]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            initSpaceOrbitGame();
+        });
+    });
+
+    document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const target = document.getElementById(btn.dataset.copyTarget);
+            if (target && navigator.clipboard) {
+                navigator.clipboard.writeText(target.innerText);
+                alert(btn.dataset.copyMsg || 'Kopiert!');
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-iframe-start]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const f = document.getElementById(btn.dataset.iframeStart);
+            if (f && btn.dataset.iframeSrc) {
+                f.src = btn.dataset.iframeSrc;
+                f.style.display = 'block';
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-iframe-fullscreen]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const f = document.getElementById(btn.dataset.iframeFullscreen);
+            if (f && f.requestFullscreen) {
+                f.requestFullscreen();
+            }
+        });
+    });
+
     window.loadSpaceOrbitHighscores();
 });

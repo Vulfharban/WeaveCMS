@@ -60,7 +60,7 @@ $htmlLang = function_exists('getCurrentLang') ? (string)getCurrentLang() : 'de';
             --header-bg: rgba(15, 13, 11, 0.92);
         }
     </style>
-    <script>
+    <script<?= class_exists('SecurityManager') ? SecurityManager::cspNonceAttr() : '' ?>>
         (function() {
             try {
                 var t = localStorage.getItem('weave_user_theme');
@@ -186,7 +186,7 @@ $htmlLang = function_exists('getCurrentLang') ? (string)getCurrentLang() : 'de';
                 </div>
                 <div class="wg-token-box">
                     <code id="wgPlayerToken"><?= htmlspecialchars($player['auth_token']) ?></code>
-                    <button type="button" class="wg-btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('wgPlayerToken').innerText); alert(<?= htmlspecialchars(json_encode($t('games.token_copied', 'Token kopiert!')), ENT_QUOTES) ?>);"><?= htmlspecialchars($t('games.copy_btn', 'Kopieren')) ?></button>
+                    <button type="button" class="wg-btn-copy" data-copy-target="wgPlayerToken" data-copy-msg="<?= htmlspecialchars($t('games.token_copied', 'Token kopiert!'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($t('games.copy_btn', 'Kopieren')) ?></button>
                 </div>
             </div>
         </section>
@@ -298,10 +298,10 @@ $htmlLang = function_exists('getCurrentLang') ? (string)getCurrentLang() : 'de';
                                 <?= htmlspecialchars($t('games.playable_in_browser', 'Direkt im Browser ausführbar')) ?> (<?= htmlspecialchars($rtInfo['label']) ?><?= !empty($g['enable_coop_coep']) ? ' • COOP/COEP Multi-Thread' : '' ?>)
                             </span>
                             <div style="display: flex; gap: 8px;">
-                                <button type="button" class="wg-btn wg-btn-primary" onclick="var f=document.getElementById('<?= $frameId ?>'); f.src=<?= htmlspecialchars(json_encode($runnerUrl), ENT_QUOTES) ?>; f.style.display='block';">
+                                <button type="button" class="wg-btn wg-btn-primary" data-iframe-start="<?= htmlspecialchars($frameId, ENT_QUOTES, 'UTF-8') ?>" data-iframe-src="<?= htmlspecialchars($runnerUrl, ENT_QUOTES, 'UTF-8') ?>">
                                     ▶ <?= htmlspecialchars($t('games.start_reload', 'Jetzt starten / Neu laden')) ?>
                                 </button>
-                                <button type="button" class="wg-btn wg-btn-outline" onclick="var f=document.getElementById('<?= $frameId ?>'); if(f && f.requestFullscreen) f.requestFullscreen();">
+                                <button type="button" class="wg-btn wg-btn-outline" data-iframe-fullscreen="<?= htmlspecialchars($frameId, ENT_QUOTES, 'UTF-8') ?>">
                                     ⛶ <?= htmlspecialchars($t('games.fullscreen', 'Vollbild')) ?>
                                 </button>
                                 <a href="<?= htmlspecialchars($runnerUrl) ?>" target="_blank" rel="noopener noreferrer" class="wg-btn wg-btn-outline">↗ Tab</a>
@@ -320,25 +320,19 @@ $htmlLang = function_exists('getCurrentLang') ? (string)getCurrentLang() : 'de';
                         ? (trim((string)($player['nickname'] ?? '')) !== '' ? (string)$player['nickname'] : (string)($player['username'] ?? ''))
                         : '';
                     ?>
-                    <script>
-                        window.WEAVE_GAMES_PLAYER = <?= json_encode($player ? [
-                            'username' => (string)($player['username'] ?? ''),
-                            'nickname' => $defaultAlias,
-                        ] : null, JSON_UNESCAPED_UNICODE) ?>;
-                    </script>
                     <div class="wg-browser-game-card" style="margin-top: 16px; border: none; padding: 0;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
                             <span style="color: var(--wg-text-muted); font-size: 13px;">5 längere Kampagnen-Level • 4 sammelbare Waffensysteme (Laser, Plasma-Schrot, Railgun, Zielraketen) • Highscore-Rangliste</span>
-                            <button type="button" class="wg-btn wg-btn-primary" onclick="initSpaceOrbitGame()">▶ Kampagne starten</button>
+                            <button type="button" class="wg-btn wg-btn-primary" data-space-orbit-start="1">▶ Kampagne starten</button>
                         </div>
-                        <div id="spaceOrbitContainer" style="width: 100%; height: 460px; background: #020617; border-radius: 8px; border: 1px solid var(--wg-border); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                        <div id="spaceOrbitContainer" data-player="<?= htmlspecialchars(json_encode($player ? ['username' => (string)($player['username'] ?? ''), 'nickname' => $defaultAlias] : null, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>" style="width: 100%; height: 460px; background: #020617; border-radius: 8px; border: 1px solid var(--wg-border); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
                             <canvas id="spaceOrbitCanvas" width="800" height="460" style="display: none; width: 100%; height: 100%; cursor: crosshair;"></canvas>
                             <div id="spaceOrbitIntro" style="text-align: center; color: #94a3b8; padding: 16px;">
                                 <span style="font-size: 48px; display: block; margin-bottom: 8px;">🛸</span>
                                 <strong style="color: #f8fafc; font-size: 16px;">Space Orbit – 5-Level Boss-Kampagne</strong><br>
                                 <span style="font-size: 13px;">Steuerung: Maus / Touch oder WASD / Pfeiltasten &bull; Schießen: Klick oder Leertaste</span><br>
                                 <span style="font-size: 12px; color: #38bdf8;">Waffen-Drops: [L] Puls-Laser &bull; [S] Plasma-Schrot &bull; [R] Railgun (Durchschlag) &bull; [M] Zielraketen</span><br><br>
-                                <button type="button" class="wg-btn wg-btn-primary" onclick="initSpaceOrbitGame()">Kampagne jetzt starten</button>
+                                <button type="button" class="wg-btn wg-btn-primary" data-space-orbit-start="1">Kampagne jetzt starten</button>
                             </div>
                             <div id="spaceOrbitEndOverlay" style="display: none; position: absolute; inset: 0; background: rgba(2, 6, 23, 0.90); color: #f8fafc; z-index: 5; align-items: center; justify-content: center; padding: 20px;">
                                 <div style="max-width: 420px; width: 100%; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
