@@ -219,11 +219,17 @@ switch ($action) {
         $level = max(1, min(99, (int)($jsonBody['level'] ?? $_POST['level'] ?? 1)));
         $weapon = mb_substr(trim(strip_tags((string)($jsonBody['weapon'] ?? $_POST['weapon'] ?? 'Puls-Laser'))), 0, 40, 'UTF-8');
         $victory = !empty($jsonBody['victory'] ?? $_POST['victory'] ?? false);
+        $entryId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($jsonBody['entry_id'] ?? $_POST['entry_id'] ?? ''));
 
-        $hsFile = dirname(__DIR__) . '/data/games_highscores.json';
+        $hsDir = dirname(__DIR__) . '/data';
+        if (!is_dir($hsDir)) {
+            @mkdir($hsDir, 0775, true);
+        }
+        $hsFile = $hsDir . '/games_highscores.json';
         $allHs = file_exists($hsFile) ? (json_decode((string)file_get_contents($hsFile), true) ?: []) : [];
         $list = is_array($allHs[$game] ?? null) ? $allHs[$game] : [];
-        $list[] = [
+        $entryData = [
+            'entry_id'   => $entryId !== '' ? $entryId : ('hs_' . bin2hex(random_bytes(6))),
             'nickname'   => $nickname,
             'username'   => $sessionPlayer['username'] ?? null,
             'score'      => $score,
@@ -232,14 +238,33 @@ switch ($action) {
             'victory'    => $victory,
             'created_at' => date('c'),
         ];
+
+        $updated = false;
+        if ($entryId !== '') {
+            foreach ($list as $idx => $existing) {
+                if (($existing['entry_id'] ?? '') === $entryId) {
+                    $list[$idx] = $entryData;
+                    $updated = true;
+                    break;
+                }
+            }
+        }
+        if (!$updated) {
+            $list[] = $entryData;
+        }
         usort($list, static function ($a, $b) {
             $cmp = ((int)($b['score'] ?? 0)) <=> ((int)($a['score'] ?? 0));
             return $cmp !== 0 ? $cmp : (((int)($b['level'] ?? 0)) <=> ((int)($a['level'] ?? 0)));
         });
         $allHs[$game] = array_slice($list, 0, 20);
-        @file_put_contents($hsFile, json_encode($allHs, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+        $written = @file_put_contents($hsFile, json_encode($allHs, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+        if ($written === false) {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Highscore-Datei konnte nicht geschrieben werden.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
 
-        echo json_encode(['success' => true, 'game' => $game, 'highscores' => array_slice($allHs[$game], 0, 10)], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        echo json_encode(['success' => true, 'game' => $game, 'entry_id' => $entryData['entry_id'], 'highscores' => array_slice($allHs[$game], 0, 10)], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         exit;
 
     default:

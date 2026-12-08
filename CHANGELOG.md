@@ -10,10 +10,14 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ### 🎮 Weave Games (`Space Orbit`), Highscores & CMS-Erkennung
 
-- 🚀 **Space Orbit Kampagne & Waffensysteme (`plugins/weave-games/assets/js/games.js`, `views/portal.php`, `api/games.php`):**
+- 🚀 **Space Orbit Kampagne, Modularisierung & Waffensysteme (`plugins/weave-games/assets/js/games.js`, `assets/js/space-orbit/`, `views/portal.php`, `api/games.php`):**
+  - `games.js` modular in `space-orbit/config.js`, `entities.js`, `renderer.js` und `engine.js` aufgeteilt; `games.js` übernimmt nur noch Portal-Bootstrap und Highscores.
   - Kein automatischer Sofort-Neustart nach Tod oder Sieg — das Spiel wartet explizit auf die Eingabe des Spielers im End-Overlay.
-  - Neue **Highscore-Rangliste** (`get_highscores` / `save_highscore` in `api/games.php`, gespeichert in `data/games_highscores.json`) mit editierbarem Nickname (vorausgefüllt mit dem eingeloggten Seiten-Alias/`username`).
-  - Längere Kampagnen-Level (`28 / 36 / 44 / 52 / 64` Gegner, `820 ms` Spawn-Takt) sowie **4 sammelbare Waffensysteme** mit je 3 Ausbaustufen (`Mk.1` → `Mk.3`): **Puls-Laser `[L]`**, **Plasma-Schrot `[S]`**, durchschlagende **Railgun `[R]`** und zielsuchende **Zielraketen `[M]`** mit Flächenschaden.
+  - Neue **Highscore-Rangliste** (`get_highscores` / `save_highscore` in `api/games.php`, gespeichert in `data/games_highscores.json`) mit automatischer Speicherung am Rundenende sowie In-Place-Update per `entry_id` bei nachträglicher Nickname-Änderung.
+  - Längere Kampagnen-Level (`28 / 36 / 44 / 52 / 64` Gegner, `820 ms` Spawn-Takt), stärkere Bosse, **2–4 garantierte Herz-Drops (`♥`)** pro Level und kein Schaden mehr bei Berührung der Korridor-Seitenränder.
+  - **Level 4 & 5 erweitert:** Auftauchende **Boden-Klappgeschütze** im Korridor-Boden, deren Klappen sich öffnen/schließen — die Geschütze drehen sich **360°** zum Spieler und sind **nur bei geöffneter Klappe** treffbar.
+  - **4 sammelbare Waffensysteme** mit deutlich spürbarer Skalierung (`Mk.1` → `Mk.3`): **Puls-Laser `[L]`** (bis 5 Strahlen), **Plasma-Schrot `[S]`** (bis 9 Kugeln inkl. Durchschlag), **Railgun `[R]`** (bis 3 Mega-Strahlen) und **Zielraketen `[M]`** (bis 4er Schwarm mit Flächenschaden & Vorwärts-Zielsuche).
+  - Neue **4-Slot-Waffenleiste** im Canvas-HUD, leuchtende Drop-Ringe und eine **Waffen- & Drop-Legende** unterhalb des Spielfelds.
 - 🏷️ **CMS-Generator-Tag (`views/partials/head.php`):**
   - `<meta name="generator" content="WeaveCMS">` im HTML-`<head>` zur eindeutigen Erkennung ergänzt.
 

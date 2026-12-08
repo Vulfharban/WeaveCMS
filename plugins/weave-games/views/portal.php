@@ -74,6 +74,10 @@ $htmlLang = function_exists('getCurrentLang') ? (string)getCurrentLang() : 'de';
         })();
     </script>
     <link rel="stylesheet" href="plugins/weave-games/assets/css/games.css?v=<?= filemtime(dirname(__DIR__) . '/assets/css/games.css') ?>">
+    <script src="plugins/weave-games/assets/js/space-orbit/config.js?v=<?= filemtime(dirname(__DIR__) . '/assets/js/space-orbit/config.js') ?>" defer></script>
+    <script src="plugins/weave-games/assets/js/space-orbit/entities.js?v=<?= filemtime(dirname(__DIR__) . '/assets/js/space-orbit/entities.js') ?>" defer></script>
+    <script src="plugins/weave-games/assets/js/space-orbit/renderer.js?v=<?= filemtime(dirname(__DIR__) . '/assets/js/space-orbit/renderer.js') ?>" defer></script>
+    <script src="plugins/weave-games/assets/js/space-orbit/engine.js?v=<?= filemtime(dirname(__DIR__) . '/assets/js/space-orbit/engine.js') ?>" defer></script>
     <script src="plugins/weave-games/assets/js/games.js?v=<?= filemtime(dirname(__DIR__) . '/assets/js/games.js') ?>" defer></script>
 </head>
 <body class="wg-portal-body">
@@ -349,6 +353,14 @@ $htmlLang = function_exists('getCurrentLang') ? (string)getCurrentLang() : 'de';
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                        <div style="margin-top: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--wg-border); background: rgba(15, 23, 42, 0.04); display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 12px;">
+                            <strong style="font-size: 12.5px;">🔫 Waffen &amp; Drops:</strong>
+                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#38bdf8; color:#0f172a;">L</strong> Puls-Laser <span style="color:var(--wg-text-muted);">(Schnellfeuer, bis 5 Strahlen)</span></span>
+                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#34d399; color:#0f172a;">S</strong> Plasma-Schrot <span style="color:var(--wg-text-muted);">(Breiter Fächer, bis 9 Kugeln)</span></span>
+                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#c084fc; color:#0f172a;">R</strong> Railgun <span style="color:var(--wg-text-muted);">(Durchschlag gegen Bosse/Türme)</span></span>
+                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#fb923c; color:#0f172a;">M</strong> Zielraketen <span style="color:var(--wg-text-muted);">(Zielsuchend + Flächenschaden)</span></span>
+                            <span><strong style="display:inline-block; width:18px; text-align:center; border-radius:4px; background:#ef4444; color:#fff;">♥</strong> Schild +1</span>
                         </div>
                         <div style="margin-top: 14px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--wg-border); background: rgba(15, 23, 42, 0.04);">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
