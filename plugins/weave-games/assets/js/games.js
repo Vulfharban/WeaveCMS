@@ -1603,5 +1603,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    document.querySelectorAll('[data-alert-text]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (btn.dataset.alertText) {
+                alert(btn.dataset.alertText);
+            }
+        });
+    });
+
     window.loadSpaceOrbitHighscores();
 });

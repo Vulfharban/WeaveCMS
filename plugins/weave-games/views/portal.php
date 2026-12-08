@@ -261,7 +261,7 @@ $htmlLang = function_exists('getCurrentLang') ? (string)getCurrentLang() : 'de';
                                     ⬇️ <?= htmlspecialchars($t('games.download_client', 'Client herunterladen')) ?> (<?= htmlspecialchars((string)$latestRel['version']) ?>)
                                 </a>
                                 <?php if (!empty($latestRel['patch_notes'])): ?>
-                                    <button type="button" class="wg-btn wg-btn-outline" onclick="alert(<?= htmlspecialchars(json_encode((string)$latestRel['patch_notes']), ENT_QUOTES) ?>)">
+                                    <button type="button" class="wg-btn wg-btn-outline" data-alert-text="<?= htmlspecialchars((string)$latestRel['patch_notes'], ENT_QUOTES, 'UTF-8') ?>">
                                         📋 <?= htmlspecialchars($t('games.patch_notes', 'Patch-Notes')) ?>
                                     </button>
                                 <?php endif; ?>
