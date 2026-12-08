@@ -24,6 +24,8 @@ function initSpaceOrbitGame() {
     if (!canvas) return;
 
     if (intro) intro.style.display = 'none';
+    const initEndOverlay = document.getElementById('spaceOrbitEndOverlay');
+    if (initEndOverlay) initEndOverlay.style.display = 'none';
     canvas.style.display = 'block';
 
     // Verhindere doppelte Event-Listener bei mehrfachem Start
@@ -432,6 +434,7 @@ function initSpaceOrbitGame() {
 
     function createExplosion(x, y, color = '#f97316', count = 12) {
         for (let i = 0; i < count; i++) {
+            if (particles.length >= 220) break;
             const angle = Math.random() * Math.PI * 2;
             const spd = Math.random() * 3.8 + 1;
             particles.push({
@@ -1045,6 +1048,9 @@ function initSpaceOrbitGame() {
                     }
                     b.pierce = (b.pierce || 1) - 1;
                     if (b.pierce <= 0) bullets.splice(bi, 1);
+                    if (b.splashRadius) {
+                        applyMissileSplash(b.x, b.y, b.splashRadius, (b.dmg || 1) * 0.55, null);
+                    }
                     activeBoss.hp -= (b.dmg || 1);
                     createExplosion(b.x, b.y, b.color || '#f59e0b', b.splashRadius ? 12 : 6);
                     score += 40;
