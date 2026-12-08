@@ -6,6 +6,19 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
+## [Unreleased] - 08. Dezember 2026
+
+### 🎮 Weave Games (`Space Orbit`), Highscores & CMS-Erkennung
+
+- 🚀 **Space Orbit Kampagne & Waffensysteme (`plugins/weave-games/assets/js/games.js`, `views/portal.php`, `api/games.php`):**
+  - Kein automatischer Sofort-Neustart nach Tod oder Sieg — das Spiel wartet explizit auf die Eingabe des Spielers im End-Overlay.
+  - Neue **Highscore-Rangliste** (`get_highscores` / `save_highscore` in `api/games.php`, gespeichert in `data/games_highscores.json`) mit editierbarem Nickname (vorausgefüllt mit dem eingeloggten Seiten-Alias/`username`).
+  - Längere Kampagnen-Level (`28 / 36 / 44 / 52 / 64` Gegner, `820 ms` Spawn-Takt) sowie **4 sammelbare Waffensysteme** mit je 3 Ausbaustufen (`Mk.1` → `Mk.3`): **Puls-Laser `[L]`**, **Plasma-Schrot `[S]`**, durchschlagende **Railgun `[R]`** und zielsuchende **Zielraketen `[M]`** mit Flächenschaden.
+- 🏷️ **CMS-Generator-Tag (`views/partials/head.php`):**
+  - `<meta name="generator" content="WeaveCMS">` im HTML-`<head>` zur eindeutigen Erkennung ergänzt.
+
+---
+
 ## [v1.3.5.3] - 06. Dezember 2026
 
 ### 🍪 Cookie-Hinweis, Plugin-Doku & Forum-Fixes (`CookieConsentManager`, `weave-forum`)

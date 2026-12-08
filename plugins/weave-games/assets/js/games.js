@@ -35,18 +35,54 @@ function initSpaceOrbitGame() {
     const width = (canvas.width = 800);
     const height = (canvas.height = 460);
 
-    const WEAPONS = {
-        1: { name: 'Doppel-Laser', color: '#38bdf8', cooldown: 11 },
-        2: { name: 'Dreifach-Streulaser', color: '#22d3ee', cooldown: 11 },
-        3: { name: 'Plasma-Fächer', color: '#34d399', cooldown: 10 },
-        4: { name: 'Hyper-Blaster', color: '#fbbf24', cooldown: 9 }
+    const WEAPON_SYSTEMS = {
+        laser: {
+            id: 'laser',
+            name: 'Puls-Laser',
+            badge: 'L',
+            color: '#38bdf8',
+            cooldowns: [10, 8, 7],
+        },
+        spread: {
+            id: 'spread',
+            name: 'Plasma-Schrot',
+            badge: 'S',
+            color: '#34d399',
+            cooldowns: [13, 12, 10],
+        },
+        rail: {
+            id: 'rail',
+            name: 'Railgun',
+            badge: 'R',
+            color: '#c084fc',
+            cooldowns: [18, 16, 14],
+        },
+        missile: {
+            id: 'missile',
+            name: 'Zielraketen',
+            badge: 'M',
+            color: '#fb923c',
+            cooldowns: [16, 14, 12],
+        },
     };
+    const WEAPON_KEYS = ['laser', 'spread', 'rail', 'missile'];
+
+    function getCurrentWeaponSpec() {
+        const sys = WEAPON_SYSTEMS[player.weaponType] || WEAPON_SYSTEMS.laser;
+        const lvl = Math.max(1, Math.min(3, player.weaponLevel || 1));
+        return {
+            ...sys,
+            level: lvl,
+            cooldown: sys.cooldowns[lvl - 1],
+            label: sys.name + ' Mk.' + lvl,
+        };
+    }
 
     const LEVELS = {
         1: {
             name: 'Tiefraum & Nebel-Orbit',
             theme: 'space',
-            minionsNeeded: 12,
+            minionsNeeded: 28,
             scrollSpeed: 1.9,
             wallBase: 36,
             wallAmp: 24,
@@ -59,7 +95,7 @@ function initSpaceOrbitGame() {
             boss: {
                 name: 'Viper Frigate',
                 title: 'BOSS 1: VIPER FRIGATE',
-                maxHp: 36,
+                maxHp: 48,
                 w: 104,
                 h: 44,
                 speed: 2.6,
@@ -71,7 +107,7 @@ function initSpaceOrbitGame() {
         2: {
             name: 'Asteroiden-Canyon',
             theme: 'asteroid',
-            minionsNeeded: 15,
+            minionsNeeded: 36,
             scrollSpeed: 2.2,
             wallBase: 58,
             wallAmp: 38,
@@ -84,7 +120,7 @@ function initSpaceOrbitGame() {
             boss: {
                 name: 'Dreadnought Cruiser',
                 title: 'BOSS 2: DREADNOUGHT CRUISER',
-                maxHp: 56,
+                maxHp: 72,
                 w: 136,
                 h: 50,
                 speed: 2.9,
@@ -96,7 +132,7 @@ function initSpaceOrbitGame() {
         3: {
             name: 'Planeten-Oberfläche',
             theme: 'planet_surface',
-            minionsNeeded: 18,
+            minionsNeeded: 44,
             scrollSpeed: 2.5,
             wallBase: 66,
             wallAmp: 46,
@@ -109,7 +145,7 @@ function initSpaceOrbitGame() {
             boss: {
                 name: 'Sandstorm Gunship',
                 title: 'BOSS 3: SANDSTORM GUNSHIP',
-                maxHp: 78,
+                maxHp: 98,
                 w: 148,
                 h: 54,
                 speed: 3.1,
@@ -121,7 +157,7 @@ function initSpaceOrbitGame() {
         4: {
             name: 'Planeten-Basis (Bunkergraben)',
             theme: 'planet_base',
-            minionsNeeded: 20,
+            minionsNeeded: 52,
             scrollSpeed: 2.7,
             wallBase: 74,
             wallAmp: 40,
@@ -134,7 +170,7 @@ function initSpaceOrbitGame() {
             boss: {
                 name: 'Fortress Warden',
                 title: 'BOSS 4: FORTRESS WARDEN',
-                maxHp: 102,
+                maxHp: 128,
                 w: 168,
                 h: 58,
                 speed: 2.7,
@@ -146,7 +182,7 @@ function initSpaceOrbitGame() {
         5: {
             name: 'Orbital-Zitadelle (Kern)',
             theme: 'citadel',
-            minionsNeeded: 24,
+            minionsNeeded: 64,
             scrollSpeed: 3.0,
             wallBase: 68,
             wallAmp: 48,
@@ -159,7 +195,7 @@ function initSpaceOrbitGame() {
             boss: {
                 name: 'Titan Mothership',
                 title: 'FINAL BOSS 5: TITAN MOTHERSHIP',
-                maxHp: 140,
+                maxHp: 175,
                 w: 196,
                 h: 64,
                 speed: 2.9,
@@ -183,6 +219,7 @@ function initSpaceOrbitGame() {
         lives: 4,
         maxLives: 5,
         invulnerableFrames: 0,
+        weaponType: 'laser',
         weaponLevel: 1,
         shotCooldown: 0
     };
@@ -259,8 +296,6 @@ function initSpaceOrbitGame() {
     function onMouseDown() {
         if (!gameOver && !victory) {
             shoot();
-        } else {
-            restartCampaign();
         }
     }
 
@@ -275,13 +310,16 @@ function initSpaceOrbitGame() {
         if (e.touches && e.touches[0]) {
             setTargetFromPointer(e.touches[0].clientX, e.touches[0].clientY);
             if (!gameOver && !victory) shoot();
-            else restartCampaign();
             e.preventDefault();
         }
     }
 
     // Tastatur-Steuerung: Dauerfeuer per Leertaste explizit unterbunden!
     function onKeyDown(e) {
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
+            return;
+        }
         const isSpace = (e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space');
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) || isSpace) {
             e.preventDefault();
@@ -299,10 +337,6 @@ function initSpaceOrbitGame() {
                 shoot();
             }
             return;
-        }
-
-        if ((gameOver || victory) && (e.key === 'Enter' || (isSpace && !e.repeat))) {
-            restartCampaign();
         }
     }
 
@@ -335,30 +369,62 @@ function initSpaceOrbitGame() {
         if (gameOver || victory) return;
         if (player.shotCooldown > 0) return;
 
-        const wCfg = WEAPONS[player.weaponLevel] || WEAPONS[1];
+        const wCfg = getCurrentWeaponSpec();
         player.shotCooldown = wCfg.cooldown;
         const cx = player.x + player.w / 2;
         const topY = player.y;
+        const lvl = wCfg.level;
 
-        if (player.weaponLevel === 1) {
-            bullets.push({ x: player.x + 5, y: topY, w: 4, h: 12, vx: 0, vy: -10.5, dmg: 1, color: wCfg.color });
-            bullets.push({ x: player.x + player.w - 9, y: topY, w: 4, h: 12, vx: 0, vy: -10.5, dmg: 1, color: wCfg.color });
-        } else if (player.weaponLevel === 2) {
-            bullets.push({ x: cx - 2, y: topY - 3, w: 5, h: 14, vx: 0, vy: -11.5, dmg: 1, color: wCfg.color });
-            bullets.push({ x: player.x + 3, y: topY + 2, w: 4, h: 12, vx: -1.6, vy: -10.5, dmg: 1, color: wCfg.color });
-            bullets.push({ x: player.x + player.w - 7, y: topY + 2, w: 4, h: 12, vx: 1.6, vy: -10.5, dmg: 1, color: wCfg.color });
-        } else if (player.weaponLevel === 3) {
-            bullets.push({ x: cx - 6, y: topY - 4, w: 5, h: 15, vx: -0.4, vy: -12, dmg: 1.5, color: wCfg.color });
-            bullets.push({ x: cx + 1, y: topY - 4, w: 5, h: 15, vx: 0.4, vy: -12, dmg: 1.5, color: wCfg.color });
-            bullets.push({ x: player.x + 2, y: topY + 2, w: 4, h: 12, vx: -2.4, vy: -10.8, dmg: 1, color: '#6ee7b7' });
-            bullets.push({ x: player.x + player.w - 6, y: topY + 2, w: 4, h: 12, vx: 2.4, vy: -10.8, dmg: 1, color: '#6ee7b7' });
-        } else {
-            // Stufe 4: Hyper-Blaster (schwerer Mittelstrahl + 4 Seiten-Plasmas)
-            bullets.push({ x: cx - 4, y: topY - 6, w: 8, h: 18, vx: 0, vy: -13, dmg: 2.5, color: '#fef08a' });
-            bullets.push({ x: cx - 12, y: topY, w: 4, h: 13, vx: -1.4, vy: -11.8, dmg: 1.2, color: wCfg.color });
-            bullets.push({ x: cx + 8, y: topY, w: 4, h: 13, vx: 1.4, vy: -11.8, dmg: 1.2, color: wCfg.color });
-            bullets.push({ x: player.x, y: topY + 4, w: 4, h: 12, vx: -3.0, vy: -10.8, dmg: 1, color: '#f97316' });
-            bullets.push({ x: player.x + player.w - 4, y: topY + 4, w: 4, h: 12, vx: 3.0, vy: -10.8, dmg: 1, color: '#f97316' });
+        if (wCfg.id === 'laser') {
+            const dmg = [1.0, 1.4, 1.9][lvl - 1];
+            const vy = [-12.2, -13.4, -14.8][lvl - 1];
+            bullets.push({ x: player.x + 5, y: topY, w: 4, h: 14, vx: 0, vy, dmg, color: wCfg.color, pierce: 1 });
+            bullets.push({ x: player.x + player.w - 9, y: topY, w: 4, h: 14, vx: 0, vy, dmg, color: wCfg.color, pierce: 1 });
+            if (lvl >= 2) {
+                bullets.push({ x: cx - 2, y: topY - 4, w: 5, h: 16, vx: 0, vy: vy - 0.8, dmg: dmg * 1.15, color: '#7dd3fc', pierce: 1 });
+            }
+            if (lvl >= 3) {
+                bullets.push({ x: player.x, y: topY + 3, w: 4, h: 13, vx: -1.1, vy, dmg, color: '#e0f2fe', pierce: 1 });
+                bullets.push({ x: player.x + player.w - 4, y: topY + 3, w: 4, h: 13, vx: 1.1, vy, dmg, color: '#e0f2fe', pierce: 1 });
+            }
+        } else if (wCfg.id === 'spread') {
+            const count = [3, 5, 7][lvl - 1];
+            const dmg = [1.0, 1.25, 1.55][lvl - 1];
+            const maxAngle = [0.28, 0.44, 0.58][lvl - 1];
+            for (let i = 0; i < count; i++) {
+                const ratio = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
+                const ang = ratio * maxAngle;
+                bullets.push({
+                    x: cx - 3, y: topY, w: 6, h: 11,
+                    vx: Math.sin(ang) * 11.0,
+                    vy: -Math.cos(ang) * 11.2,
+                    dmg, color: i % 2 === 0 ? wCfg.color : '#a7f3d0', pierce: 1
+                });
+            }
+        } else if (wCfg.id === 'rail') {
+            const dmg = [3.2, 4.8, 7.0][lvl - 1];
+            const pierce = [2, 4, 6][lvl - 1];
+            const w = [6, 8, 10][lvl - 1];
+            bullets.push({
+                x: cx - w / 2, y: topY - 10, w, h: 28,
+                vx: 0, vy: -16.5, dmg, color: wCfg.color, pierce, hitSet: new Set()
+            });
+            if (lvl >= 3) {
+                bullets.push({ x: player.x + 2, y: topY, w: 4, h: 20, vx: -0.4, vy: -15.5, dmg: 2.2, color: '#e9d5ff', pierce: 3, hitSet: new Set() });
+                bullets.push({ x: player.x + player.w - 6, y: topY, w: 4, h: 20, vx: 0.4, vy: -15.5, dmg: 2.2, color: '#e9d5ff', pierce: 3, hitSet: new Set() });
+            }
+        } else if (wCfg.id === 'missile') {
+            const count = [1, 2, 3][lvl - 1];
+            const dmg = [2.2, 3.0, 4.0][lvl - 1];
+            const splash = [38, 48, 60][lvl - 1];
+            const offsets = count === 1 ? [0] : (count === 2 ? [-12, 12] : [-16, 0, 16]);
+            offsets.forEach((ox, idx) => {
+                bullets.push({
+                    x: cx - 4 + ox, y: topY, w: 7, h: 15,
+                    vx: ox * 0.08, vy: -7.8 - (idx === 1 ? 0.5 : 0),
+                    dmg, color: wCfg.color, pierce: 1, homing: true, splashRadius: splash
+                });
+            });
         }
     }
 
@@ -379,16 +445,29 @@ function initSpaceOrbitGame() {
 
     function maybeDropPowerup(x, y, bonusChance = 0) {
         const roll = Math.random();
-        if (roll < 0.22 + bonusChance) {
-            const type = (player.weaponLevel < 4 && Math.random() < 0.72) ? 'weapon' : 'shield';
-            powerups.push({
-                x: x - 11,
-                y: y - 11,
-                w: 22,
-                h: 22,
-                vy: 1.9,
-                type
-            });
+        if (roll < 0.28 + bonusChance) {
+            if (Math.random() < 0.78) {
+                const weaponKind = WEAPON_KEYS[Math.floor(Math.random() * WEAPON_KEYS.length)];
+                powerups.push({
+                    x: x - 11,
+                    y: y - 11,
+                    w: 22,
+                    h: 22,
+                    vy: 1.85,
+                    type: 'weapon',
+                    weaponKind
+                });
+            } else {
+                powerups.push({
+                    x: x - 11,
+                    y: y - 11,
+                    w: 22,
+                    h: 22,
+                    vy: 1.85,
+                    type: 'shield',
+                    weaponKind: null
+                });
+            }
         }
     }
 
@@ -521,8 +600,12 @@ function initSpaceOrbitGame() {
         player.targetY = player.y;
         player.lives = 4;
         player.invulnerableFrames = 0;
+        player.weaponType = 'laser';
         player.weaponLevel = 1;
         player.shotCooldown = 0;
+
+        const endOverlay = document.getElementById('spaceOrbitEndOverlay');
+        if (endOverlay) endOverlay.style.display = 'none';
 
         bullets = [];
         enemyBullets = [];
@@ -538,7 +621,7 @@ function initSpaceOrbitGame() {
         waveDirection = 1;
 
         if (spawnTimer) clearInterval(spawnTimer);
-        spawnTimer = setInterval(spawnMinion, 1020);
+        spawnTimer = setInterval(spawnMinion, 820);
         rafId = requestAnimationFrame(loop);
     }
 
@@ -612,13 +695,49 @@ function initSpaceOrbitGame() {
             nextTurretScroll = worldScrollY + Math.max(135, 250 - currentLevel * 22) + Math.random() * 80;
         }
 
-        // Spieler-Geschosse aktualisieren (inkl. Wand-Kollision)
+        // Spieler-Geschosse aktualisieren (inkl. Zielsuch-Raketen & Wand-Kollision)
         for (let bi = bullets.length - 1; bi >= 0; bi--) {
             const b = bullets[bi];
+            if (b.homing) {
+                let bestTarget = null;
+                let bestDistSq = Infinity;
+                if (activeBoss) {
+                    const tx = activeBoss.x + activeBoss.w / 2;
+                    const ty = activeBoss.y + activeBoss.h / 2;
+                    const d2 = (tx - b.x) * (tx - b.x) + (ty - b.y) * (ty - b.y);
+                    if (d2 < bestDistSq) { bestDistSq = d2; bestTarget = { x: tx, y: ty }; }
+                }
+                for (let ei = 0; ei < enemies.length; ei++) {
+                    const e = enemies[ei];
+                    const tx = e.x + e.w / 2;
+                    const ty = e.y + e.h / 2;
+                    const d2 = (tx - b.x) * (tx - b.x) + (ty - b.y) * (ty - b.y);
+                    if (d2 < bestDistSq) { bestDistSq = d2; bestTarget = { x: tx, y: ty }; }
+                }
+                if (!bestTarget) {
+                    for (let ti = 0; ti < edgeTurrets.length; ti++) {
+                        const t = edgeTurrets[ti];
+                        const tx = t.x + t.w / 2;
+                        const ty = t.y + t.h / 2;
+                        const d2 = (tx - b.x) * (tx - b.x) + (ty - b.y) * (ty - b.y);
+                        if (d2 < bestDistSq) { bestDistSq = d2; bestTarget = { x: tx, y: ty }; }
+                    }
+                }
+                if (bestTarget && bestDistSq < 340 * 340) {
+                    const dx = bestTarget.x - b.x;
+                    const dy = bestTarget.y - b.y;
+                    const len = Math.hypot(dx, dy) || 1;
+                    const spd = Math.hypot(b.vx || 0, b.vy);
+                    const desiredVx = (dx / len) * spd;
+                    const desiredVy = (dy / len) * spd;
+                    b.vx = (b.vx || 0) * 0.86 + desiredVx * 0.14;
+                    b.vy = b.vy * 0.86 + desiredVy * 0.14;
+                }
+            }
             b.x += (b.vx || 0);
             b.y += b.vy;
             const wb = getCorridorBoundsAtScreenY(b.y);
-            if (b.y < -20 || b.x < wb.leftX - 18 || b.x > wb.rightX + 18) {
+            if (b.y < -20 || b.y > height + 20 || b.x < wb.leftX - 18 || b.x > wb.rightX + 18) {
                 bullets.splice(bi, 1);
             }
         }
@@ -666,21 +785,27 @@ function initSpaceOrbitGame() {
                 damagePlayer();
             }
 
-            // Spieler-Laser trifft Rand-Geschütz
-            let destroyed = false;
+            // Spieler-Waffe trifft Rand-Geschütz
             for (let bi = bullets.length - 1; bi >= 0; bi--) {
                 const b = bullets[bi];
                 if (b.x < t.x + t.w && b.x + b.w > t.x &&
                     b.y < t.y + t.h && b.y + b.h > t.y) {
-                    bullets.splice(bi, 1);
+                    if (b.hitSet) {
+                        if (b.hitSet.has(t)) continue;
+                        b.hitSet.add(t);
+                    }
+                    b.pierce = (b.pierce || 1) - 1;
+                    if (b.pierce <= 0) bullets.splice(bi, 1);
+                    if (b.splashRadius) {
+                        applyMissileSplash(b.x, b.y, b.splashRadius, (b.dmg || 1) * 0.55);
+                    }
                     t.hp -= (b.dmg || 1);
-                    createExplosion(b.x, b.y, '#fbbf24', 5);
+                    createExplosion(b.x, b.y, b.color || '#fbbf24', b.splashRadius ? 12 : 5);
                     if (t.hp <= 0) {
                         createExplosion(t.x + t.w / 2, t.y + t.h / 2, '#f97316', 18);
                         maybeDropPowerup(t.x + t.w / 2, t.y + t.h / 2, 0.28);
                         edgeTurrets.splice(ti, 1);
                         score += 180;
-                        destroyed = true;
                         break;
                     }
                 }
@@ -698,12 +823,19 @@ function initSpaceOrbitGame() {
             if (p.x < player.x + player.w && p.x + p.w > player.x &&
                 p.y < player.y + player.h && p.y + p.h > player.y) {
                 if (p.type === 'weapon') {
-                    if (player.weaponLevel < 4) {
-                        player.weaponLevel++;
+                    const kind = p.weaponKind || 'laser';
+                    const sys = WEAPON_SYSTEMS[kind] || WEAPON_SYSTEMS.laser;
+                    if (player.weaponType === kind) {
+                        if (player.weaponLevel < 3) {
+                            player.weaponLevel++;
+                        } else {
+                            score += 400;
+                        }
                     } else {
-                        score += 350;
+                        player.weaponType = kind;
+                        player.weaponLevel = Math.max(1, player.weaponLevel);
                     }
-                    createExplosion(p.x + 11, p.y + 11, '#fbbf24', 18);
+                    createExplosion(p.x + 11, p.y + 11, sys.color, 18);
                 } else {
                     if (player.lives < player.maxLives) player.lives++;
                     score += 150;
@@ -750,15 +882,23 @@ function initSpaceOrbitGame() {
                 continue;
             }
 
-            // Treffer durch Spieler-Laser
+            // Treffer durch Spieler-Waffe
             let enemyHit = false;
             for (let bi = bullets.length - 1; bi >= 0; bi--) {
                 const b = bullets[bi];
                 if (b.x < e.x + e.w && b.x + b.w > e.x &&
                     b.y < e.y + e.h && b.y + b.h > e.y) {
-                    bullets.splice(bi, 1);
+                    if (b.hitSet) {
+                        if (b.hitSet.has(e)) continue;
+                        b.hitSet.add(e);
+                    }
+                    b.pierce = (b.pierce || 1) - 1;
+                    if (b.pierce <= 0) bullets.splice(bi, 1);
+                    if (b.splashRadius) {
+                        applyMissileSplash(b.x, b.y, b.splashRadius, (b.dmg || 1) * 0.55);
+                    }
                     e.hp -= (b.dmg || 1);
-                    createExplosion(b.x, b.y, '#fbbf24', 5);
+                    createExplosion(b.x, b.y, b.color || '#fbbf24', b.splashRadius ? 12 : 5);
                     if (e.hp <= 0) {
                         createExplosion(e.x + e.w / 2, e.y + e.h / 2, '#f97316', 14);
                         maybeDropPowerup(e.x + e.w / 2, e.y + e.h / 2, 0);
@@ -870,14 +1010,19 @@ function initSpaceOrbitGame() {
                 }
             }
 
-            // Spieler-Laser trifft Boss
+            // Spieler-Waffe trifft Boss
             for (let bi = bullets.length - 1; bi >= 0; bi--) {
                 const b = bullets[bi];
                 if (b.x < activeBoss.x + activeBoss.w && b.x + b.w > activeBoss.x &&
                     b.y < activeBoss.y + activeBoss.h && b.y + b.h > activeBoss.y) {
-                    bullets.splice(bi, 1);
+                    if (b.hitSet) {
+                        if (b.hitSet.has(activeBoss)) continue;
+                        b.hitSet.add(activeBoss);
+                    }
+                    b.pierce = (b.pierce || 1) - 1;
+                    if (b.pierce <= 0) bullets.splice(bi, 1);
                     activeBoss.hp -= (b.dmg || 1);
-                    createExplosion(b.x, b.y, '#f59e0b', 6);
+                    createExplosion(b.x, b.y, b.color || '#f59e0b', b.splashRadius ? 12 : 6);
                     score += 40;
 
                     if (activeBoss.hp <= 0) {
@@ -1083,7 +1228,8 @@ function initSpaceOrbitGame() {
 
         // Power-Ups zeichnen
         powerups.forEach(p => {
-            ctx.fillStyle = p.type === 'weapon' ? '#f59e0b' : '#10b981';
+            const sys = p.type === 'weapon' ? (WEAPON_SYSTEMS[p.weaponKind] || WEAPON_SYSTEMS.laser) : null;
+            ctx.fillStyle = sys ? sys.color : '#10b981';
             ctx.beginPath();
             ctx.arc(p.x + p.w / 2, p.y + p.h / 2, 11, 0, Math.PI * 2);
             ctx.fill();
@@ -1093,7 +1239,7 @@ function initSpaceOrbitGame() {
             ctx.fillStyle = '#0f172a';
             ctx.font = 'bold 12px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(p.type === 'weapon' ? 'W' : '+', p.x + p.w / 2, p.y + p.h / 2 + 4);
+            ctx.fillText(sys ? sys.badge : '+', p.x + p.w / 2, p.y + p.h / 2 + 4);
         });
 
         // Spieler-Laser
@@ -1173,7 +1319,8 @@ function initSpaceOrbitGame() {
             ctx.closePath();
             ctx.fill();
 
-            ctx.fillStyle = (WEAPONS[player.weaponLevel] || WEAPONS[1]).color;
+            const curWpn = getCurrentWeaponSpec();
+            ctx.fillStyle = curWpn.color;
             ctx.fillRect(player.x + player.w / 2 - 4, player.y + 4, 8, player.h - 8);
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(player.x + player.w / 2 - 2, player.y + 8, 4, 6);
@@ -1182,15 +1329,16 @@ function initSpaceOrbitGame() {
         }
 
         // HUD oben links
+        const hudWpn = getCurrentWeaponSpec();
         ctx.fillStyle = 'rgba(2, 6, 23, 0.65)';
-        ctx.fillRect(8, 8, 250, 62);
+        ctx.fillRect(8, 8, 285, 62);
         ctx.fillStyle = '#f8fafc';
         ctx.font = 'bold 13px sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText('LEVEL ' + currentLevel + '/' + TOTAL_LEVELS + ': ' + currentLvlCfg.name, 16, 25);
         ctx.font = '11.5px sans-serif';
         ctx.fillStyle = '#cbd5e1';
-        ctx.fillText('PUNKTE: ' + score + ' | WAFFE: ' + WEAPONS[player.weaponLevel].name, 16, 43);
+        ctx.fillText('PUNKTE: ' + score + ' | WAFFE: ' + hudWpn.label, 16, 43);
         if (levelState === 'waves') {
             ctx.fillStyle = '#94a3b8';
             ctx.fillText('ZIEL: ' + minionsKilled + '/' + currentLvlCfg.minionsNeeded + ' Gegner (Rand-Türme zerstörbar)', 16, 60);
@@ -1261,6 +1409,103 @@ function initSpaceOrbitGame() {
         }
     }
 
+    function applyMissileSplash(hx, hy, radius, splashDmg) {
+        const r2 = radius * radius;
+        for (let ei = enemies.length - 1; ei >= 0; ei--) {
+            const e = enemies[ei];
+            const cx = e.x + e.w / 2;
+            const cy = e.y + e.h / 2;
+            if ((cx - hx) * (cx - hx) + (cy - hy) * (cy - hy) <= r2) {
+                e.hp -= splashDmg;
+                if (e.hp <= 0) {
+                    createExplosion(cx, cy, '#fb923c', 12);
+                    maybeDropPowerup(cx, cy, 0);
+                    enemies.splice(ei, 1);
+                    score += 120;
+                    if (levelState === 'waves') minionsKilled++;
+                }
+            }
+        }
+    }
+
+    let endOverlayShown = false;
+    function showSpaceOrbitEndOverlay(isVictory) {
+        if (endOverlayShown) return;
+        endOverlayShown = true;
+        if (spawnTimer) {
+            clearInterval(spawnTimer);
+            spawnTimer = null;
+        }
+        const overlay = document.getElementById('spaceOrbitEndOverlay');
+        const titleEl = document.getElementById('spaceOrbitEndTitle');
+        const summaryEl = document.getElementById('spaceOrbitEndSummary');
+        const nickEl = document.getElementById('spaceOrbitNickname');
+        const statusEl = document.getElementById('spaceOrbitSaveStatus');
+        const saveBtn = document.getElementById('spaceOrbitSaveScoreBtn');
+        const restartBtn = document.getElementById('spaceOrbitRestartBtn');
+        if (!overlay) return;
+
+        const wpn = getCurrentWeaponSpec();
+        if (titleEl) {
+            titleEl.textContent = isVictory ? '🏆 GLÜCKWUNSCH! SIEG! 🏆' : 'MISSION FEHLGESCHLAGEN';
+            titleEl.style.color = isVictory ? '#eab308' : '#ef4444';
+        }
+        if (summaryEl) {
+            summaryEl.textContent = 'Level ' + currentLevel + '/' + TOTAL_LEVELS + ' • ' + score + ' Punkte • ' + wpn.label;
+        }
+        if (nickEl && !nickEl.value.trim()) {
+            const siteAlias = (window.WEAVE_GAMES_PLAYER && (window.WEAVE_GAMES_PLAYER.nickname || window.WEAVE_GAMES_PLAYER.username)) || '';
+            const savedNick = localStorage.getItem('weave_space_orbit_nick') || '';
+            nickEl.value = siteAlias || savedNick || '';
+        }
+        if (statusEl) statusEl.textContent = '';
+        if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.onclick = async function () {
+                const typed = nickEl ? nickEl.value.trim() : '';
+                const siteAlias = (window.WEAVE_GAMES_PLAYER && (window.WEAVE_GAMES_PLAYER.nickname || window.WEAVE_GAMES_PLAYER.username)) || '';
+                const finalNick = typed || siteAlias || 'Pilot';
+                if (typed) localStorage.setItem('weave_space_orbit_nick', typed);
+                saveBtn.disabled = true;
+                if (statusEl) { statusEl.style.color = '#94a3b8'; statusEl.textContent = 'Speichere Highscore...'; }
+                try {
+                    const resp = await fetch('api/games.php?action=save_highscore', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            game: 'space-orbit',
+                            nickname: finalNick,
+                            score: score,
+                            level: currentLevel,
+                            weapon: wpn.label,
+                            victory: !!isVictory
+                        })
+                    });
+                    const data = await resp.json();
+                    if (data && data.success) {
+                        if (statusEl) { statusEl.style.color = '#4ade80'; statusEl.textContent = '✓ Highscore gespeichert (' + finalNick + ')!'; }
+                        if (typeof window.renderSpaceOrbitHighscores === 'function') {
+                            window.renderSpaceOrbitHighscores(data.highscores || []);
+                        }
+                    } else {
+                        saveBtn.disabled = false;
+                        if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Fehler beim Speichern.'; }
+                    }
+                } catch (err) {
+                    saveBtn.disabled = false;
+                    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Netzwerkfehler beim Speichern.'; }
+                }
+            };
+        }
+        if (restartBtn) {
+            restartBtn.onclick = function () {
+                endOverlayShown = false;
+                restartCampaign();
+            };
+        }
+        overlay.style.display = 'flex';
+    }
+
     function loop() {
         update();
         draw();
@@ -1268,10 +1513,53 @@ function initSpaceOrbitGame() {
             rafId = requestAnimationFrame(loop);
         } else {
             draw();
+            showSpaceOrbitEndOverlay(victory);
         }
     }
 
     if (spawnTimer) clearInterval(spawnTimer);
-    spawnTimer = setInterval(spawnMinion, 1020);
+    spawnTimer = setInterval(spawnMinion, 820);
     rafId = requestAnimationFrame(loop);
 }
+
+window.renderSpaceOrbitHighscores = function (rows) {
+    const el = document.getElementById('spaceOrbitHighscoreList');
+    if (!el) return;
+    if (!Array.isArray(rows) || rows.length === 0) {
+        el.textContent = 'Noch keine Highscores eingetragen — sei der Erste!';
+        return;
+    }
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let html = '<table style="width:100%; border-collapse:collapse; font-size:12.5px;">';
+    html += '<thead><tr style="text-align:left; border-bottom:1px solid rgba(148,163,184,0.25);"><th style="padding:4px 6px;">#</th><th style="padding:4px 6px;">Pilot</th><th style="padding:4px 6px;">Punkte</th><th style="padding:4px 6px;">Level</th><th style="padding:4px 6px;">Waffe</th></tr></thead><tbody>';
+    rows.forEach((r, i) => {
+        const medal = i === 0 ? '🥇 ' : (i === 1 ? '🥈 ' : (i === 2 ? '🥉 ' : ''));
+        html += '<tr style="border-bottom:1px solid rgba(148,163,184,0.12);">';
+        html += '<td style="padding:4px 6px;">' + (i + 1) + '</td>';
+        html += '<td style="padding:4px 6px; font-weight:600;">' + medal + esc(r.nickname || r.username || 'Pilot') + (r.victory ? ' 🏆' : '') + '</td>';
+        html += '<td style="padding:4px 6px; font-weight:700;">' + Number(r.score || 0).toLocaleString('de-DE') + '</td>';
+        html += '<td style="padding:4px 6px;">Lv.' + Number(r.level || 1) + '</td>';
+        html += '<td style="padding:4px 6px;">' + esc(r.weapon || '') + '</td>';
+        html += '</tr>';
+    });
+    html += '</tbody></table>';
+    el.innerHTML = html;
+};
+
+window.loadSpaceOrbitHighscores = async function () {
+    const el = document.getElementById('spaceOrbitHighscoreList');
+    if (!el) return;
+    try {
+        const resp = await fetch('api/games.php?action=get_highscores&game=space-orbit');
+        const data = await resp.json();
+        if (data && data.success) {
+            window.renderSpaceOrbitHighscores(data.highscores || []);
+        }
+    } catch (e) {
+        el.textContent = 'Highscores konnten nicht geladen werden.';
+    }
+};
+
+document.addEventListener('DOMContentLoaded', function () {
+    window.loadSpaceOrbitHighscores();
+});

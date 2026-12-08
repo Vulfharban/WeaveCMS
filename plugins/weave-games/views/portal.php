@@ -315,9 +315,20 @@ $htmlLang = function_exists('getCurrentLang') ? (string)getCurrentLang() : 'de';
                                 allowfullscreen></iframe>
                     </div>
                 <?php elseif ($slug === 'space-orbit'): ?>
+                    <?php
+                    $defaultAlias = $player
+                        ? (trim((string)($player['nickname'] ?? '')) !== '' ? (string)$player['nickname'] : (string)($player['username'] ?? ''))
+                        : '';
+                    ?>
+                    <script>
+                        window.WEAVE_GAMES_PLAYER = <?= json_encode($player ? [
+                            'username' => (string)($player['username'] ?? ''),
+                            'nickname' => $defaultAlias,
+                        ] : null, JSON_UNESCAPED_UNICODE) ?>;
+                    </script>
                     <div class="wg-browser-game-card" style="margin-top: 16px; border: none; padding: 0;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                            <span style="color: var(--wg-text-muted); font-size: 13px;">5 Kampagnen-Level mit zerstörbaren Rand-Geschützen, Waffen-Upgrades und 2-Phasen-Bossen.</span>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+                            <span style="color: var(--wg-text-muted); font-size: 13px;">5 längere Kampagnen-Level • 4 sammelbare Waffensysteme (Laser, Plasma-Schrot, Railgun, Zielraketen) • Highscore-Rangliste</span>
                             <button type="button" class="wg-btn wg-btn-primary" onclick="initSpaceOrbitGame()">▶ Kampagne starten</button>
                         </div>
                         <div id="spaceOrbitContainer" style="width: 100%; height: 460px; background: #020617; border-radius: 8px; border: 1px solid var(--wg-border); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
@@ -325,9 +336,32 @@ $htmlLang = function_exists('getCurrentLang') ? (string)getCurrentLang() : 'de';
                             <div id="spaceOrbitIntro" style="text-align: center; color: #94a3b8; padding: 16px;">
                                 <span style="font-size: 48px; display: block; margin-bottom: 8px;">🛸</span>
                                 <strong style="color: #f8fafc; font-size: 16px;">Space Orbit – 5-Level Boss-Kampagne</strong><br>
-                                <span style="font-size: 13px;">Steuerung: Maus / Touch oder WASD / Pfeiltasten &bull; Schießen: Klick oder Leertaste</span><br><br>
+                                <span style="font-size: 13px;">Steuerung: Maus / Touch oder WASD / Pfeiltasten &bull; Schießen: Klick oder Leertaste</span><br>
+                                <span style="font-size: 12px; color: #38bdf8;">Waffen-Drops: [L] Puls-Laser &bull; [S] Plasma-Schrot &bull; [R] Railgun (Durchschlag) &bull; [M] Zielraketen</span><br><br>
                                 <button type="button" class="wg-btn wg-btn-primary" onclick="initSpaceOrbitGame()">Kampagne jetzt starten</button>
                             </div>
+                            <div id="spaceOrbitEndOverlay" style="display: none; position: absolute; inset: 0; background: rgba(2, 6, 23, 0.90); color: #f8fafc; z-index: 5; align-items: center; justify-content: center; padding: 20px;">
+                                <div style="max-width: 420px; width: 100%; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
+                                    <h3 id="spaceOrbitEndTitle" style="margin: 0 0 8px 0; font-size: 22px;">MISSION FEHLGESCHLAGEN</h3>
+                                    <p id="spaceOrbitEndSummary" style="margin: 0 0 14px 0; font-size: 14px; color: #cbd5e1;"></p>
+                                    <div style="text-align: left; margin-bottom: 12px;">
+                                        <label for="spaceOrbitNickname" style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">Nickname für Highscore:</label>
+                                        <input id="spaceOrbitNickname" type="text" maxlength="24" value="<?= htmlspecialchars($defaultAlias, ENT_QUOTES, 'UTF-8') ?>" placeholder="Dein Nickname" style="width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 14px; box-sizing: border-box;">
+                                    </div>
+                                    <div id="spaceOrbitSaveStatus" style="min-height: 18px; font-size: 12px; color: #4ade80; margin-bottom: 10px;"></div>
+                                    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                                        <button type="button" id="spaceOrbitSaveScoreBtn" class="wg-btn wg-btn-outline">🏆 Highscore speichern</button>
+                                        <button type="button" id="spaceOrbitRestartBtn" class="wg-btn wg-btn-primary">↻ Erneut spielen</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 14px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--wg-border); background: rgba(15, 23, 42, 0.04);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <strong style="font-size: 14px;">🏆 Top 10 Highscores – Space Orbit</strong>
+                                <span style="font-size: 11px; color: var(--wg-text-muted);">Nickname oder Seiten-Username</span>
+                            </div>
+                            <div id="spaceOrbitHighscoreList" style="font-size: 13px; color: var(--wg-text-muted);">Lade Highscores...</div>
                         </div>
                     </div>
                 <?php endif; ?>

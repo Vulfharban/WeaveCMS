@@ -188,12 +188,66 @@ switch ($action) {
         echo json_encode(['success' => true, 'servers' => $all], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         exit;
 
+    // -------------------------------------------------------------------------
+    // 7. HIGHSCORES: Bestenliste abrufen & speichern (Browser-Games)
+    // -------------------------------------------------------------------------
+    case 'get_highscores':
+        $game = preg_replace('/[^a-z0-9_-]/i', '', (string)($_GET['game'] ?? 'space-orbit')) ?: 'space-orbit';
+        $hsFile = dirname(__DIR__) . '/data/games_highscores.json';
+        $allHs = file_exists($hsFile) ? (json_decode((string)file_get_contents($hsFile), true) ?: []) : [];
+        $list = is_array($allHs[$game] ?? null) ? $allHs[$game] : [];
+        echo json_encode(['success' => true, 'game' => $game, 'highscores' => array_slice($list, 0, 10)], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        exit;
+
+    case 'save_highscore':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'error' => 'POST erforderlich.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        $game = preg_replace('/[^a-z0-9_-]/i', '', (string)($jsonBody['game'] ?? $_POST['game'] ?? 'space-orbit')) ?: 'space-orbit';
+        $sessionPlayer = GameUserManager::getCurrentPlayer();
+        $rawNick = trim(strip_tags((string)($jsonBody['nickname'] ?? $_POST['nickname'] ?? '')));
+        if ($rawNick === '' && $sessionPlayer) {
+            $rawNick = trim((string)($sessionPlayer['nickname'] ?? $sessionPlayer['username'] ?? ''));
+        }
+        if ($rawNick === '') {
+            $rawNick = 'Pilot';
+        }
+        $nickname = mb_substr($rawNick, 0, 24, 'UTF-8');
+        $score = max(0, min(99_999_999, (int)($jsonBody['score'] ?? $_POST['score'] ?? 0)));
+        $level = max(1, min(99, (int)($jsonBody['level'] ?? $_POST['level'] ?? 1)));
+        $weapon = mb_substr(trim(strip_tags((string)($jsonBody['weapon'] ?? $_POST['weapon'] ?? 'Puls-Laser'))), 0, 40, 'UTF-8');
+        $victory = !empty($jsonBody['victory'] ?? $_POST['victory'] ?? false);
+
+        $hsFile = dirname(__DIR__) . '/data/games_highscores.json';
+        $allHs = file_exists($hsFile) ? (json_decode((string)file_get_contents($hsFile), true) ?: []) : [];
+        $list = is_array($allHs[$game] ?? null) ? $allHs[$game] : [];
+        $list[] = [
+            'nickname'   => $nickname,
+            'username'   => $sessionPlayer['username'] ?? null,
+            'score'      => $score,
+            'level'      => $level,
+            'weapon'     => $weapon,
+            'victory'    => $victory,
+            'created_at' => date('c'),
+        ];
+        usort($list, static function ($a, $b) {
+            $cmp = ((int)($b['score'] ?? 0)) <=> ((int)($a['score'] ?? 0));
+            return $cmp !== 0 ? $cmp : (((int)($b['level'] ?? 0)) <=> ((int)($a['level'] ?? 0)));
+        });
+        $allHs[$game] = array_slice($list, 0, 20);
+        @file_put_contents($hsFile, json_encode($allHs, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+
+        echo json_encode(['success' => true, 'game' => $game, 'highscores' => array_slice($allHs[$game], 0, 10)], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        exit;
+
     default:
         http_response_code(400);
         echo json_encode([
             'success'   => false,
             'error'     => 'Unbekannte API-Aktion',
-            'supported' => ['check_update', 'get_manifest', 'login', 'register', 'verify_token', 'server_status']
+            'supported' => ['check_update', 'get_manifest', 'login', 'register', 'verify_token', 'server_status', 'get_highscores', 'save_highscore']
         ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         exit;
 }
