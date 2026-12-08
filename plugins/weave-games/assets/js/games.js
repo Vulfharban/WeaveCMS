@@ -97,13 +97,13 @@ function initSpaceOrbitGame() {
             boss: {
                 name: 'Viper Frigate',
                 title: 'BOSS 1: VIPER FRIGATE',
-                maxHp: 48,
+                maxHp: 95,
                 w: 104,
                 h: 44,
-                speed: 2.6,
-                shootCooldown: 52,
+                speed: 2.8,
+                shootCooldown: 38,
                 color: '#e11d48',
-                bulletSpeed: 4.8
+                bulletSpeed: 5.2
             }
         },
         2: {
@@ -122,13 +122,13 @@ function initSpaceOrbitGame() {
             boss: {
                 name: 'Dreadnought Cruiser',
                 title: 'BOSS 2: DREADNOUGHT CRUISER',
-                maxHp: 72,
+                maxHp: 150,
                 w: 136,
                 h: 50,
-                speed: 2.9,
-                shootCooldown: 44,
+                speed: 3.1,
+                shootCooldown: 32,
                 color: '#9333ea',
-                bulletSpeed: 5.2
+                bulletSpeed: 5.6
             }
         },
         3: {
@@ -147,13 +147,13 @@ function initSpaceOrbitGame() {
             boss: {
                 name: 'Sandstorm Gunship',
                 title: 'BOSS 3: SANDSTORM GUNSHIP',
-                maxHp: 98,
+                maxHp: 220,
                 w: 148,
                 h: 54,
-                speed: 3.1,
-                shootCooldown: 38,
+                speed: 3.3,
+                shootCooldown: 27,
                 color: '#d97706',
-                bulletSpeed: 5.6
+                bulletSpeed: 6.0
             }
         },
         4: {
@@ -172,13 +172,13 @@ function initSpaceOrbitGame() {
             boss: {
                 name: 'Fortress Warden',
                 title: 'BOSS 4: FORTRESS WARDEN',
-                maxHp: 128,
+                maxHp: 300,
                 w: 168,
                 h: 58,
-                speed: 2.7,
-                shootCooldown: 34,
+                speed: 3.0,
+                shootCooldown: 23,
                 color: '#0284c7',
-                bulletSpeed: 6.0
+                bulletSpeed: 6.4
             }
         },
         5: {
@@ -197,13 +197,13 @@ function initSpaceOrbitGame() {
             boss: {
                 name: 'Titan Mothership',
                 title: 'FINAL BOSS 5: TITAN MOTHERSHIP',
-                maxHp: 175,
+                maxHp: 420,
                 w: 196,
                 h: 64,
-                speed: 2.9,
-                shootCooldown: 28,
+                speed: 3.2,
+                shootCooldown: 19,
                 color: '#f59e0b',
-                bulletSpeed: 6.4
+                bulletSpeed: 6.8
             }
         }
     };
@@ -425,8 +425,8 @@ function initSpaceOrbitGame() {
             offsets.forEach((ox, idx) => {
                 bullets.push({
                     x: cx - 4 + ox, y: topY, w: 7, h: 15,
-                    vx: ox * 0.08, vy: -7.8 - (idx === 1 ? 0.5 : 0),
-                    dmg, color: wCfg.color, pierce: 1, homing: true, splashRadius: splash
+                    vx: ox * 0.08, vy: -8.2 - (idx === 1 ? 0.5 : 0),
+                    dmg, color: wCfg.color, pierce: 1, homing: true, splashRadius: splash, life: 160
                 });
             });
         }
@@ -449,33 +449,37 @@ function initSpaceOrbitGame() {
     }
 
     function maybeDropPowerup(x, y, bonusChance = 0) {
+        const lvlCfg = LEVELS[currentLevel] || LEVELS[1];
+        const lifeInterval = Math.max(4, Math.floor(lvlCfg.minionsNeeded / (levelLifeDropsMax + 1)));
+        const milestoneReached = levelLifeDropsSpawned < levelLifeDropsMax &&
+            minionsKilled + 1 >= (levelLifeDropsSpawned + 1) * lifeInterval;
+
+        if (milestoneReached) {
+            levelLifeDropsSpawned++;
+            powerups.push({
+                x: x - 11,
+                y: y - 11,
+                w: 22,
+                h: 22,
+                vy: 1.8,
+                type: 'life',
+                weaponKind: null
+            });
+            return;
+        }
+
         const roll = Math.random();
         if (roll < 0.28 + bonusChance) {
-            const canDropLife = levelLifeDropsSpawned < levelLifeDropsMax;
-            const lifeWeight = (player.lives < player.maxLives) ? 0.26 : 0.14;
-            if (canDropLife && Math.random() < lifeWeight) {
-                levelLifeDropsSpawned++;
-                powerups.push({
-                    x: x - 11,
-                    y: y - 11,
-                    w: 22,
-                    h: 22,
-                    vy: 1.8,
-                    type: 'life',
-                    weaponKind: null
-                });
-            } else {
-                const weaponKind = WEAPON_KEYS[Math.floor(Math.random() * WEAPON_KEYS.length)];
-                powerups.push({
-                    x: x - 11,
-                    y: y - 11,
-                    w: 22,
-                    h: 22,
-                    vy: 1.85,
-                    type: 'weapon',
-                    weaponKind
-                });
-            }
+            const weaponKind = WEAPON_KEYS[Math.floor(Math.random() * WEAPON_KEYS.length)];
+            powerups.push({
+                x: x - 11,
+                y: y - 11,
+                w: 22,
+                h: 22,
+                vy: 1.85,
+                type: 'weapon',
+                weaponKind
+            });
         }
     }
 
@@ -691,14 +695,12 @@ function initSpaceOrbitGame() {
         const topLimit = (levelState === 'boss') ? 130 : 54;
         player.y = Math.max(topLimit, Math.min(height - player.h - 10, player.y));
 
-        // Kollision / Begrenzung an den kurvigen Seitenrändern
+        // Begrenzung an den kurvigen Seitenrändern (kein Schaden bei Randberührung)
         const playerBounds = getCorridorBoundsAtScreenY(player.y + player.h / 2);
-        if (player.x < playerBounds.leftX + 2) {
+        if (player.x < playerBounds.leftX + 4) {
             player.x = playerBounds.leftX + 4;
-            damagePlayer();
-        } else if (player.x + player.w > playerBounds.rightX - 2) {
+        } else if (player.x + player.w > playerBounds.rightX - 4) {
             player.x = playerBounds.rightX - player.w - 4;
-            damagePlayer();
         }
 
         // Rand-Geschütztürme entlang der Strecke spawnen
@@ -710,10 +712,17 @@ function initSpaceOrbitGame() {
         // Spieler-Geschosse aktualisieren (inkl. Zielsuch-Raketen & Wand-Kollision)
         for (let bi = bullets.length - 1; bi >= 0; bi--) {
             const b = bullets[bi];
+            if (b.life !== undefined) {
+                b.life--;
+                if (b.life <= 0) {
+                    bullets.splice(bi, 1);
+                    continue;
+                }
+            }
             if (b.homing) {
                 let bestTarget = null;
                 let bestDistSq = Infinity;
-                if (activeBoss) {
+                if (activeBoss && activeBoss.y + activeBoss.h / 2 < b.y + 15) {
                     const tx = activeBoss.x + activeBoss.w / 2;
                     const ty = activeBoss.y + activeBoss.h / 2;
                     const d2 = (tx - b.x) * (tx - b.x) + (ty - b.y) * (ty - b.y);
@@ -721,29 +730,34 @@ function initSpaceOrbitGame() {
                 }
                 for (let ei = 0; ei < enemies.length; ei++) {
                     const e = enemies[ei];
-                    const tx = e.x + e.w / 2;
                     const ty = e.y + e.h / 2;
+                    if (ty >= b.y + 15) continue;
+                    const tx = e.x + e.w / 2;
                     const d2 = (tx - b.x) * (tx - b.x) + (ty - b.y) * (ty - b.y);
                     if (d2 < bestDistSq) { bestDistSq = d2; bestTarget = { x: tx, y: ty }; }
                 }
                 if (!bestTarget) {
                     for (let ti = 0; ti < edgeTurrets.length; ti++) {
                         const t = edgeTurrets[ti];
-                        const tx = t.x + t.w / 2;
                         const ty = t.y + t.h / 2;
+                        if (ty >= b.y + 15) continue;
+                        const tx = t.x + t.w / 2;
                         const d2 = (tx - b.x) * (tx - b.x) + (ty - b.y) * (ty - b.y);
                         if (d2 < bestDistSq) { bestDistSq = d2; bestTarget = { x: tx, y: ty }; }
                     }
                 }
-                if (bestTarget && bestDistSq < 340 * 340) {
+                if (bestTarget && bestDistSq < 360 * 360) {
                     const dx = bestTarget.x - b.x;
                     const dy = bestTarget.y - b.y;
                     const len = Math.hypot(dx, dy) || 1;
-                    const spd = Math.hypot(b.vx || 0, b.vy);
+                    const spd = Math.max(7.5, Math.hypot(b.vx || 0, b.vy));
                     const desiredVx = (dx / len) * spd;
                     const desiredVy = (dy / len) * spd;
-                    b.vx = (b.vx || 0) * 0.86 + desiredVx * 0.14;
-                    b.vy = b.vy * 0.86 + desiredVy * 0.14;
+                    b.vx = (b.vx || 0) * 0.84 + desiredVx * 0.16;
+                    b.vy = b.vy * 0.84 + desiredVy * 0.16;
+                } else {
+                    b.vx = (b.vx || 0) * 0.9;
+                    b.vy = Math.min(b.vy, -7.5);
                 }
             }
             b.x += (b.vx || 0);
