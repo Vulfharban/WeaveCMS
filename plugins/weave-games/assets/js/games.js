@@ -786,6 +786,7 @@ function initSpaceOrbitGame() {
             }
 
             // Spieler-Waffe trifft Rand-Geschütz
+            let destroyed = false;
             for (let bi = bullets.length - 1; bi >= 0; bi--) {
                 const b = bullets[bi];
                 if (b.x < t.x + t.w && b.x + b.w > t.x &&
@@ -806,6 +807,7 @@ function initSpaceOrbitGame() {
                         maybeDropPowerup(t.x + t.w / 2, t.y + t.h / 2, 0.28);
                         edgeTurrets.splice(ti, 1);
                         score += 180;
+                        destroyed = true;
                         break;
                     }
                 }
