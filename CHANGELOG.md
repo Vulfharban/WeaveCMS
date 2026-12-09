@@ -6,6 +6,18 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
+## [Unreleased] - 09. Dezember 2026
+
+### 📊 Neues Plugin: Weave Analytics (`plugins/weave-analytics`)
+
+- 📈 **Cookielose & DSGVO-konforme Gesamtauswertung (`AnalyticsManager.php`, `plugin.php`, `views/admin_dashboard.php`):**
+  - Erfasst Frontend-Aufrufe, eindeutige Besucher (über täglich rotierenden SHA-256-Hash ohne IP-Speicherung), Referrer, Stundenverteilung (`00–23` Uhr), Geräte/Browser/Sprachen, Engagement (`Seiten/Besucher`), Suchbegriffe (`?search=`/`?q=`), Tags/Kategorien, 404-Fehler (inkl. Prüfung von Plugin-Sektionen & Entwürfen) sowie anonyme Cookie-Consent-Präferenzen.
+  - Atomares File-Locking (`flock`), Bot-/Admin-/API-Ausschluss, speicherschonendes Log-Tailing (`256 KB`), konfigurierbare Aufbewahrungsdauer (`7–365` Tage), CSV-Export (mit Formula-Injection-Schutz) & JSON-Export sowie optionaler Shortcode `[analytics_counter]`.
+  - **Dynamische Plugin-Reiter im Backend:** Zeigt je nach aktivierten Plugins eigene Auswertungs-Tabs für **Shop & Lager** (inkl. Monatsumsatz, Konversions-/Stornoquote, Bestseller, Niedrigbestand), **Downloads**, **Forum**, **Helpdesk**, **Umfragen**, **Flohmarkt**, **Kalender**, **Workshops** und **Games** sowie ein **SEO- & Qualitäts-Audit** (fehlende Meta-Descriptions/Alt-Texte) und **Sicherheit & Backups** (2FA-Quote, Backup-Alter, API-Tokens/Webhooks, Rate-Limits, Logs).
+  - `'weave-analytics'` in `PluginManager::OFFICIAL_PLUGINS` aufgenommen und automatisierte Test-Suite (`tests/test_analytics_plugin.php`) ergänzt.
+
+---
+
 ## [Unreleased] - 08. Dezember 2026
 
 ### 🎮 Weave Games (`Space Orbit`), Highscores & CMS-Erkennung

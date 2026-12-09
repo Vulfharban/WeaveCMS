@@ -44,6 +44,7 @@ class PluginManager {
     public const OFFICIAL_PLUGINS = [
         'interactive-sandbox',
         'universal-integrations',
+        'weave-analytics',
         'weave-calendar',
         'weave-downloads',
         'weave-fleamarket',

@@ -1,0 +1,20 @@
+{
+    "name": "Weave Analytics (Auswertung & Statistik)",
+    "slug": "weave-analytics",
+    "version": "1.0.0",
+    "author": "WeaveCMS Core Team",
+    "description": "Datenschutzkonformes Auswertungs- & Statistik-Plugin für Besucher, Top-Seiten, Referrer, 404-Fehler, Downloads, Shop-Umsätze, Forum, Helpdesk, Games und Sicherheit – komplett ohne Cookies.",
+    "category": "analytics",
+    "icon": "analytics",
+    "entry_file": "plugin.php",
+    "requires_core": ">=1.3.0",
+    "settings_tab": "weave-analytics",
+    "storage": {
+        "mode": "plugin_data",
+        "schema_version": "1.0.0",
+        "plugin_data_keys": {
+            "analytics_data": "data/analytics_data.json",
+            "analytics_config": "data/analytics_config.json"
+        }
+    }
+}
