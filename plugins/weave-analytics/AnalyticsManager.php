@@ -1093,41 +1093,43 @@ class AnalyticsManager {
             return in_array($slug, is_array($active) ? $active : [], true);
         };
 
+        $tr = static fn(string $key, string $fallback): string => function_exists('__a') ? __a($key, $fallback) : $fallback;
+
         $tabs = [
-            'traffic' => ['icon' => 'trending_up', 'label' => 'Traffic & Suche'],
-            'content' => ['icon' => 'article', 'label' => 'Inhalte & SEO'],
+            'traffic' => ['icon' => 'trending_up', 'label' => $tr('admin.analytics.tab_traffic', 'Traffic & Suche')],
+            'content' => ['icon' => 'article', 'label' => $tr('admin.analytics.tab_content', 'Inhalte & SEO')],
         ];
 
         if ($isActive('weave-shop') || $isActive('weave-inventory')) {
-            $tabs['plugin_shop'] = ['icon' => 'storefront', 'label' => 'Shop & Lager'];
+            $tabs['plugin_shop'] = ['icon' => 'storefront', 'label' => $tr('admin.analytics.tab_shop', 'Shop & Lager')];
         }
         if ($isActive('weave-downloads')) {
-            $tabs['plugin_downloads'] = ['icon' => 'file_download', 'label' => 'Downloads'];
+            $tabs['plugin_downloads'] = ['icon' => 'file_download', 'label' => $tr('admin.analytics.tab_downloads', 'Downloads')];
         }
         if ($isActive('weave-forum') || $isActive('weave-forum-users')) {
-            $tabs['plugin_forum'] = ['icon' => 'forum', 'label' => 'Forum'];
+            $tabs['plugin_forum'] = ['icon' => 'forum', 'label' => $tr('admin.analytics.tab_forum', 'Forum')];
         }
         if ($isActive('weave-helpdesk')) {
-            $tabs['plugin_helpdesk'] = ['icon' => 'support_agent', 'label' => 'Helpdesk'];
+            $tabs['plugin_helpdesk'] = ['icon' => 'support_agent', 'label' => $tr('admin.analytics.tab_helpdesk', 'Helpdesk')];
         }
         if ($isActive('weave-polls')) {
-            $tabs['plugin_polls'] = ['icon' => 'poll', 'label' => 'Umfragen'];
+            $tabs['plugin_polls'] = ['icon' => 'poll', 'label' => $tr('admin.analytics.tab_polls', 'Umfragen')];
         }
         if ($isActive('weave-fleamarket')) {
-            $tabs['plugin_fleamarket'] = ['icon' => 'local_offer', 'label' => 'Flohmarkt'];
+            $tabs['plugin_fleamarket'] = ['icon' => 'local_offer', 'label' => $tr('admin.analytics.tab_fleamarket', 'Flohmarkt')];
         }
         if ($isActive('weave-calendar')) {
-            $tabs['plugin_calendar'] = ['icon' => 'calendar_month', 'label' => 'Kalender'];
+            $tabs['plugin_calendar'] = ['icon' => 'calendar_month', 'label' => $tr('admin.analytics.tab_calendar', 'Kalender')];
         }
         if ($isActive('weave-workshops')) {
-            $tabs['plugin_workshops'] = ['icon' => 'school', 'label' => 'Workshops'];
+            $tabs['plugin_workshops'] = ['icon' => 'school', 'label' => $tr('admin.analytics.tab_workshops', 'Workshops')];
         }
         if ($isActive('weave-games')) {
-            $tabs['plugin_games'] = ['icon' => 'sports_esports', 'label' => 'Games'];
+            $tabs['plugin_games'] = ['icon' => 'sports_esports', 'label' => $tr('admin.analytics.tab_games', 'Games')];
         }
 
-        $tabs['tech_security'] = ['icon' => 'shield', 'label' => 'Technik & Sicherheit'];
-        $tabs['settings'] = ['icon' => 'tune', 'label' => 'Einstellungen & Reset'];
+        $tabs['tech_security'] = ['icon' => 'shield', 'label' => $tr('admin.analytics.tab_tech_security', 'Technik & Sicherheit')];
+        $tabs['settings'] = ['icon' => 'tune', 'label' => $tr('admin.analytics.tab_settings', 'Einstellungen & Reset')];
 
         return $tabs;
     }

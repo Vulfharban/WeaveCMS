@@ -28,6 +28,7 @@ $root = dirname(__DIR__);
 $plugins = [
     'interactive-sandbox',
     'universal-integrations',
+    'weave-analytics',
     'weave-calendar',
     'weave-downloads',
     'weave-fleamarket',
@@ -107,8 +108,8 @@ foreach ($plugins as $slug) {
     }
 }
 
-assert_pi18n($totalFrontendFiles === 168, 'Erwartet: 14 * 12 = 168 Frontend-Sprachdateien');
-assert_pi18n($totalAdminFiles === 28, 'Erwartet: 14 * 2 = 28 Admin-Sprachdateien');
+assert_pi18n($totalFrontendFiles === 180, 'Erwartet: 15 * 12 = 180 Frontend-Sprachdateien');
+assert_pi18n($totalAdminFiles === 30, 'Erwartet: 15 * 2 = 30 Admin-Sprachdateien');
 
 // 3. Laufzeit-Umschaltung & Platzhalter in Frontend + Admin prüfen
 LanguageManager::clearTranslationCache();
@@ -126,6 +127,12 @@ assert_pi18n($adminFmEn === 'On-Site Stalls', "Plugin-Admin-Key [en] fehlgeschla
 
 $adminDlEn = __a('admin.downloads.count_info', 'Fallback', 'en', ['count' => 7]);
 assert_pi18n(str_contains($adminDlEn, '7 file(s)'), "Admin-Platzhalter in Plugin-Katalog [en] fehlgeschlagen (erhalten: {$adminDlEn})");
+
+$analyticsFr = LanguageManager::t('analytics.counter_label', 'Fallback', 'fr');
+assert_pi18n($analyticsFr === 'Pages vues', "Analytics Frontend-Key [fr] fehlgeschlagen (erhalten: {$analyticsFr})");
+
+$adminAnalyticsEn = __a('admin.analytics.tab_shop', 'Fallback', 'en');
+assert_pi18n($adminAnalyticsEn === 'Shop & Inventory', "Analytics Admin-Key [en] fehlgeschlagen (erhalten: {$adminAnalyticsEn})");
 
 // 4. Fallback-Kaskade testen (unbekannte Sprache -> Englisch)
 $fallbackCheck = LanguageManager::t('polls.vote_btn', 'DefaultText', 'xx');

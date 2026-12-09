@@ -15,6 +15,7 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
   - Atomares File-Locking (`flock`), Bot-/Admin-/API-Ausschluss, speicherschonendes Log-Tailing (`256 KB`), konfigurierbare Aufbewahrungsdauer (`7–365` Tage), CSV-Export (mit Formula-Injection-Schutz) & JSON-Export sowie optionaler Shortcode `[analytics_counter]`.
   - **Dynamische Plugin-Reiter im Backend:** Zeigt je nach aktivierten Plugins eigene Auswertungs-Tabs für **Shop & Lager** (inkl. Monatsumsatz, Konversions-/Stornoquote, Bestseller, Niedrigbestand), **Downloads**, **Forum**, **Helpdesk**, **Umfragen**, **Flohmarkt**, **Kalender**, **Workshops** und **Games** sowie ein **SEO- & Qualitäts-Audit** (fehlende Meta-Descriptions/Alt-Texte) und **Sicherheit & Backups** (2FA-Quote, Backup-Alter, API-Tokens/Webhooks, Rate-Limits, Logs).
   - `'weave-analytics'` in `PluginManager::OFFICIAL_PLUGINS` aufgenommen und automatisierte Test-Suite (`tests/test_analytics_plugin.php`) ergänzt.
+  - **Vollständige Mehrsprachigkeit (`plugins/weave-analytics/lang/`, `lang/admin/`):** Alle 12 Frontend-Sprachkataloge (`da`, `de`, `el`, `en`, `es`, `fi`, `fr`, `it`, `nl`, `no`, `pt`, `sv`) und 2 Admin-Sprachkataloge (`de`, `en`) mit 100 % Key-Parität erstellt, über `__()` / `__a()` in View, Reiter-Navigation, Flash-Meldungen & Shortcode angebunden und in `tests/test_plugin_i18n.php` verifiziert.
 
 ---
 

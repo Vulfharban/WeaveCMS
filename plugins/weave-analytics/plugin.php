@@ -45,13 +45,13 @@ if (!empty($_SESSION['admin_logged_in']) && !(class_exists('SandboxManager') && 
                     AnalyticsManager::saveConfig($_POST);
                     $_SESSION['weave_analytics_admin_msg'] = [
                         'ok'   => true,
-                        'text' => 'Analytics-Einstellungen gespeichert.',
+                        'text' => function_exists('__a') ? __a('admin.analytics.msg_saved', 'Analytics-Einstellungen gespeichert.') : 'Analytics-Einstellungen gespeichert.',
                     ];
                 } else {
                     AnalyticsManager::resetAnalyticsData();
                     $_SESSION['weave_analytics_admin_msg'] = [
                         'ok'   => true,
-                        'text' => 'Alle erfassten Analytics-Daten wurden zurückgesetzt.',
+                        'text' => function_exists('__a') ? __a('admin.analytics.msg_reset', 'Alle erfassten Analytics-Daten wurden zurückgesetzt.') : 'Alle erfassten Analytics-Daten wurden zurückgesetzt.',
                     ];
                 }
                 header('Location: ?tab=tab-plugins&plugin_settings=weave-analytics&analytics_subtab=settings#tab-plugins');
@@ -88,9 +88,10 @@ PluginManager::addFilter('content_shortcodes', function ($content, $data) {
     }
     $report = AnalyticsManager::buildFullReport(is_array($data) ? $data : [], '30d');
     $views = number_format((int)($report['traffic']['total_views'] ?? 0), 0, ',', '.');
+    $counterLabel = function_exists('__') ? __('analytics.counter_label', 'Besucheraufrufe') : 'Besucheraufrufe';
     $html = '<span class="weave-analytics-counter" style="display:inline-flex;align-items:center;gap:6px;font-size:0.85rem;">'
         . '<span class="material-icons" style="font-size:16px;">visibility</span>'
-        . '<span>Besucheraufrufe: <strong>' . htmlspecialchars($views) . '</strong></span>'
+        . '<span>' . htmlspecialchars($counterLabel) . ': <strong>' . htmlspecialchars($views) . '</strong></span>'
         . '</span>';
     return str_replace('[analytics_counter]', $html, $content);
 });
