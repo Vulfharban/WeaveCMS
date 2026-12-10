@@ -189,7 +189,7 @@
             <!-- 2b. PROJEKT-STARTER: PROFIL- & BRANCHENAUSWAHL (PHASE 21) -->
             <?php 
                 $project_presets = SectionManager::getPresets();
-                $active_preset_key = $data['settings']['project_preset'] ?? 'all';
+                $active_preset_key = SectionManager::detectActivePresetKey($data);
                 $is_admin = ($cur_user['role'] ?? '') === UserManager::ROLE_ADMIN;
                 $active_plugin_issues = class_exists('PluginManager') ? PluginManager::getAllMissingSettings($data) : [];
             ?>

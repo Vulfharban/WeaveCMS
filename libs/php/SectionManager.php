@@ -125,7 +125,7 @@ class SectionManager {
                 'description' => 'Für Händler, Manufakturen und Kunsthandwerker: Produktkatalog, Warenkorb, Kasse und Galerie.',
                 'icon' => 'shopping_cart',
                 'active_sections' => ['hero', 'shop', 'gallery', 'about'],
-                'active_plugins' => ['shop', 'inventory']
+                'active_plugins' => ['weave-shop', 'weave-inventory']
             ],
             'minimal' => [
                 'name' => 'Minimaler One-Pager',
@@ -139,7 +139,7 @@ class SectionManager {
                 'description' => 'Alle Sektionen und Module sind aktiv für maximale Gestaltungsfreiheit.',
                 'icon' => 'view_quilt',
                 'active_sections' => ['hero', 'gallery', 'courses', 'past_courses', 'blog', 'pricing', 'faq', 'team', 'downloads', 'shop', 'about', 'custom_text'],
-                'active_plugins' => ['shop', 'inventory', 'weave-workshops', 'weave-downloads']
+                'active_plugins' => ['weave-shop', 'weave-inventory', 'weave-workshops', 'weave-downloads']
             ]
         ];
     }
@@ -208,10 +208,12 @@ class SectionManager {
 
         // Falls Shop im Profil aktiviert werden soll, im Plugin section_enabled aktivieren
         if (in_array('shop', $activeList, true) || $presetKey === 'all') {
-            if (!isset($data['plugins']['configs']['shop']) || !is_array($data['plugins']['configs']['shop'])) {
-                $data['plugins']['configs']['shop'] = [];
+            foreach (['weave-shop', 'shop'] as $shopCfgKey) {
+                if (!isset($data['plugins']['configs'][$shopCfgKey]) || !is_array($data['plugins']['configs'][$shopCfgKey])) {
+                    $data['plugins']['configs'][$shopCfgKey] = [];
+                }
+                $data['plugins']['configs'][$shopCfgKey]['section_enabled'] = true;
             }
-            $data['plugins']['configs']['shop']['section_enabled'] = true;
         }
 
         // Aktive Plugins im aktuellen PHP-Kontext nachladen
@@ -239,6 +241,49 @@ class SectionManager {
         $data['settings']['project_preset'] = $presetKey;
 
         return true;
+    }
+
+    /**
+     * Ermittelt, ob das gespeicherte Schnellstart-Profil noch exakt den aktuell
+     * sichtbaren Sektionen & aktiven Plugins entspricht, oder ob es manuell
+     * angepasst wurde ('custom').
+     */
+    public static function detectActivePresetKey(array $data): string {
+        $presets = self::getPresets();
+        $stored = (string)($data['settings']['project_preset'] ?? 'all');
+        if (!isset($presets[$stored])) {
+            return 'custom';
+        }
+        $preset = $presets[$stored];
+
+        $visibleTypes = [];
+        foreach (self::ensureSections($data) as $sec) {
+            if (!empty($sec['visible'])) {
+                $visibleTypes[] = (string)($sec['type'] ?? $sec['id'] ?? '');
+            }
+        }
+        $expectedSections = $preset['active_sections'] ?? [];
+        foreach ($expectedSections as $reqSec) {
+            if (!in_array($reqSec, $visibleTypes, true)) {
+                return 'custom';
+            }
+        }
+        if ($stored !== 'all') {
+            foreach ($visibleTypes as $visSec) {
+                if (!in_array($visSec, $expectedSections, true)) {
+                    return 'custom';
+                }
+            }
+        }
+
+        $activePlugins = is_array($data['plugins']['active'] ?? null) ? $data['plugins']['active'] : [];
+        foreach (($preset['active_plugins'] ?? []) as $reqPlugin) {
+            if (!in_array($reqPlugin, $activePlugins, true)) {
+                return 'custom';
+            }
+        }
+
+        return $stored;
     }
 
     /**

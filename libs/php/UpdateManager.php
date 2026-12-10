@@ -108,7 +108,7 @@ class UpdateManager {
         // 2. GitHub Releases API abfragen (mit Timeout 4 Sekunden)
         $remoteData = self::fetchGitHubLatestRelease(self::DEFAULT_REPO);
         if ($remoteData && !empty($remoteData['tag_name'])) {
-            $latestVer = ltrim($remoteData['tag_name'], 'vV');
+            $latestVer = ltrim((string)$remoteData['tag_name'], "vV. \t\r\n");
             $body = (string)($remoteData['body'] ?? '');
             $parsed = self::parseGitHubReleaseAsset($remoteData);
 
@@ -135,7 +135,7 @@ class UpdateManager {
                         $result['prerequisite_required'] = true;
                         $result['prerequisite_target'] = $minCore;
                         $result['min_core_version'] = '';
-                        $result['latest_version'] = ltrim($prereqData['tag_name'], 'vV');
+                        $result['latest_version'] = ltrim((string)$prereqData['tag_name'], "vV. \t\r\n");
                         $result['release_url'] = $prereqData['html_url'] ?? $result['release_url'];
                         $result['zip_url'] = $prereqParsed['zip_url'];
                         $result['sha256'] = $prereqParsed['sha256'];

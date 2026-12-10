@@ -279,7 +279,7 @@ $baseUrl = '?tab=tab-plugin-weave-analytics&analytics_range=' . urlencode($range
                 'onclick'=> "switchTab('tab-inbox'); return false;",
             ];
         }
-        if (!empty($s['low_stock'])) {
+        if (isset($tabs['plugin_shop']) && !empty($s['low_stock'])) {
             $insights[] = [
                 'text'   => $trA('admin.analytics.insight_low_stock', '{count} Shop-Produkte mit niedrigem Lagerbestand', ['count' => count($s['low_stock'])]),
                 'href'   => '#tab-plugin-weave-shop',

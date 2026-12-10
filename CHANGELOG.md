@@ -36,7 +36,11 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
   - Vollständig in alle **12 Frontend-/Plugin-Sprachen** (`plugins/weave-shop/lang/*.json`, 31 neue `shop.*`-Schlüssel) übersetzt und mit `tests/test_shop_customer_and_payments.php` verifiziert.
 
 ### 🔄 Update-System (`libs/php/UpdateManager.php`)
-- **GitHub-Update-Abfrage bei vorhandener `version.json` korrigiert:** `checkCoreUpdate()` verwendet die lokale `version.json` nur noch dann vorrangig, wenn darin eine *neuere* Version als die aktuell installierte eingetragen ist; andernfalls wird automatisch die GitHub Releases API abgefragt.
+- **GitHub-Update-Abfrage & Tag-Parsing korrigiert:** `checkCoreUpdate()` verwendet die lokale `version.json` nur noch dann vorrangig, wenn darin eine *neuere* Version als die aktuell installierte eingetragen ist; führende Punkte in Release-Tags (z. B. `v.1.3.6.1`) werden beim Versionsvergleich sauber entfernt.
+
+### 🖥️ Dashboard & Analytics (`SectionManager.php`, `tab_dashboard.php`, `weave-analytics`)
+- **Profil-Erkennung („Benutzerdefiniert“):** `SectionManager::detectActivePresetKey()` prüft nun, ob die tatsächlich sichtbaren Sektionen und aktiven Plugins noch dem gewählten Schnellstart-Profil entsprechen, und wechselt bei manuellen Abweichungen auf *„Benutzerdefiniert“*; veraltete Preset-Slugs (`shop`, `inventory`) auf `weave-shop` / `weave-inventory` aktualisiert.
+- **Weave Analytics:** Die Handlungsempfehlung zu niedrigem Shop-Lagerbestand erscheint nur noch bei tatsächlich aktiviertem Shop-Plugin.
 
 ---
 
