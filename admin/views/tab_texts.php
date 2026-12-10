@@ -212,7 +212,7 @@
                         </button>
                     </div>
 
-                    <form method="POST" action="">
+                    <form method="POST" action="" id="section-editor-form">
                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
                         <input type="hidden" name="action" value="update_section">
                         <input type="hidden" name="target_tab" value="tab-texts">
@@ -325,7 +325,7 @@
                 </div>
             <?php endif; ?>
 
-            <form method="POST" action="">
+            <form method="POST" action="" id="texts-update-form">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
                 <input type="hidden" name="action" value="update_texts">
                 <input type="hidden" name="target_tab" value="tab-texts">
