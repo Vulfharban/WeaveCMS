@@ -35,6 +35,9 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
   - Im Kundenkonto lassen sich Bestellhistorie und Merkzettel einsehen sowie Kontodaten/Passwort ändern (geschützt durch Pflichteingabe des aktuellen Passworts oder optional eines **2FA-TOTP-Codes** inkl. QR-Code & 8 Backup-Codes über `TotpManager`).
   - Vollständig in alle **12 Frontend-/Plugin-Sprachen** (`plugins/weave-shop/lang/*.json`, 31 neue `shop.*`-Schlüssel) übersetzt und mit `tests/test_shop_customer_and_payments.php` verifiziert.
 
+### 🔄 Update-System (`libs/php/UpdateManager.php`)
+- **GitHub-Update-Abfrage bei vorhandener `version.json` korrigiert:** `checkCoreUpdate()` verwendet die lokale `version.json` nur noch dann vorrangig, wenn darin eine *neuere* Version als die aktuell installierte eingetragen ist; andernfalls wird automatisch die GitHub Releases API abgefragt.
+
 ---
 
 ## [v1.3.6.0-dev] - 09. Dezember 2026 (Weave Analytics Basis)

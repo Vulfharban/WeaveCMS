@@ -74,32 +74,34 @@ class UpdateManager {
             'checked_at'            => time()
         ];
 
-        // 1. Prüfe auf optionale lokale/firmeneigene version.json im Root
+        // 1. Prüfe auf optionale lokale/firmeneigene version.json im Root (nur wenn neuer als installierte Version)
         $localVersionFile = dirname(__DIR__, 2) . '/version.json';
         if (file_exists($localVersionFile)) {
             $localJson = json_decode((string)@file_get_contents($localVersionFile), true);
             if (is_array($localJson) && !empty($localJson['latest_version'])) {
                 $latestVer = (string)$localJson['latest_version'];
-                $minCore = trim((string)($localJson['min_core_version'] ?? $localJson['requires_core'] ?? ''));
-                if ($minCore === '' && version_compare($latestVer, self::REQUIRED_BASELINE_VERSION, '>')) {
-                    $minCore = self::REQUIRED_BASELINE_VERSION;
+                if (version_compare($current, $latestVer, '<')) {
+                    $minCore = trim((string)($localJson['min_core_version'] ?? $localJson['requires_core'] ?? ''));
+                    if ($minCore === '' && version_compare($latestVer, self::REQUIRED_BASELINE_VERSION, '>')) {
+                        $minCore = self::REQUIRED_BASELINE_VERSION;
+                    }
+                    $result['latest_version'] = $latestVer;
+                    $result['release_url'] = $localJson['changelog_url'] ?? $localJson['download_url'] ?? $result['release_url'];
+                    $result['zip_url'] = $localJson['update_download_url'] ?? $localJson['update_url'] ?? $localJson['download_url'] ?? '';
+                    $result['changelog'] = $localJson['changelog'] ?? 'Release-Notizen in version.json verfügbar.';
+                    $rawSha = (string)($localJson['update_sha256'] ?? $localJson['sha256'] ?? $localJson['checksum'] ?? '');
+                    $result['sha256'] = self::extractSha256($rawSha, 'update');
+                    if ($result['sha256'] === '') {
+                        $result['sha256'] = self::extractSha256($rawSha);
+                    }
+                    $result['min_core_version'] = $minCore;
+                    if ($minCore !== '' && version_compare($current, $minCore, '<')) {
+                        $result['prerequisite_blocked'] = true;
+                    }
+                    $result['update_available'] = true;
+                    @file_put_contents($cacheFile, json_encode($result));
+                    return $result;
                 }
-                $result['latest_version'] = $latestVer;
-                $result['release_url'] = $localJson['changelog_url'] ?? $localJson['download_url'] ?? $result['release_url'];
-                $result['zip_url'] = $localJson['update_download_url'] ?? $localJson['update_url'] ?? $localJson['download_url'] ?? '';
-                $result['changelog'] = $localJson['changelog'] ?? 'Release-Notizen in version.json verfügbar.';
-                $rawSha = (string)($localJson['update_sha256'] ?? $localJson['sha256'] ?? $localJson['checksum'] ?? '');
-                $result['sha256'] = self::extractSha256($rawSha, 'update');
-                if ($result['sha256'] === '') {
-                    $result['sha256'] = self::extractSha256($rawSha);
-                }
-                $result['min_core_version'] = $minCore;
-                if ($minCore !== '' && version_compare($current, $minCore, '<')) {
-                    $result['prerequisite_blocked'] = true;
-                }
-                $result['update_available'] = version_compare($current, $result['latest_version'], '<');
-                @file_put_contents($cacheFile, json_encode($result));
-                return $result;
             }
         }
 
