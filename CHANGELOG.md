@@ -6,21 +6,38 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
-## [Unreleased] - 10. Dezember 2026
+## [v1.3.6.1] - 10. Dezember 2026
 
-### 🧩 Vollbild-Admin-Seiten für Plugins (`admin/index.php`, `tab_plugins.php`, `admin.js`, `weave-analytics`)
+### 🧩 Vollbild-Admin-Seiten für Plugins (`admin/index.php`, `tab_plugins.php`, `admin.js`)
 
 - 🖥️ **Dedizierte Vollbild-Plugin-Ansicht (`#tab-plugin-{slug}`):**
   - Aktive Plugins mit Admin-UI erhalten auf ihrer Plugin-Karte einen **„Öffnen“**-Button, der eine eigene Vollbild-Admin-Sektion mit Plugin-Header und **„Zurück zu Plugins“**-Navigation öffnet, statt den gesamten Adminbereich im schmalen Einstellungs-Drawer zu rendern.
   - Neuer Hook `admin_render_plugin_page_{slug}` für eigenständige Plugin-Adminseiten mit automatischem Fallback auf `admin_render_plugin_settings_{slug}` (bzw. `settings_tab`) für alle bestehenden Plugins; Legacy-POST-Redirects (`?tab=tab-plugins&plugin_settings=...`) werden automatisch auf die Vollbild-Seite aufgelöst.
   - `switchTab('tab-plugin-...')` in `libs/js/admin.js` hält den `Plugins`-Reiter aktiv und bewahrt Plugin-Query-Parameter (`analytics_subtab`, `analytics_range`, `shop_subtab` usw.) in der URL.
-- 📊 **Weave Analytics getrennt (`plugins/weave-analytics/plugin.php`, `admin_dashboard.php`, `admin_settings.php`):**
-  - Auswertungen & Reports laufen nun im Vollbild über `admin_render_plugin_page_weave-analytics`, während die kompakten Datenschutz-/Aufbewahrungs-Einstellungen separat über `admin_render_plugin_settings_weave-analytics` im Drawer erreichbar bleiben.
-  - Neue i18n-Schlüssel (`admin.plugins.btn_open`, `admin.plugins.btn_back_to_plugins`, `admin.analytics.btn_open_reports`) in Admin-DE/EN sowie allen 12 Frontend-/Plugin-Sprachkatalogen ergänzt.
+
+### 📊 Weave Analytics (`plugins/weave-analytics`) – Erweiterungen & Trennung
+
+- 🔍 **Exakte SEO- & Barrierefreiheits-Trefferlisten (`AnalyticsManager.php`, `views/admin_dashboard.php`):**
+  - Listet betroffene Einzelseiten (`pages_missing_meta_list`), Blog-Beiträge (`blog_missing_meta_list`), Galerie-Bilder (`gallery_missing_alt_list`) sowie fehlendes globales SEO (`global_seo_missing`) namentlich mit Direkt-Button (**„Bearbeiten“**) zum passenden Backend-Tab auf; Klick auf die KPI-Karte *„SEO & Qualität“* springt direkt in die Detailansicht.
+- 📅 **Wochentags-Verteilung, Handlungsempfehlungen & 404-Übersicht:**
+  - Zeigt zusätzlich die Wochentags-Verteilung (`Mo–So`), klickbare Handlungsempfehlungen (SEO/Alt, Backup-Alter, 2FA-Quote, ungelesene Kontaktanfragen, niedriger Shop-Bestand) und die häufigsten 404-Aufrufe direkt im Traffic-Tab.
+- ⚙️ **Getrennte Ansichten (`plugin.php`, `admin_settings.php`):**
+  - Auswertungen & Reports laufen im Vollbild über `admin_render_plugin_page_weave-analytics`, die kompakten Datenschutz-/Aufbewahrungs-Einstellungen separat im Drawer über `admin_render_plugin_settings_weave-analytics`.
+
+### 🛒 Weave Shop (`plugins/weave-shop`, `api/shop.php`) – Eigene Bezahlarten, Merkzettel, Tracking & Kundenkonto
+
+- 💠 **Frei konfigurierbare eigene Bezahlfunktionen (`ShopManager.php`, `admin/settings.php`, `plugin.php`):**
+  - Betreiber können im Backend unter *Zahlungsarten* beliebig viele eigene Zahlungsarten (`custom_payment_methods`) in den Modi **Manuell / Hinweistext** (`manual`), **Externe Weiterleitungs-URL** (`external_redirect` mit Platzhaltern `{order_id}`, `{total}`, `{currency}`, `{email}`, `{ref}`) oder **Server-Webhook** (`webhook` mit optionaler `X-Weave-Signature` HMAC-SHA256) anlegen, bearbeiten, aktivieren und löschen.
+- ❤️ **Beobachtungsliste (Merkzettel) & Sendungsverfolgung (`shop_section.php`, `api/shop.php`):**
+  - Gäste und angemeldete Kunden können Artikel auf eine Beobachtungsliste setzen (`localStorage` + automatische Konto-Synchronisierung) und Bestellungen über Bestellnummer + E-Mail-Adresse (`track_order`) inkl. im Admin hinterlegtem Versanddienstleister & Sendungsnummer (`tracking_carrier`, `tracking_number`) nachverfolgen.
+- 👤 **Gast-Checkout oder Kontoanlage + Kundenkonto mit Passwort/2FA (`ShopCustomerManager.php`):**
+  - Käufer können als Gast bestellen oder direkt beim Bestellvorgang ein Kundenkonto anlegen.
+  - Im Kundenkonto lassen sich Bestellhistorie und Merkzettel einsehen sowie Kontodaten/Passwort ändern (geschützt durch Pflichteingabe des aktuellen Passworts oder optional eines **2FA-TOTP-Codes** inkl. QR-Code & 8 Backup-Codes über `TotpManager`).
+  - Vollständig in alle **12 Frontend-/Plugin-Sprachen** (`plugins/weave-shop/lang/*.json`, 31 neue `shop.*`-Schlüssel) übersetzt und mit `tests/test_shop_customer_and_payments.php` verifiziert.
 
 ---
 
-## [Unreleased] - 09. Dezember 2026
+## [v1.3.6.0-dev] - 09. Dezember 2026 (Weave Analytics Basis)
 
 ### 📊 Neues Plugin: Weave Analytics (`plugins/weave-analytics`)
 

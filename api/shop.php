@@ -13,8 +13,14 @@ header('Content-Type: application/json; charset=utf-8');
 // WeaveCMS Umgebung laden
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/libs/php/PluginManager.php';
+if (file_exists(dirname(__DIR__) . '/libs/php/TotpManager.php')) {
+    require_once dirname(__DIR__) . '/libs/php/TotpManager.php';
+}
 if (file_exists(dirname(__DIR__) . '/plugins/weave-shop/ShopManager.php')) {
     require_once dirname(__DIR__) . '/plugins/weave-shop/ShopManager.php';
+    if (file_exists(dirname(__DIR__) . '/plugins/weave-shop/ShopCustomerManager.php')) {
+        require_once dirname(__DIR__) . '/plugins/weave-shop/ShopCustomerManager.php';
+    }
     foreach (['InvoiceXmlBuilder.php', 'InvoicePdfBuilder.php', 'InvoiceManager.php'] as $invMod) {
         $invPath = dirname(__DIR__) . '/plugins/weave-shop/' . $invMod;
         if (file_exists($invPath)) {
@@ -152,6 +158,31 @@ switch ($action) {
         $paymentDetails['shipping_address'] = $shippingAddress;
         $paymentDetails['billing_address'] = $billingAddress;
 
+        // Optional: Kontoanlage beim Bestellvorgang
+        $activeCustomer = class_exists('ShopCustomerManager') ? ShopCustomerManager::getCurrentCustomer() : null;
+        $createdCustomer = null;
+        if (!$activeCustomer && !empty($input['create_account']) && class_exists('ShopCustomerManager')) {
+            $accPw = (string)($input['account_password'] ?? '');
+            $regRes = ShopCustomerManager::register([
+                'name'     => $customer['name'],
+                'email'    => $customer['email'],
+                'password' => $accPw,
+                'street'   => $customer['street'],
+                'zip'      => $customer['zip'],
+                'city'     => $customer['city'],
+                'country'  => $customer['country'],
+                'company'  => $billingAddress['company'] ?? '',
+                'vat_id'   => $billingAddress['vat_id'] ?? '',
+                'wishlist' => is_array($input['wishlist'] ?? null) ? $input['wishlist'] : [],
+            ], true);
+            if (empty($regRes['success'])) {
+                echo json_encode(['success' => false, 'message' => $regRes['message'] ?? 'Kontoanlage fehlgeschlagen.']);
+                exit;
+            }
+            $createdCustomer = $regRes['customer'];
+            $activeCustomer = $createdCustomer;
+        }
+
         // Bezahlung über ShopManager abwickeln (inkl. Übergabe von Rechnungs-/Lieferadresse an PSP-Hooks)
         $payResult = ShopManager::processPayment($paymentMethod, $cartCalc['total'], $paymentDetails, $shopConfig);
 
@@ -165,6 +196,7 @@ switch ($action) {
 
         // Bestellung anlegen
         $orderRecord = [
+            'customer_id'      => (string)($activeCustomer['id'] ?? ''),
             'status'           => $payResult['status'] ?? ($paymentMethod === 'bank_transfer' ? 'pending' : 'paid'),
             'payment_method'   => $paymentMethod,
             'payment_ref'      => $payResult['payment_ref'] ?? ('REF-' . time()),
@@ -238,12 +270,194 @@ switch ($action) {
             $successMsg = 'Vielen Dank! Deine Bestellung wurde erfolgreich aufgegeben und bezahlt.';
         }
 
+        $redirectUrl = '';
+        if (!empty($payResult['redirect_url_template'])) {
+            $redirectUrl = strtr((string)$payResult['redirect_url_template'], [
+                '{order_id}' => urlencode((string)($order['order_id'] ?? '')),
+                '{total}'    => urlencode(number_format((float)($order['total'] ?? 0), 2, '.', '')),
+                '{currency}' => urlencode((string)($order['currency'] ?? 'EUR')),
+                '{email}'    => urlencode((string)($customer['email'] ?? '')),
+                '{ref}'      => urlencode((string)($order['payment_ref'] ?? '')),
+            ]);
+        }
+
         echo json_encode([
             'success'      => true,
             'order'        => $order,
             'payment_info' => $payResult,
+            'redirect_url' => $redirectUrl,
+            'customer'     => $createdCustomer,
             'message'      => $successMsg
         ], JSON_UNESCAPED_UNICODE);
+        exit;
+
+    // -------------------------------------------------------------------------
+    // 3b. Öffentliche Bestellverfolgung (Bestellnummer + E-Mail)
+    // -------------------------------------------------------------------------
+    case 'track_order':
+        $input = !empty($jsonInput) ? $jsonInput : array_merge($_GET, $_POST);
+        $orderId = trim((string)($input['order_id'] ?? ''));
+        $email = strtolower(trim((string)($input['email'] ?? '')));
+        $order = $orderId !== '' ? ShopManager::getOrder($orderId) : null;
+        $curCust = class_exists('ShopCustomerManager') ? ShopCustomerManager::getCurrentCustomer() : null;
+        $isOwner = $order && $curCust && (
+            (($order['customer_id'] ?? '') !== '' && $order['customer_id'] === $curCust['id'])
+            || strtolower(trim((string)($order['customer']['email'] ?? ''))) === strtolower(trim((string)$curCust['email']))
+        );
+        $emailOk = $order && $email !== '' && strtolower(trim((string)($order['customer']['email'] ?? ''))) === $email;
+        if (!$order || (!$isOwner && !$emailOk && empty($_SESSION['admin_logged_in']))) {
+            echo json_encode(['success' => false, 'message' => 'Keine passende Bestellung zu dieser Bestellnummer und E-Mail-Adresse gefunden.']);
+            exit;
+        }
+        echo json_encode([
+            'success' => true,
+            'order'   => [
+                'order_id'         => $order['order_id'] ?? '',
+                'status'           => $order['status'] ?? 'pending',
+                'payment_method'   => $order['payment_method'] ?? '',
+                'payment_ref'      => $order['payment_ref'] ?? '',
+                'tracking_carrier' => $order['tracking_carrier'] ?? '',
+                'tracking_number'  => $order['tracking_number'] ?? '',
+                'items'            => $order['items'] ?? [],
+                'subtotal'         => (float)($order['subtotal'] ?? 0),
+                'shipping'         => (float)($order['shipping'] ?? 0),
+                'tax'              => (float)($order['tax'] ?? 0),
+                'total'            => (float)($order['total'] ?? 0),
+                'currency'         => $order['currency'] ?? 'EUR',
+                'created_at'       => $order['created_at'] ?? '',
+                'updated_at'       => $order['updated_at'] ?? '',
+            ],
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+
+    // -------------------------------------------------------------------------
+    // 3c. Shop-Kundenkonto, Beobachtungsliste & 2FA
+    // -------------------------------------------------------------------------
+    case 'customer_status':
+        $curCust = class_exists('ShopCustomerManager') ? ShopCustomerManager::getCurrentCustomer() : null;
+        $orders = $curCust ? ShopManager::getOrdersForCustomer($curCust['id'], $curCust['email']) : [];
+        echo json_encode([
+            'success'   => true,
+            'logged_in' => $curCust !== null,
+            'customer'  => ShopCustomerManager::sanitizeForClient($curCust),
+            'orders'    => $orders,
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+
+    case 'customer_register':
+        $input = !empty($jsonInput) ? $jsonInput : $_POST;
+        $res = ShopCustomerManager::register($input, true);
+        echo json_encode($res, JSON_UNESCAPED_UNICODE);
+        exit;
+
+    case 'customer_login':
+        $input = !empty($jsonInput) ? $jsonInput : $_POST;
+        $res = ShopCustomerManager::login(
+            (string)($input['email'] ?? ''),
+            (string)($input['password'] ?? ''),
+            (string)($input['totp_code'] ?? '')
+        );
+        if (!empty($res['success']) && !empty($input['wishlist']) && is_array($input['wishlist'])) {
+            $merged = ShopCustomerManager::syncWishlist($res['customer']['id'], $input['wishlist'], false);
+            $res['customer']['wishlist'] = $merged;
+        }
+        if (!empty($res['success'])) {
+            $res['orders'] = ShopManager::getOrdersForCustomer($res['customer']['id'], $res['customer']['email']);
+        }
+        echo json_encode($res, JSON_UNESCAPED_UNICODE);
+        exit;
+
+    case 'customer_logout':
+        ShopCustomerManager::logout();
+        echo json_encode(['success' => true]);
+        exit;
+
+    case 'customer_update_profile':
+        $curCust = ShopCustomerManager::getCurrentCustomer();
+        if (!$curCust) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Bitte melde dich zuerst in deinem Kundenkonto an.']);
+            exit;
+        }
+        $input = !empty($jsonInput) ? $jsonInput : $_POST;
+        $res = ShopCustomerManager::updateProfile($curCust['id'], $input);
+        echo json_encode($res, JSON_UNESCAPED_UNICODE);
+        exit;
+
+    case 'customer_orders':
+        $curCust = ShopCustomerManager::getCurrentCustomer();
+        if (!$curCust) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Nicht angemeldet.']);
+            exit;
+        }
+        echo json_encode([
+            'success' => true,
+            'orders'  => ShopManager::getOrdersForCustomer($curCust['id'], $curCust['email']),
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+
+    case 'customer_wishlist_toggle':
+        $curCust = ShopCustomerManager::getCurrentCustomer();
+        if (!$curCust) {
+            echo json_encode(['success' => false, 'message' => 'Gast-Modus']);
+            exit;
+        }
+        $input = !empty($jsonInput) ? $jsonInput : $_POST;
+        $pid = trim((string)($input['product_id'] ?? ''));
+        echo json_encode(ShopCustomerManager::toggleWishlistItem($curCust['id'], $pid), JSON_UNESCAPED_UNICODE);
+        exit;
+
+    case 'customer_wishlist_sync':
+        $curCust = ShopCustomerManager::getCurrentCustomer();
+        if (!$curCust) {
+            echo json_encode(['success' => false, 'message' => 'Nicht angemeldet.']);
+            exit;
+        }
+        $input = !empty($jsonInput) ? $jsonInput : $_POST;
+        $list = ShopCustomerManager::syncWishlist($curCust['id'], is_array($input['wishlist'] ?? null) ? $input['wishlist'] : [], !empty($input['replace']));
+        echo json_encode(['success' => true, 'wishlist' => $list], JSON_UNESCAPED_UNICODE);
+        exit;
+
+    case 'customer_2fa_begin':
+        $curCust = ShopCustomerManager::getCurrentCustomer();
+        if (!$curCust) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Nicht angemeldet.']);
+            exit;
+        }
+        echo json_encode(ShopCustomerManager::beginTotpSetup($curCust['id']), JSON_UNESCAPED_UNICODE);
+        exit;
+
+    case 'customer_2fa_enable':
+        $curCust = ShopCustomerManager::getCurrentCustomer();
+        if (!$curCust) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Nicht angemeldet.']);
+            exit;
+        }
+        $input = !empty($jsonInput) ? $jsonInput : $_POST;
+        $secret = (string)($_SESSION['shop_2fa_pending_secret'] ?? $input['secret'] ?? '');
+        echo json_encode(ShopCustomerManager::enableTotp(
+            $curCust['id'],
+            $secret,
+            (string)($input['code'] ?? ''),
+            (string)($input['current_password'] ?? '')
+        ), JSON_UNESCAPED_UNICODE);
+        exit;
+
+    case 'customer_2fa_disable':
+        $curCust = ShopCustomerManager::getCurrentCustomer();
+        if (!$curCust) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Nicht angemeldet.']);
+            exit;
+        }
+        $input = !empty($jsonInput) ? $jsonInput : $_POST;
+        echo json_encode(ShopCustomerManager::disableTotp(
+            $curCust['id'],
+            (string)($input['password_or_code'] ?? '')
+        ), JSON_UNESCAPED_UNICODE);
         exit;
 
     // -------------------------------------------------------------------------

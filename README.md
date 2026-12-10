@@ -28,19 +28,21 @@ WeaveCMS is a fast, modern and dependency-free content management system (PHP 8.
 - **31-phase development roadmap:** [`libs/docs/roadmap.md`](libs/docs/roadmap.md)
 - **Complete Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
 
-## Releases & Downloads (v1.3.5.3)
+## Releases & Downloads (v1.3.6.1)
 
-- 📦 **[WeaveCMS v1.3.5.3 Full Package](releases/weavecms-v1.3.5.3.zip)** (`releases/weavecms-v1.3.5.3.zip`, 12.84 MB) – Complete installation archive for new websites.
-- 🔄 **[WeaveCMS v1.3.5.3 Update Package](releases/update-v1.3.5.3.zip)** (`releases/update-v1.3.5.3.zip`, 1.36 MB) – Core system files for upgrading existing installations.
+- 📦 **[WeaveCMS v1.3.6.1 Full Package](releases/weavecms-v1.3.6.1.zip)** (`releases/weavecms-v1.3.6.1.zip`, 12.94 MB) – Complete installation archive for new websites.
+- 🔄 **[WeaveCMS v1.3.6.1 Update Package](releases/update-v1.3.6.1.zip)** (`releases/update-v1.3.6.1.zip`, 1.44 MB) – Core system files for upgrading existing installations.
 
 ## Changelog & Recent Updates
 
-### Unreleased (09.–10. Dezember 2026)
+### v1.3.6.1 (10. Dezember 2026)
 
 - 🖥️ **Vollbild-Admin-Seiten für Plugins (`admin/index.php`, `tab_plugins.php`, `admin.js`):**
   - Aktive Plugins mit Admin-UI öffnen über **„Öffnen“** nun eine vollbreite eigene Admin-Seite (`#tab-plugin-{slug}`) mit **„Zurück zu Plugins“**-Button statt im kleinen Karten-Drawer (inkl. automatischem Fallback für alle bestehenden Plugins).
-- 📊 **Neues Plugin: Weave Analytics (`plugins/weave-analytics`):**
-  - Cookielose, DSGVO-konforme Gesamtauswertung mit dynamischen Reitern je aktiviertem Plugin, CSV/JSON-Export, SEO-/Sicherheits-Audit und Trennung zwischen Vollbild-Reports und kompakten Einstellungen.
+- 🛒 **Weave Shop erweitert (`weave-shop`, `ShopCustomerManager`, `api/shop.php`):**
+  - Frei konfigurierbare eigene Bezahlfunktionen (`manual`, `external_redirect`, `webhook`), Beobachtungsliste (Merkzettel) für Gäste & Kunden, Bestellverfolgung (`track_order` inkl. Tracking-Nummer), optionale Kontoanlage im Checkout sowie Kundenkonto mit Bestellhistorie, Passwort-geschützter Datenänderung und optionaler **2FA (TOTP)** (in allen 12 Sprachen).
+- 📊 **Weave Analytics (`plugins/weave-analytics`):**
+  - Cookielose, DSGVO-konforme Gesamtauswertung mit dynamischen Reitern je aktiviertem Plugin, exakten SEO-/Alt-Text-Trefferlisten, Wochentags-Verteilung, Handlungsempfehlungen, CSV/JSON-Export und Trennung zwischen Vollbild-Reports und kompakten Einstellungen.
 
 ### v1.3.5.3 (06. Dezember 2026)
 
@@ -305,7 +307,7 @@ WeaveCMS is a fast, modern and dependency-free content management system (PHP 8.
 
 ## Installation
 
-1. Download **[weavecms-v1.3.5.3.zip](releases/weavecms-v1.3.5.3.zip)** or copy the repository files to your web server (PHP 8.0+).
+1. Download **[weavecms-v1.3.6.1.zip](releases/weavecms-v1.3.6.1.zip)** or copy the repository files to your web server (PHP 8.0+).
 2. Open `install.php` in your browser and follow the guided setup wizard.
 
 ## License

@@ -1,5 +1,25 @@
 {
     "analytics.counter_label": "Page views",
     "analytics.title": "Analytics",
-    "admin.analytics.btn_open_reports": "Open Reports"
+    "admin.analytics.btn_open_reports": "Open Reports",
+    "admin.analytics.weekday_title": "Weekday Distribution (Mon–Sun)",
+    "admin.analytics.wd_mon": "Mon",
+    "admin.analytics.wd_tue": "Tue",
+    "admin.analytics.wd_wed": "Wed",
+    "admin.analytics.wd_thu": "Thu",
+    "admin.analytics.wd_fri": "Fri",
+    "admin.analytics.wd_sat": "Sat",
+    "admin.analytics.wd_sun": "Sun",
+    "admin.analytics.insights_title": "Actionable Recommendations",
+    "admin.analytics.insight_seo": "Incomplete SEO/alt texts ({count} items)",
+    "admin.analytics.insight_backup": "Backup outdated or missing",
+    "admin.analytics.insight_2fa": "2FA not active for all users ({active}/{total})",
+    "admin.analytics.insight_inbox": "{count} unread contact messages",
+    "admin.analytics.insight_low_stock": "{count} shop products with low stock",
+    "admin.analytics.top_404": "Top 404 Requests",
+    "admin.analytics.global_seo_label": "Global SEO:",
+    "admin.analytics.btn_edit": "Edit",
+    "admin.analytics.missing_pages_list": "Pages missing meta description:",
+    "admin.analytics.missing_blog_list": "Blog posts missing meta description:",
+    "admin.analytics.missing_gallery_list": "Gallery images missing alt text:"
 }

@@ -1,5 +1,25 @@
 {
     "analytics.counter_label": "Visualizações de página",
     "analytics.title": "Estatísticas",
-    "admin.analytics.btn_open_reports": "Abrir relatórios"
+    "admin.analytics.btn_open_reports": "Abrir relatórios",
+    "admin.analytics.weekday_title": "Distribuição semanal (Seg–Dom)",
+    "admin.analytics.wd_mon": "Seg",
+    "admin.analytics.wd_tue": "Ter",
+    "admin.analytics.wd_wed": "Qua",
+    "admin.analytics.wd_thu": "Qui",
+    "admin.analytics.wd_fri": "Sex",
+    "admin.analytics.wd_sat": "Sáb",
+    "admin.analytics.wd_sun": "Dom",
+    "admin.analytics.insights_title": "Recomendações",
+    "admin.analytics.insight_seo": "SEO/textos alt incompletos ({count} itens)",
+    "admin.analytics.insight_backup": "Backup desatualizado ou ausente",
+    "admin.analytics.insight_2fa": "2FA inativo para todos ({active}/{total})",
+    "admin.analytics.insight_inbox": "{count} mensagens não lidas",
+    "admin.analytics.insight_low_stock": "{count} produtos com estoque baixo",
+    "admin.analytics.top_404": "Principais erros 404",
+    "admin.analytics.global_seo_label": "SEO global:",
+    "admin.analytics.btn_edit": "Editar",
+    "admin.analytics.missing_pages_list": "Páginas sem meta descrição:",
+    "admin.analytics.missing_blog_list": "Artigos sem meta descrição:",
+    "admin.analytics.missing_gallery_list": "Imagens sem texto alt:"
 }

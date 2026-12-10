@@ -259,9 +259,12 @@ class ShopManager {
 
         $newOrder = [
             'order_id'         => $orderId,
-            'status'           => $orderData['status'] ?? 'paid', // paid, pending, shipped, cancelled
-            'payment_method'   => $orderData['payment_method'] ?? 'credit_card', // credit_card, paypal, wero, bank_transfer
+            'customer_id'      => trim((string)($orderData['customer_id'] ?? '')),
+            'status'           => $orderData['status'] ?? 'paid', // paid, pending, processing, shipped, completed, cancelled
+            'payment_method'   => $orderData['payment_method'] ?? 'credit_card',
             'payment_ref'      => $orderData['payment_ref'] ?? ('TXN-' . bin2hex(random_bytes(6))),
+            'tracking_carrier' => trim((string)($orderData['tracking_carrier'] ?? '')),
+            'tracking_number'  => trim((string)($orderData['tracking_number'] ?? '')),
             'invoice_format'   => trim((string)($orderData['invoice_format'] ?? '')),
             'customer'         => [
                 'name'    => trim($orderData['customer']['name'] ?? ''),
@@ -347,6 +350,39 @@ class ShopManager {
             return $saved;
         }
         return false;
+    }
+
+    public static function updateOrderTracking(string $orderId, string $carrier, string $trackingNumber): bool {
+        $orders = self::getOrders();
+        $updated = false;
+        foreach ($orders as &$o) {
+            if (($o['order_id'] ?? '') === $orderId) {
+                $o['tracking_carrier'] = trim($carrier);
+                $o['tracking_number'] = trim($trackingNumber);
+                $o['updated_at'] = date('Y-m-d H:i:s');
+                $updated = true;
+                break;
+            }
+        }
+        unset($o);
+        if ($updated) {
+            self::saveOrders($orders);
+        }
+        return $updated;
+    }
+
+    public static function getOrdersForCustomer(string $customerId, string $email = ''): array {
+        $orders = self::getOrders();
+        $emailNorm = strtolower(trim($email));
+        $result = [];
+        foreach ($orders as $o) {
+            $cidMatch = $customerId !== '' && (($o['customer_id'] ?? '') === $customerId);
+            $mailMatch = $emailNorm !== '' && strtolower(trim((string)($o['customer']['email'] ?? ''))) === $emailNorm;
+            if ($cidMatch || $mailMatch) {
+                $result[] = $o;
+            }
+        }
+        return $result;
     }
 
     // =========================================================================
@@ -496,6 +532,27 @@ class ShopManager {
             ]
         ];
 
+        foreach (($shopConfig['custom_payment_methods'] ?? []) as $cm) {
+            if (!is_array($cm) || empty($cm['id'])) {
+                continue;
+            }
+            $cid = (string)$cm['id'];
+            $gateways[$cid] = [
+                'id'             => $cid,
+                'title'          => (string)($cm['title'] ?? $cid),
+                'subtitle'       => (string)($cm['subtitle'] ?? ''),
+                'icon'           => (string)($cm['icon'] ?? '💠'),
+                'badge'          => (string)($cm['title'] ?? $cid),
+                'enabled'        => !empty($cm['enabled']),
+                'has_fields'     => false,
+                'is_custom'      => true,
+                'mode'           => (string)($cm['mode'] ?? 'manual'),
+                'initial_status' => (string)($cm['initial_status'] ?? 'pending'),
+                'instruction'    => (string)($cm['instruction'] ?? ''),
+                'redirect_url'   => (string)($cm['redirect_url'] ?? ''),
+            ];
+        }
+
         if (class_exists('PluginManager')) {
             $gateways = PluginManager::applyFilters('shop_payment_gateways', $gateways, $shopConfig);
         }
@@ -530,11 +587,91 @@ class ShopManager {
             case 'bank_transfer':
                 return self::processBankTransfer($total, $details, $shopConfig);
             default:
+                foreach (($shopConfig['custom_payment_methods'] ?? []) as $cm) {
+                    if (is_array($cm) && ($cm['id'] ?? '') === $method) {
+                        return self::processCustomPayment($cm, $total, $details, $shopConfig);
+                    }
+                }
                 return [
                     'success' => false,
                     'message' => "Unbekannte Zahlungsart '{$method}'."
                 ];
         }
+    }
+
+    protected static function processCustomPayment(array $cm, float $total, array $details, array $config): array {
+        if (empty($cm['enabled'])) {
+            return ['success' => false, 'message' => 'Diese Zahlungsart ist derzeit nicht aktiviert.'];
+        }
+        $id = (string)$cm['id'];
+        $mode = (string)($cm['mode'] ?? 'manual');
+        $initialStatus = in_array(($cm['initial_status'] ?? 'pending'), ['pending', 'paid'], true)
+            ? (string)$cm['initial_status']
+            : 'pending';
+        $ref = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', $id)) . '-' . strtoupper(bin2hex(random_bytes(5)));
+        $currency = (string)($config['currency'] ?? 'EUR');
+
+        if ($mode === 'webhook') {
+            $url = trim((string)($cm['webhook_url'] ?? ''));
+            if ($url === '' || !preg_match('~^https?://~i', $url)) {
+                return ['success' => false, 'message' => 'Zahlungs-Webhook-URL ist nicht konfiguriert.'];
+            }
+            $payload = json_encode([
+                'payment_method' => $id,
+                'payment_ref'    => $ref,
+                'amount'         => $total,
+                'currency'       => $currency,
+                'customer'       => $details['customer'] ?? [],
+            ], JSON_UNESCAPED_UNICODE);
+            $headers = ["Content-Type: application/json"];
+            $secret = trim((string)($cm['webhook_secret'] ?? ''));
+            if ($secret !== '') {
+                $headers[] = 'X-Weave-Signature: ' . hash_hmac('sha256', (string)$payload, $secret);
+            }
+            $respRaw = false;
+            $httpCode = 0;
+            if (function_exists('curl_init')) {
+                $ch = curl_init($url);
+                curl_setopt_array($ch, [
+                    CURLOPT_POST           => true,
+                    CURLOPT_POSTFIELDS     => $payload,
+                    CURLOPT_HTTPHEADER     => $headers,
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_TIMEOUT        => 10,
+                ]);
+                $respRaw = curl_exec($ch);
+                $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
+            }
+            if ($respRaw === false || $httpCode >= 400 || $httpCode === 0) {
+                return ['success' => false, 'message' => 'Externer Zahlungs-Webhook konnte nicht autorisiert werden (HTTP ' . $httpCode . ').'];
+            }
+            $decoded = json_decode((string)$respRaw, true);
+            if (is_array($decoded) && isset($decoded['success']) && empty($decoded['success'])) {
+                return ['success' => false, 'message' => (string)($decoded['message'] ?? 'Zahlung vom Gateway abgelehnt.')];
+            }
+            if (is_array($decoded) && !empty($decoded['payment_ref'])) {
+                $ref = (string)$decoded['payment_ref'];
+            }
+            if (is_array($decoded) && !empty($decoded['status']) && in_array($decoded['status'], ['pending', 'paid'], true)) {
+                $initialStatus = (string)$decoded['status'];
+            }
+        }
+
+        $redirectTpl = trim((string)($cm['redirect_url'] ?? ''));
+        $instruction = trim((string)($cm['instruction'] ?? ''));
+
+        return [
+            'success'               => true,
+            'payment_method'        => $id,
+            'payment_ref'           => $ref,
+            'amount'                => $total,
+            'status'                => $initialStatus,
+            'custom_title'          => (string)($cm['title'] ?? $id),
+            'custom_instruction'    => $instruction,
+            'redirect_url_template' => ($mode === 'external_redirect' && $redirectTpl !== '') ? $redirectTpl : '',
+            'message'               => $instruction !== '' ? $instruction : ('Bestellung mit "' . ($cm['title'] ?? $id) . '" erfasst.'),
+        ];
     }
 
     /**
@@ -798,20 +935,30 @@ class ShopManager {
         $shippingFmt = number_format((float)($order['shipping'] ?? 0), 2, ',', '.') . ' ' . $currencySymbol;
         $totalFmt = number_format((float)($order['total'] ?? 0), 2, ',', '.') . ' ' . $currencySymbol;
 
+        $shopPluginConf = class_exists('PluginManager')
+            ? (PluginManager::getPluginConfig('weave-shop', $data) ?: PluginManager::getPluginConfig('shop', $data))
+            : [];
+        $customPayEntry = null;
+        foreach (($shopPluginConf['custom_payment_methods'] ?? []) as $cm) {
+            if (is_array($cm) && ($cm['id'] ?? '') === ($order['payment_method'] ?? '')) {
+                $customPayEntry = $cm;
+                break;
+            }
+        }
+
         // Zahlungsart Text
         $payMethodName = match($order['payment_method'] ?? '') {
             'credit_card'   => 'Kreditkarte (autorisiert)',
             'paypal'        => 'PayPal',
             'wero'          => 'WERO (European Instant Payment)',
             'bank_transfer' => 'Vorkasse / Banküberweisung',
-            default         => strtoupper($order['payment_method'] ?? 'Online-Zahlung')
+            default         => $customPayEntry ? (string)($customPayEntry['title'] ?? $order['payment_method']) : strtoupper($order['payment_method'] ?? 'Online-Zahlung')
         };
 
         // Banküberweisungs-Zusatztext für E-Mails
         $bankDetailsBlockHtml = '';
         $bankDetailsBlockText = '';
         if (($order['payment_method'] ?? '') === 'bank_transfer') {
-            $shopPluginConf = PluginManager::getPluginConfig('weave-shop', $data) ?: PluginManager::getPluginConfig('shop', $data);
             $bt = $shopPluginConf['payment_bank_transfer'] ?? [];
             $holder = htmlspecialchars($bt['account_holder'] ?? ($shopPluginConf['payment_wero']['merchant_name'] ?? $shopOwnerName));
             $bank = htmlspecialchars($bt['bank_name'] ?? '');

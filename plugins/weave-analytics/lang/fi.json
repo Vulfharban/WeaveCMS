@@ -1,5 +1,25 @@
 {
     "analytics.counter_label": "Sivun katselut",
     "analytics.title": "Tilastot",
-    "admin.analytics.btn_open_reports": "Avaa raportit"
+    "admin.analytics.btn_open_reports": "Avaa raportit",
+    "admin.analytics.weekday_title": "Viikonpäiväjakauma (Ma–Su)",
+    "admin.analytics.wd_mon": "Ma",
+    "admin.analytics.wd_tue": "Ti",
+    "admin.analytics.wd_wed": "Ke",
+    "admin.analytics.wd_thu": "To",
+    "admin.analytics.wd_fri": "Pe",
+    "admin.analytics.wd_sat": "La",
+    "admin.analytics.wd_sun": "Su",
+    "admin.analytics.insights_title": "Suositukset",
+    "admin.analytics.insight_seo": "Puutteelliset SEO-/alt-tekstit ({count} kohdetta)",
+    "admin.analytics.insight_backup": "Varmuuskopio vanhentunut tai puuttuu",
+    "admin.analytics.insight_2fa": "2FA ei käytössä kaikilla ({active}/{total})",
+    "admin.analytics.insight_inbox": "{count} lukematonta viestiä",
+    "admin.analytics.insight_low_stock": "{count} tuotetta vähissä",
+    "admin.analytics.top_404": "Yleisimmät 404-virheet",
+    "admin.analytics.global_seo_label": "Globaali SEO:",
+    "admin.analytics.btn_edit": "Muokkaa",
+    "admin.analytics.missing_pages_list": "Sivut ilman metakuvausta:",
+    "admin.analytics.missing_blog_list": "Blogikirjoitukset ilman metakuvausta:",
+    "admin.analytics.missing_gallery_list": "Galleriakuvat ilman alt-tekstiä:"
 }

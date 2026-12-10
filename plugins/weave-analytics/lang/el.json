@@ -1,5 +1,25 @@
 {
     "analytics.counter_label": "Προβολές σελίδας",
     "analytics.title": "Στατιστικά",
-    "admin.analytics.btn_open_reports": "Άνοιγμα αναφορών"
+    "admin.analytics.btn_open_reports": "Άνοιγμα αναφορών",
+    "admin.analytics.weekday_title": "Κατανομή ημέρας (Δευ–Κυρ)",
+    "admin.analytics.wd_mon": "Δευ",
+    "admin.analytics.wd_tue": "Τρι",
+    "admin.analytics.wd_wed": "Τετ",
+    "admin.analytics.wd_thu": "Πεμ",
+    "admin.analytics.wd_fri": "Παρ",
+    "admin.analytics.wd_sat": "Σαβ",
+    "admin.analytics.wd_sun": "Κυρ",
+    "admin.analytics.insights_title": "Προτάσεις βελτίωσης",
+    "admin.analytics.insight_seo": "Ελλιπή SEO/alt κείμενα ({count} στοιχεία)",
+    "admin.analytics.insight_backup": "Παλαιό ή ελλιπές αντίγραφο ασφαλείας",
+    "admin.analytics.insight_2fa": "2FA ανενεργό για όλους ({active}/{total})",
+    "admin.analytics.insight_inbox": "{count} μη αναγνωσμένα μηνύματα",
+    "admin.analytics.insight_low_stock": "{count} προϊόντα με χαμηλό απόθεμα",
+    "admin.analytics.top_404": "Κορυφαία σφάλματα 404",
+    "admin.analytics.global_seo_label": "Καθολικό SEO:",
+    "admin.analytics.btn_edit": "Επεξεργασία",
+    "admin.analytics.missing_pages_list": "Σελίδες χωρίς meta description:",
+    "admin.analytics.missing_blog_list": "Άρθρα χωρίς meta description:",
+    "admin.analytics.missing_gallery_list": "Εικόνες χωρίς alt κείμενο:"
 }

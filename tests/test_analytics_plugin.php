@@ -144,8 +144,13 @@ try {
     assert_true(($report['traffic']['cookie_consent']['all'] ?? 0) === 2, 'Cookie consent tracked');
 
     assert_true($report['content']['pages_missing_meta'] === 1, 'Missing page meta detected');
+    assert_true(count($report['content']['pages_missing_meta_list']) === 1, 'Missing page meta list populated');
     assert_true($report['content']['blog_missing_meta'] === 1, 'Missing blog meta detected');
+    assert_true(count($report['content']['blog_missing_meta_list']) === 1, 'Missing blog meta list populated');
     assert_true($report['content']['gallery_missing_alt'] === 1, 'Missing gallery alt detected');
+    assert_true(count($report['content']['gallery_missing_alt_list']) === 1, 'Missing gallery alt list populated');
+    assert_true(isset($report['content']['global_seo_missing']['meta_title'], $report['content']['global_seo_missing']['meta_description']), 'Global SEO check present');
+    assert_true(count($report['traffic']['weekdays']) === 7 && array_sum($report['traffic']['weekdays']) === 3, 'Weekday distribution matches range views');
     assert_true(!empty($report['shop']['monthly_revenue']), 'Monthly shop revenue computed');
     assert_true($report['shop']['conversion_rate_pct'] > 0.0, 'Conversion rate computed');
     assert_true($report['fleamarket']['active'] === 1 && $report['fleamarket']['sold'] === 1, 'Fleamarket stats match');

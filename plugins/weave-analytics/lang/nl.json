@@ -1,5 +1,25 @@
 {
     "analytics.counter_label": "Paginaweergaven",
     "analytics.title": "Statistieken",
-    "admin.analytics.btn_open_reports": "Rapporten openen"
+    "admin.analytics.btn_open_reports": "Rapporten openen",
+    "admin.analytics.weekday_title": "Weekdagverdeling (Ma–Zo)",
+    "admin.analytics.wd_mon": "Ma",
+    "admin.analytics.wd_tue": "Di",
+    "admin.analytics.wd_wed": "Wo",
+    "admin.analytics.wd_thu": "Do",
+    "admin.analytics.wd_fri": "Vr",
+    "admin.analytics.wd_sat": "Za",
+    "admin.analytics.wd_sun": "Zo",
+    "admin.analytics.insights_title": "Aanbevelingen",
+    "admin.analytics.insight_seo": "Onvolledige SEO/alt-teksten ({count} items)",
+    "admin.analytics.insight_backup": "Back-up verouderd of ontbreekt",
+    "admin.analytics.insight_2fa": "2FA niet voor alle gebruikers actief ({active}/{total})",
+    "admin.analytics.insight_inbox": "{count} ongelezen berichten",
+    "admin.analytics.insight_low_stock": "{count} producten met lage voorraad",
+    "admin.analytics.top_404": "Meeste 404-verzoeken",
+    "admin.analytics.global_seo_label": "Globale SEO:",
+    "admin.analytics.btn_edit": "Bewerken",
+    "admin.analytics.missing_pages_list": "Pagina’s zonder metabeschrijving:",
+    "admin.analytics.missing_blog_list": "Blogberichten zonder metabeschrijving:",
+    "admin.analytics.missing_gallery_list": "Galerijafbeeldingen zonder alt-tekst:"
 }

@@ -1,5 +1,25 @@
 {
     "analytics.counter_label": "Sidevisninger",
     "analytics.title": "Statistik",
-    "admin.analytics.btn_open_reports": "Åbn rapporter"
+    "admin.analytics.btn_open_reports": "Åbn rapporter",
+    "admin.analytics.weekday_title": "Ugedagsfordeling (Man–Søn)",
+    "admin.analytics.wd_mon": "Man",
+    "admin.analytics.wd_tue": "Tir",
+    "admin.analytics.wd_wed": "Ons",
+    "admin.analytics.wd_thu": "Tor",
+    "admin.analytics.wd_fri": "Fre",
+    "admin.analytics.wd_sat": "Lør",
+    "admin.analytics.wd_sun": "Søn",
+    "admin.analytics.insights_title": "Anbefalinger",
+    "admin.analytics.insight_seo": "Ufuldstændig SEO/alt-tekst ({count} emner)",
+    "admin.analytics.insight_backup": "Sikkerhedskopi forældet eller mangler",
+    "admin.analytics.insight_2fa": "2FA ikke aktiv for alle ({active}/{total})",
+    "admin.analytics.insight_inbox": "{count} ulæste beskeder",
+    "admin.analytics.insight_low_stock": "{count} produkter med lavt lager",
+    "admin.analytics.top_404": "Hyppigste 404-opslag",
+    "admin.analytics.global_seo_label": "Global SEO:",
+    "admin.analytics.btn_edit": "Rediger",
+    "admin.analytics.missing_pages_list": "Sider uden metabeskrivelse:",
+    "admin.analytics.missing_blog_list": "Blogindlæg uden metabeskrivelse:",
+    "admin.analytics.missing_gallery_list": "Galleribilleder uden alt-tekst:"
 }

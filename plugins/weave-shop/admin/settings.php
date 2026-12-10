@@ -225,11 +225,22 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
                             </td>
                         </tr>
                     <?php else: ?>
-                        <?php foreach ($orders as $o): 
-                            $method = $o['payment_method'] ?? 'unknown';
-                            $methodBadge = '💳 Kreditkarte';
-                            if ($method === 'paypal') $methodBadge = '🅿️ PayPal';
-                            if ($method === 'wero') $methodBadge = '🇪🇺 WERO';
+                        <?php
+                            $customMethodMap = [];
+                            foreach (($config['custom_payment_methods'] ?? []) as $cm) {
+                                if (is_array($cm) && !empty($cm['id'])) {
+                                    $customMethodMap[(string)$cm['id']] = trim((string)($cm['icon'] ?? '💠') . ' ' . (string)($cm['title'] ?? $cm['id']));
+                                }
+                            }
+                            foreach ($orders as $o):
+                            $method = (string)($o['payment_method'] ?? 'unknown');
+                            $methodBadge = match ($method) {
+                                'credit_card'   => '💳 Kreditkarte',
+                                'paypal'        => '🅿️ PayPal',
+                                'wero'          => '🇪🇺 WERO',
+                                'bank_transfer' => '🏦 Vorkasse',
+                                default         => htmlspecialchars($customMethodMap[$method] ?? strtoupper($method)),
+                            };
                         ?>
                             <tr style="border-bottom: 1px solid var(--border-color);">
                                 <td style="padding: 12px 16px;">
@@ -256,12 +267,21 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
                                         <input type="hidden" name="plugin_slug" value="weave-shop">
                                         <input type="hidden" name="order_id" value="<?php echo htmlspecialchars($o['order_id']); ?>">
                                         <select name="status" onchange="this.form.submit()" style="padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 0.82rem; font-weight: 600;">
+                                            <option value="pending" <?php echo ($o['status'] ?? '') === 'pending' ? 'selected' : ''; ?>>⏳ Ausstehend</option>
                                             <option value="paid" <?php echo ($o['status'] ?? '') === 'paid' ? 'selected' : ''; ?>>🟢 Bezahlt</option>
                                             <option value="processing" <?php echo ($o['status'] ?? '') === 'processing' ? 'selected' : ''; ?>>🟡 In Bearbeitung</option>
                                             <option value="shipped" <?php echo ($o['status'] ?? '') === 'shipped' ? 'selected' : ''; ?>>📦 Versendet</option>
                                             <option value="completed" <?php echo ($o['status'] ?? '') === 'completed' ? 'selected' : ''; ?>>✅ Abgeschlossen</option>
                                             <option value="cancelled" <?php echo ($o['status'] ?? '') === 'cancelled' ? 'selected' : ''; ?>>🔴 Storniert</option>
                                         </select>
+                                    </form>
+                                    <form method="POST" action="?tab=tab-plugins&plugin_settings=weave-shop&shop_subtab=orders#tab-plugins" style="display:flex; gap:4px; margin-top:5px; align-items:center;">
+                                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                                        <input type="hidden" name="action" value="shop_update_order_tracking">
+                                        <input type="hidden" name="order_id" value="<?php echo htmlspecialchars($o['order_id']); ?>">
+                                        <input type="text" name="tracking_carrier" value="<?php echo htmlspecialchars((string)($o['tracking_carrier'] ?? '')); ?>" placeholder="DHL/DPD" style="width:70px; padding:2px 6px; font-size:0.74rem; border:1px solid var(--border-color); border-radius:4px;">
+                                        <input type="text" name="tracking_number" value="<?php echo htmlspecialchars((string)($o['tracking_number'] ?? '')); ?>" placeholder="Sendungsnr." style="width:105px; padding:2px 6px; font-size:0.74rem; border:1px solid var(--border-color); border-radius:4px;">
+                                        <button type="submit" class="btn btn-outline" style="padding:2px 6px; font-size:0.72rem;" title="Tracking speichern">📦</button>
                                     </form>
                                 </td>
                                 <td style="padding: 12px 16px; text-align: right;">
@@ -444,6 +464,136 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
                 <span class="material-icons">save</span> Zahlungsarten speichern
             </button>
         </form>
+
+        <!-- Frei konfigurierbare eigene Bezahlfunktionen -->
+        <?php $customMethods = is_array($config['custom_payment_methods'] ?? null) ? $config['custom_payment_methods'] : []; ?>
+        <div style="margin-top: 2rem; background: var(--card-bg, #fff); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem;">
+            <h4 style="margin: 0 0 0.5rem 0; font-size: 1.12rem; font-weight: 700;">💠 Eigene Bezahlfunktionen (frei konfigurierbar)</h4>
+            <p style="margin: 0 0 1.25rem 0; font-size: 0.86rem; color: var(--text-secondary);">
+                Lege beliebige eigene Zahlungsarten an (z. B. Stripe/Mollie/SumUp-Zahlungslink, PayPal.me, Barzahlung bei Abholung, Rechnungskauf oder externen Webhook mit HMAC-Signatur).
+                Platzhalter für Weiterleitungs-URLs: <code>{order_id}</code>, <code>{total}</code>, <code>{currency}</code>, <code>{email}</code>, <code>{ref}</code>.
+            </p>
+
+            <?php if (!empty($customMethods)): ?>
+                <div style="display:grid; gap:10px; margin-bottom:1.5rem;">
+                    <?php foreach ($customMethods as $cm): ?>
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 14px; border:1px solid var(--border-color); border-radius:10px; background:rgba(0,0,0,0.015);">
+                            <div>
+                                <div style="font-weight:700; font-size:0.95rem;">
+                                    <?php echo htmlspecialchars((string)($cm['icon'] ?? '💠')); ?>
+                                    <?php echo htmlspecialchars((string)($cm['title'] ?? '')); ?>
+                                    <span style="font-size:0.74rem; padding:2px 7px; border-radius:999px; margin-left:6px; background:<?php echo !empty($cm['enabled']) ? '#dcfce7' : '#f1f5f9'; ?>; color:<?php echo !empty($cm['enabled']) ? '#166534' : '#475569'; ?>;">
+                                        <?php echo !empty($cm['enabled']) ? 'Aktiv' : 'Deaktiviert'; ?>
+                                    </span>
+                                    <code style="font-size:0.74rem; margin-left:6px;"><?php echo htmlspecialchars((string)($cm['mode'] ?? 'manual')); ?></code>
+                                </div>
+                                <?php if (!empty($cm['subtitle']) || !empty($cm['instruction'])): ?>
+                                    <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:2px;">
+                                        <?php echo htmlspecialchars((string)($cm['subtitle'] ?: $cm['instruction'])); ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.8rem;"
+                                        onclick='editCustomPaymentMethod(<?php echo json_encode($cm, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'>Bearbeiten</button>
+                                <form method="POST" action="?tab=tab-plugins&plugin_settings=weave-shop&shop_subtab=payments#tab-plugins" style="margin:0;" onsubmit="return confirm('Eigene Bezahlmethode wirklich löschen?');">
+                                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                                    <input type="hidden" name="action" value="shop_delete_custom_payment">
+                                    <input type="hidden" name="custom_pay_id" value="<?php echo htmlspecialchars((string)($cm['id'] ?? '')); ?>">
+                                    <button type="submit" class="btn btn-outline" style="padding:5px 10px; font-size:0.8rem; color:#dc2626; border-color:rgba(220,38,38,0.35);">Löschen</button>
+                                </form>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
+            <form id="custom-payment-form" method="POST" action="?tab=tab-plugins&plugin_settings=weave-shop&shop_subtab=payments#tab-plugins" style="border-top:1px dashed var(--border-color); padding-top:1.25rem;">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                <input type="hidden" name="action" value="shop_save_custom_payment">
+                <input type="hidden" name="custom_pay_id" id="custom_pay_id" value="">
+
+                <div class="grid" style="grid-template-columns: 90px 1fr 1fr; gap:10px; margin-bottom:10px;">
+                    <div>
+                        <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Icon</label>
+                        <input type="text" name="custom_pay_icon" id="custom_pay_icon" class="form-control" value="💠" maxlength="8">
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Titel *</label>
+                        <input type="text" name="custom_pay_title" id="custom_pay_title" class="form-control" placeholder="z. B. Stripe / Barzahlung / Rechnungskauf" required>
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Untertitel</label>
+                        <input type="text" name="custom_pay_subtitle" id="custom_pay_subtitle" class="form-control" placeholder="z. B. Sofort per Link oder bei Abholung">
+                    </div>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 1fr 1fr 1fr; gap:10px; margin-bottom:10px;">
+                    <div>
+                        <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Abwicklungs-Modus</label>
+                        <select name="custom_pay_mode" id="custom_pay_mode" class="form-control">
+                            <option value="manual">Manuell / Hinweistext (z. B. Barzahlung, Rechnung)</option>
+                            <option value="external_redirect">Externe Zahlungs-URL (Weiterleitung nach Bestellung)</option>
+                            <option value="webhook">Server-Webhook API (POST + optional HMAC)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Initialer Bestellstatus</label>
+                        <select name="custom_pay_initial_status" id="custom_pay_initial_status" class="form-control">
+                            <option value="pending">Ausstehend (pending)</option>
+                            <option value="paid">Bezahlt (paid)</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; align-items:end; padding-bottom:6px;">
+                        <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer;">
+                            <input type="checkbox" name="custom_pay_enabled" id="custom_pay_enabled" value="1" checked>
+                            <span>Im Checkout aktiv</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Hinweistext für Käufer (wird im Checkout &amp; nach Bestellung angezeigt)</label>
+                    <textarea name="custom_pay_instruction" id="custom_pay_instruction" class="form-control" rows="2" placeholder="z. B. Bitte über den Link bezahlen oder Betrag bei Abholung mitbringen."></textarea>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 1fr 1fr 1fr; gap:10px; margin-bottom:12px;">
+                    <div>
+                        <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Weiterleitungs-URL (bei external_redirect)</label>
+                        <input type="url" name="custom_pay_redirect_url" id="custom_pay_redirect_url" class="form-control" placeholder="https://pay.beispiel.de/?order={order_id}&amp;amount={total}">
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Webhook-URL (bei webhook)</label>
+                        <input type="url" name="custom_pay_webhook_url" id="custom_pay_webhook_url" class="form-control" placeholder="https://gateway.beispiel.de/charge">
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Webhook-Secret (optional HMAC-SHA256)</label>
+                        <input type="text" name="custom_pay_webhook_secret" id="custom_pay_webhook_secret" class="form-control" placeholder="whsec_...">
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px;">
+                    <button type="submit" class="btn btn-primary" style="padding:8px 18px; font-weight:700;">Eigene Bezahlfunktion speichern</button>
+                    <button type="button" class="btn btn-outline" style="padding:8px 14px;" onclick="document.getElementById('custom-payment-form').reset(); document.getElementById('custom_pay_id').value='';">Neu / Zurücksetzen</button>
+                </div>
+            </form>
+        </div>
+        <script>
+        function editCustomPaymentMethod(cm) {
+            document.getElementById('custom_pay_id').value = cm.id || '';
+            document.getElementById('custom_pay_icon').value = cm.icon || '💠';
+            document.getElementById('custom_pay_title').value = cm.title || '';
+            document.getElementById('custom_pay_subtitle').value = cm.subtitle || '';
+            document.getElementById('custom_pay_mode').value = cm.mode || 'manual';
+            document.getElementById('custom_pay_initial_status').value = cm.initial_status || 'pending';
+            document.getElementById('custom_pay_enabled').checked = !!cm.enabled;
+            document.getElementById('custom_pay_instruction').value = cm.instruction || '';
+            document.getElementById('custom_pay_redirect_url').value = cm.redirect_url || '';
+            document.getElementById('custom_pay_webhook_url').value = cm.webhook_url || '';
+            document.getElementById('custom_pay_webhook_secret').value = cm.webhook_secret || '';
+            document.getElementById('custom-payment-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        </script>
 
     <!-- ===================================================================== -->
     <!-- SUBTAB 4: SHOP-EINSTELLUNGEN                                          -->

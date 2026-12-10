@@ -499,6 +499,7 @@ class AnalyticsManager {
         $catAgg = [];
         $consentAgg = ['all' => 0, 'necessary' => 0];
         $hourAgg = array_fill_keys(array_map(fn($h) => str_pad((string)$h, 2, '0', STR_PAD_LEFT), range(0, 23)), 0);
+        $weekdayAgg = array_fill(1, 7, 0);
 
         $cutoffDate = date('Y-m-d', strtotime('-' . ($daysCount - 1) . ' days'));
         if ($range === 'all' && !empty($daily)) {
@@ -534,6 +535,13 @@ class AnalyticsManager {
             }
             $rangeViews += (int)($entry['views'] ?? 0);
             $rangeUniques += (int)($entry['uniques'] ?? 0);
+            $tsDay = strtotime($d);
+            if ($tsDay !== false) {
+                $wd = (int)date('N', $tsDay);
+                if (isset($weekdayAgg[$wd])) {
+                    $weekdayAgg[$wd] += (int)($entry['views'] ?? 0);
+                }
+            }
             foreach (($entry['pages'] ?? []) as $k => $v) {
                 $pagesAgg[$k] = ($pagesAgg[$k] ?? 0) + (int)$v;
             }
@@ -622,6 +630,7 @@ class AnalyticsManager {
                 'browsers'          => $browserAgg,
                 'languages'         => $langAgg,
                 'hours'             => $hourAgg,
+                'weekdays'          => $weekdayAgg,
                 'not_found'         => array_slice($notFound, 0, 15, true),
             ],
             'content'    => self::collectContentStats($cmsData),
@@ -648,6 +657,7 @@ class AnalyticsManager {
         $blogDrafts = 0;
         $blogScheduled = 0;
         $blogMissingMeta = 0;
+        $blogMissingMetaList = [];
         $blogCategories = [];
         foreach ($blog as $p) {
             $st = $p['status'] ?? 'published';
@@ -659,6 +669,10 @@ class AnalyticsManager {
                 $blogPublished++;
                 if (trim((string)($p['meta_description'] ?? $p['teaser'] ?? '')) === '') {
                     $blogMissingMeta++;
+                    $blogMissingMetaList[] = [
+                        'title' => (string)($p['title'] ?? $p['slug'] ?? 'Blog'),
+                        'slug'  => (string)($p['slug'] ?? ''),
+                    ];
                 }
             }
             $cat = trim((string)($p['category'] ?? ''));
@@ -669,18 +683,35 @@ class AnalyticsManager {
         arsort($blogCategories);
 
         $pagesMissingMeta = 0;
+        $pagesMissingMetaList = [];
         foreach (($cmsData['pages'] ?? []) as $pg) {
             if (is_array($pg) && trim((string)($pg['meta_description'] ?? '')) === '') {
                 $pagesMissingMeta++;
+                $pagesMissingMetaList[] = [
+                    'title' => (string)($pg['title'] ?? $pg['slug'] ?? 'Seite'),
+                    'slug'  => (string)($pg['slug'] ?? ''),
+                ];
             }
         }
 
         $galleryMissingAlt = 0;
-        foreach (($cmsData['gallery'] ?? []) as $gl) {
+        $galleryMissingAltList = [];
+        foreach (($cmsData['gallery'] ?? []) as $idx => $gl) {
             if (is_array($gl) && trim((string)($gl['alt'] ?? $gl['title'] ?? $gl['description'] ?? '')) === '') {
                 $galleryMissingAlt++;
+                $rawImg = (string)($gl['image'] ?? $gl['src'] ?? $gl['file'] ?? '');
+                $galleryMissingAltList[] = [
+                    'label'    => $rawImg !== '' ? basename($rawImg) : ('#' . ($idx + 1)),
+                    'category' => (string)($gl['category'] ?? ''),
+                ];
             }
         }
+
+        $seo = is_array($cmsData['seo'] ?? null) ? $cmsData['seo'] : [];
+        $globalSeoMissing = [
+            'meta_title'       => trim((string)($seo['meta_title'] ?? '')) === '',
+            'meta_description' => trim((string)($seo['meta_description'] ?? '')) === '',
+        ];
 
         $downloads = $cmsData['downloads'] ?? [];
         $totalDownloads = 0;
@@ -701,16 +732,20 @@ class AnalyticsManager {
         }
 
         return [
-            'pages_total'        => count($cmsData['pages'] ?? []),
-            'pages_missing_meta' => $pagesMissingMeta,
-            'blog_total'         => count($blog),
-            'blog_published'     => $blogPublished,
-            'blog_drafts'        => $blogDrafts,
-            'blog_scheduled'     => $blogScheduled,
-            'blog_missing_meta'  => $blogMissingMeta,
-            'blog_categories'    => array_slice($blogCategories, 0, 10, true),
-            'gallery_total'      => count($cmsData['gallery'] ?? []),
-            'gallery_missing_alt'=> $galleryMissingAlt,
+            'pages_total'             => count($cmsData['pages'] ?? []),
+            'pages_missing_meta'      => $pagesMissingMeta,
+            'pages_missing_meta_list' => $pagesMissingMetaList,
+            'blog_total'              => count($blog),
+            'blog_published'          => $blogPublished,
+            'blog_drafts'             => $blogDrafts,
+            'blog_scheduled'          => $blogScheduled,
+            'blog_missing_meta'       => $blogMissingMeta,
+            'blog_missing_meta_list'  => $blogMissingMetaList,
+            'blog_categories'         => array_slice($blogCategories, 0, 10, true),
+            'gallery_total'           => count($cmsData['gallery'] ?? []),
+            'gallery_missing_alt'     => $galleryMissingAlt,
+            'gallery_missing_alt_list'=> $galleryMissingAltList,
+            'global_seo_missing'      => $globalSeoMissing,
             'courses_active'     => count($cmsData['courses'] ?? []),
             'courses_past'       => count($cmsData['past_courses'] ?? []),
             'faqs_total'         => count($cmsData['faqs'] ?? []),

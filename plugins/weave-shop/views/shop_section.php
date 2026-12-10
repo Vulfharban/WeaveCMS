@@ -43,11 +43,19 @@ $bt_iban = $btConfig['iban'] ?? '';
 $bt_bic = $btConfig['bic'] ?? '';
 $bt_instruction = $btConfig['instruction'] ?? 'Bitte überweise den Gesamtbetrag unter Angabe deiner Bestellnummer als Verwendungszweck.';
 
+$customPayMethods = array_values(array_filter(
+    is_array($config['custom_payment_methods'] ?? null) ? $config['custom_payment_methods'] : [],
+    fn($m) => is_array($m) && !empty($m['enabled']) && !empty($m['id'])
+));
+
 $enabledPayMethods = [];
 if ($cc_enabled) $enabledPayMethods[] = 'credit_card';
 if ($pp_enabled) $enabledPayMethods[] = 'paypal';
 if ($wero_enabled) $enabledPayMethods[] = 'wero';
 if ($bt_enabled) $enabledPayMethods[] = 'bank_transfer';
+foreach ($customPayMethods as $cm) {
+    $enabledPayMethods[] = (string)$cm['id'];
+}
 $defaultPaymentMethod = $enabledPayMethods[0] ?? '';
 
 $allProducts = ShopManager::getProducts();
@@ -105,6 +113,31 @@ foreach ($activeProducts as $p) {
                 <?php echo htmlspecialchars($t('shop.pay_bank_transfer', '🏦 Vorkasse / Überweisung')); ?>
             </span>
             <?php endif; ?>
+            <?php foreach ($customPayMethods as $cm): ?>
+            <span class="shop-pay-badge" style="display:inline-flex; align-items:center; gap:4px; padding: 4px 10px; border-radius: 6px; background: rgba(0,0,0,0.04); font-size: 0.8rem; font-weight: 600;">
+                <?php echo htmlspecialchars((string)($cm['icon'] ?? '💠') . ' ' . (string)($cm['title'] ?? '')); ?>
+            </span>
+            <?php endforeach; ?>
+        </div>
+
+        <!-- Shop-Kundenaktionen: Merkzettel, Bestellverfolgung, Kundenkonto & Warenkorb -->
+        <div style="display:flex; justify-content:center; gap:10px; margin-top:1.25rem; flex-wrap:wrap;">
+            <button type="button" onclick="openShopWishlistModal()" class="btn btn-outline" style="padding:7px 14px; font-size:0.86rem; display:inline-flex; align-items:center; gap:6px; border-radius:999px;">
+                <span>🤍</span>
+                <span><?php echo htmlspecialchars($t('shop.wishlist_btn', 'Beobachtungsliste')); ?> (<span id="shop-wishlist-count-badge">0</span>)</span>
+            </button>
+            <button type="button" onclick="openShopTrackModal()" class="btn btn-outline" style="padding:7px 14px; font-size:0.86rem; display:inline-flex; align-items:center; gap:6px; border-radius:999px;">
+                <span class="material-icons" style="font-size:17px;">local_shipping</span>
+                <span><?php echo htmlspecialchars($t('shop.track_btn', 'Bestellung verfolgen')); ?></span>
+            </button>
+            <button type="button" onclick="openShopAccountModal()" class="btn btn-outline" style="padding:7px 14px; font-size:0.86rem; display:inline-flex; align-items:center; gap:6px; border-radius:999px;">
+                <span class="material-icons" style="font-size:17px;">account_circle</span>
+                <span id="shop-account-btn-label"><?php echo htmlspecialchars($t('shop.account_btn', 'Mein Konto / Anmelden')); ?></span>
+            </button>
+            <button type="button" onclick="toggleShopCartDrawer()" class="btn btn-primary" style="padding:7px 14px; font-size:0.86rem; display:inline-flex; align-items:center; gap:6px; border-radius:999px;">
+                <span class="material-icons" style="font-size:17px;">shopping_cart</span>
+                <span><?php echo htmlspecialchars($t('shop.cart_btn', 'Warenkorb')); ?></span>
+            </button>
         </div>
 
         <!-- Kategorie-Filter -->
@@ -194,14 +227,24 @@ foreach ($activeProducts as $p) {
                                 </div>
                             </div>
 
-                            <button type="button" 
-                                    class="btn btn-primary shop-add-cart-btn" 
-                                    <?php echo !$inStock ? 'disabled' : ''; ?>
-                                    onclick="shopAddToCart('<?php echo htmlspecialchars($p['id']); ?>', '<?php echo htmlspecialchars(addslashes($p['title'])); ?>', <?php echo (float)$p['price']; ?>, this)"
-                                    style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: 0.9rem; font-weight: 700; border-radius: 10px; <?php echo !$inStock ? 'opacity: 0.5; cursor: not-allowed;' : ''; ?>">
-                                <span class="material-icons" style="font-size: 18px;">add_shopping_cart</span>
-                                <span><?php echo htmlspecialchars($inStock ? $t('shop.buy_btn', 'Kaufen') : $t('shop.sold_btn', 'Weg')); ?></span>
-                            </button>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <button type="button"
+                                        class="btn btn-outline shop-wishlist-btn"
+                                        data-wishlist-id="<?php echo htmlspecialchars($p['id']); ?>"
+                                        onclick="shopToggleWishlist('<?php echo htmlspecialchars($p['id']); ?>')"
+                                        title="<?php echo htmlspecialchars($t('shop.wishlist_add_tip', 'Auf Beobachtungsliste setzen')); ?>"
+                                        style="padding: 8px 10px; border-radius: 10px; font-size: 0.95rem; line-height: 1;">
+                                    🤍
+                                </button>
+                                <button type="button" 
+                                        class="btn btn-primary shop-add-cart-btn" 
+                                        <?php echo !$inStock ? 'disabled' : ''; ?>
+                                        onclick="shopAddToCart('<?php echo htmlspecialchars($p['id']); ?>', '<?php echo htmlspecialchars(addslashes($p['title'])); ?>', <?php echo (float)$p['price']; ?>, this)"
+                                        style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: 0.9rem; font-weight: 700; border-radius: 10px; <?php echo !$inStock ? 'opacity: 0.5; cursor: not-allowed;' : ''; ?>">
+                                    <span class="material-icons" style="font-size: 18px;">add_shopping_cart</span>
+                                    <span><?php echo htmlspecialchars($inStock ? $t('shop.buy_btn', 'Kaufen') : $t('shop.sold_btn', 'Weg')); ?></span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -367,6 +410,17 @@ foreach ($activeProducts as $p) {
                 </div>
                 <?php endif; ?>
 
+                <!-- Optional: Konto beim Bestellvorgang anlegen (für Gäste) -->
+                <div id="checkout-create-account-box" style="background: rgba(46,98,72,0.04); border: 1px solid rgba(46,98,72,0.22); border-radius: 12px; padding: 12px 14px; margin-bottom: 1.25rem;">
+                    <label style="display:flex; align-items:center; gap:8px; font-size:0.86rem; font-weight:700; cursor:pointer;">
+                        <input type="checkbox" id="cust_create_account" onchange="document.getElementById('cust_account_pw_wrap').style.display = this.checked ? 'block' : 'none';">
+                        <span><?php echo htmlspecialchars($t('shop.checkout_create_account', 'Beim Bestellen direkt ein Kundenkonto anlegen (für Bestellhistorie & Merkzettel)')); ?></span>
+                    </label>
+                    <div id="cust_account_pw_wrap" style="display:none; margin-top:8px;">
+                        <input type="password" id="cust_account_password" class="form-control" placeholder="<?php echo htmlspecialchars($t('shop.checkout_account_pw_ph', 'Passwort für dein Konto (mind. 8 Zeichen)')); ?>">
+                    </div>
+                </div>
+
                 <!-- Schritt 2: Zahlungsart wählen -->
                 <div style="font-weight: 700; font-size: 1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
                     <span style="width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.8rem; display: inline-flex; align-items: center; justify-content: center;">2</span>
@@ -411,13 +465,27 @@ foreach ($activeProducts as $p) {
 
                     <?php if ($bt_enabled): $isDef = ($defaultPaymentMethod === 'bank_transfer'); ?>
                     <!-- Vorkasse / Überweisung -->
-                    <label class="shop-method-card" id="label-pay-bt" style="border: <?= $isDef ? '2px solid var(--primary)' : '1px solid var(--border-color)' ?>; border-radius: 12px; padding: 12px 10px; text-align: center; cursor: pointer; background: <?= $isDef ? 'rgba(46,98,72,0.06)' : 'var(--card-bg, #fff)' ?>; transition: all 0.2s ease;">
+                    <label class="shop-method-card" id="label-pay-bt" data-pay-method="bank_transfer" style="border: <?= $isDef ? '2px solid var(--primary)' : '1px solid var(--border-color)' ?>; border-radius: 12px; padding: 12px 10px; text-align: center; cursor: pointer; background: <?= $isDef ? 'rgba(46,98,72,0.06)' : 'var(--card-bg, #fff)' ?>; transition: all 0.2s ease;">
                         <input type="radio" name="pay_method" value="bank_transfer" <?= $isDef ? 'checked' : '' ?> onchange="selectPaymentMethod('bank_transfer')" style="display:none;">
                         <div style="font-size: 22px; margin-bottom: 4px;">🏦</div>
                         <div style="font-weight: 700; font-size: 0.88rem;">Vorkasse</div>
                         <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px;">Banküberweisung</div>
                     </label>
                     <?php endif; ?>
+
+                    <?php foreach ($customPayMethods as $cm):
+                        $cmId = (string)$cm['id'];
+                        $isDef = ($defaultPaymentMethod === $cmId);
+                    ?>
+                    <label class="shop-method-card" id="label-pay-<?php echo htmlspecialchars($cmId); ?>" data-pay-method="<?php echo htmlspecialchars($cmId); ?>" style="border: <?= $isDef ? '2px solid var(--primary)' : '1px solid var(--border-color)' ?>; border-radius: 12px; padding: 12px 10px; text-align: center; cursor: pointer; background: <?= $isDef ? 'rgba(46,98,72,0.06)' : 'var(--card-bg, #fff)' ?>; transition: all 0.2s ease;">
+                        <input type="radio" name="pay_method" value="<?php echo htmlspecialchars($cmId); ?>" <?= $isDef ? 'checked' : '' ?> onchange="selectPaymentMethod('<?php echo htmlspecialchars($cmId); ?>')" style="display:none;">
+                        <div style="font-size: 22px; margin-bottom: 4px;"><?php echo htmlspecialchars((string)($cm['icon'] ?? '💠')); ?></div>
+                        <div style="font-weight: 700; font-size: 0.88rem;"><?php echo htmlspecialchars((string)($cm['title'] ?? '')); ?></div>
+                        <?php if (!empty($cm['subtitle'])): ?>
+                            <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px;"><?php echo htmlspecialchars((string)$cm['subtitle']); ?></div>
+                        <?php endif; ?>
+                    </label>
+                    <?php endforeach; ?>
                 </div>
                 <?php endif; ?>
 
@@ -465,7 +533,7 @@ foreach ($activeProducts as $p) {
                 </div>
 
                 <!-- 4. Vorkasse Banküberweisung Info -->
-                <div id="pay-fields-bank_transfer" style="display:<?= $defaultPaymentMethod === 'bank_transfer' ? 'block' : 'none' ?>; background: rgba(46,98,72,0.05); border: 1px solid rgba(46,98,72,0.25); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem;">
+                <div id="pay-fields-bank_transfer" class="shop-pay-fields" style="display:<?= $defaultPaymentMethod === 'bank_transfer' ? 'block' : 'none' ?>; background: rgba(46,98,72,0.05); border: 1px solid rgba(46,98,72,0.25); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem;">
                     <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
                         <span style="font-size:24px;">🏦</span>
                         <div>
@@ -485,6 +553,20 @@ foreach ($activeProducts as $p) {
                         <?php echo htmlspecialchars($bt_instruction); ?>
                     </p>
                 </div>
+
+                <?php foreach ($customPayMethods as $cm):
+                    $cmId = (string)$cm['id'];
+                    $isDef = ($defaultPaymentMethod === $cmId);
+                ?>
+                <div id="pay-fields-<?php echo htmlspecialchars($cmId); ?>" class="shop-pay-fields" style="display:<?= $isDef ? 'block' : 'none' ?>; background: rgba(0,0,0,0.025); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem;">
+                    <div style="font-weight:700; margin-bottom:4px;"><?php echo htmlspecialchars((string)($cm['icon'] ?? '💠') . ' ' . (string)($cm['title'] ?? '')); ?></div>
+                    <?php if (!empty($cm['instruction'])): ?>
+                        <p style="font-size:0.84rem; color:var(--text-secondary); margin:0;"><?php echo nl2br(htmlspecialchars((string)$cm['instruction'])); ?></p>
+                    <?php else: ?>
+                        <p style="font-size:0.84rem; color:var(--text-secondary); margin:0;">Zahlung über „<?php echo htmlspecialchars((string)($cm['title'] ?? '')); ?>“ nach Bestellabschluss.</p>
+                    <?php endif; ?>
+                </div>
+                <?php endforeach; ?>
 
                 <?php
                 if (class_exists('PluginManager')) {
@@ -547,6 +629,15 @@ foreach ($activeProducts as $p) {
                     </div>
                 </div>
 
+                <!-- Eigene Bezahlfunktion Hinweis & Weiterleitung -->
+                <div id="custom-pay-success-container" style="display:none; background: rgba(46,98,72,0.05); border: 2px dashed var(--primary); border-radius: 14px; padding: 1.25rem; max-width: 440px; margin: 0 auto 1.5rem; text-align:left;">
+                    <div id="custom-pay-success-title" style="font-weight:800; color:var(--primary); margin-bottom:6px;"></div>
+                    <div id="custom-pay-success-text" style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:10px;"></div>
+                    <a id="custom-pay-redirect-btn" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="display:none; width:100%; text-align:center; padding:10px 16px; border-radius:10px; font-weight:700; text-decoration:none;">
+                        <?php echo htmlspecialchars($t('shop.custom_pay_redirect_btn', 'Jetzt Zahlung abschließen →')); ?>
+                    </a>
+                </div>
+
                 <!-- Bestelldaten Kachel -->
                 <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem 1.25rem; text-align: left; max-width: 440px; margin: 0 auto 1.5rem; font-size: 0.88rem;">
                     <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
@@ -566,6 +657,117 @@ foreach ($activeProducts as $p) {
                 <button type="button" onclick="closeShopCheckout()" class="btn btn-outline" style="padding: 10px 24px; border-radius: 10px; font-weight: 700;">
                     Zurück zum Shop
                 </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- BEOBACHTUNGSLISTE MODAL                                                   -->
+<!-- ========================================================================= -->
+<div id="shop-wishlist-modal" style="display:none; position:fixed; inset:0; z-index:1060; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:1rem;">
+    <div style="background:var(--card-bg,#fff); border:1px solid var(--border-color); border-radius:18px; width:100%; max-width:560px; max-height:82vh; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:1.1rem 1.5rem; border-bottom:1px solid var(--border-color);">
+            <h3 style="margin:0; font-size:1.15rem; font-weight:800;"><?php echo htmlspecialchars($t('shop.wishlist_title', '❤️ Beobachtungsliste')); ?></h3>
+            <button type="button" onclick="document.getElementById('shop-wishlist-modal').style.display='none'" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button>
+        </div>
+        <div id="shop-wishlist-body" style="padding:1.25rem 1.5rem; overflow-y:auto;"></div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- BESTELLUNG VERFOLGEN MODAL (Gast & Kunde)                                 -->
+<!-- ========================================================================= -->
+<div id="shop-track-modal" style="display:none; position:fixed; inset:0; z-index:1060; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:1rem;">
+    <div style="background:var(--card-bg,#fff); border:1px solid var(--border-color); border-radius:18px; width:100%; max-width:540px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:1.1rem 1.5rem; border-bottom:1px solid var(--border-color);">
+            <h3 style="margin:0; font-size:1.15rem; font-weight:800;"><?php echo htmlspecialchars($t('shop.track_title', '📦 Bestellung nachverfolgen')); ?></h3>
+            <button type="button" onclick="document.getElementById('shop-track-modal').style.display='none'" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button>
+        </div>
+        <div style="padding:1.25rem 1.5rem; overflow-y:auto;">
+            <div style="display:grid; gap:10px; margin-bottom:1rem;">
+                <input type="text" id="track_order_id" class="form-control" placeholder="<?php echo htmlspecialchars($t('shop.track_id_ph', 'Bestellnummer (z. B. ORD-20261210-...)')); ?>">
+                <input type="email" id="track_order_email" class="form-control" placeholder="<?php echo htmlspecialchars($t('shop.track_email_ph', 'E-Mail-Adresse der Bestellung')); ?>">
+                <button type="button" onclick="submitTrackOrder()" class="btn btn-primary" style="padding:9px 16px; font-weight:700;"><?php echo htmlspecialchars($t('shop.track_submit', 'Status prüfen')); ?></button>
+            </div>
+            <div id="track-order-result" style="font-size:0.88rem;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- KUNDENKONTO MODAL (Login, Registrierung, Bestellungen, Daten & 2FA)       -->
+<!-- ========================================================================= -->
+<div id="shop-account-modal" style="display:none; position:fixed; inset:0; z-index:1060; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:1rem;">
+    <div style="background:var(--card-bg,#fff); border:1px solid var(--border-color); border-radius:18px; width:100%; max-width:680px; max-height:88vh; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:1.1rem 1.5rem; border-bottom:1px solid var(--border-color);">
+            <h3 style="margin:0; font-size:1.15rem; font-weight:800;"><?php echo htmlspecialchars($t('shop.account_title', '👤 Mein Shop-Konto')); ?></h3>
+            <button type="button" onclick="document.getElementById('shop-account-modal').style.display='none'" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button>
+        </div>
+        <div style="padding:1.25rem 1.5rem; overflow-y:auto;">
+            <!-- Nicht angemeldet -->
+            <div id="shop-acc-auth-view">
+                <div style="display:flex; gap:8px; margin-bottom:1rem;">
+                    <button type="button" class="btn btn-primary" id="btn-show-cust-login" onclick="toggleShopAuthMode('login')" style="padding:6px 14px; font-size:0.85rem;"><?php echo htmlspecialchars($t('shop.auth_login', 'Anmelden')); ?></button>
+                    <button type="button" class="btn btn-outline" id="btn-show-cust-reg" onclick="toggleShopAuthMode('register')" style="padding:6px 14px; font-size:0.85rem;"><?php echo htmlspecialchars($t('shop.auth_register', 'Konto registrieren')); ?></button>
+                </div>
+                <div id="shop-cust-login-form" style="display:grid; gap:10px;">
+                    <input type="email" id="cust_login_email" class="form-control" placeholder="E-Mail">
+                    <input type="password" id="cust_login_pw" class="form-control" placeholder="Passwort">
+                    <div id="cust_login_2fa_wrap" style="display:none;">
+                        <input type="text" id="cust_login_2fa" class="form-control" placeholder="6-stelliger 2FA-Code / Backup-Code">
+                    </div>
+                    <button type="button" onclick="submitCustomerLogin()" class="btn btn-primary" style="padding:9px 16px; font-weight:700;"><?php echo htmlspecialchars($t('shop.auth_login', 'Anmelden')); ?></button>
+                </div>
+                <div id="shop-cust-reg-form" style="display:none; gap:10px;">
+                    <input type="text" id="cust_reg_name" class="form-control" placeholder="Name *">
+                    <input type="email" id="cust_reg_email" class="form-control" placeholder="E-Mail *">
+                    <input type="password" id="cust_reg_pw" class="form-control" placeholder="<?php echo htmlspecialchars($t('shop.checkout_account_pw_ph', 'Passwort (mind. 8 Zeichen)')); ?> *">
+                    <button type="button" onclick="submitCustomerRegister()" class="btn btn-primary" style="padding:9px 16px; font-weight:700;"><?php echo htmlspecialchars($t('shop.auth_register', 'Konto registrieren')); ?></button>
+                </div>
+                <div id="shop-acc-auth-msg" style="margin-top:10px; font-size:0.86rem; color:#dc2626;"></div>
+            </div>
+
+            <!-- Angemeldet -->
+            <div id="shop-acc-logged-view" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid var(--border-color);">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" onclick="switchShopAccTab('orders')" style="padding:5px 11px; font-size:0.82rem;"><?php echo htmlspecialchars($t('shop.acc_tab_orders', 'Bestellungen')); ?></button>
+                        <button type="button" class="btn btn-outline" onclick="switchShopAccTab('profile')" style="padding:5px 11px; font-size:0.82rem;"><?php echo htmlspecialchars($t('shop.acc_tab_profile', 'Kontodaten ändern')); ?></button>
+                        <button type="button" class="btn btn-outline" onclick="switchShopAccTab('2fa')" style="padding:5px 11px; font-size:0.82rem;"><?php echo htmlspecialchars($t('shop.acc_tab_2fa', '2FA-Sicherheit')); ?></button>
+                    </div>
+                    <button type="button" class="btn btn-outline" onclick="submitCustomerLogout()" style="padding:5px 11px; font-size:0.82rem; color:#dc2626;"><?php echo htmlspecialchars($t('shop.auth_logout', 'Abmelden')); ?></button>
+                </div>
+
+                <div id="shop-acc-tab-orders"></div>
+
+                <div id="shop-acc-tab-profile" style="display:none;">
+                    <div style="display:grid; gap:8px;">
+                        <div class="grid" style="grid-template-columns:1fr 1fr; gap:8px;">
+                            <input type="text" id="prof_name" class="form-control" placeholder="Name *">
+                            <input type="email" id="prof_email" class="form-control" placeholder="E-Mail *">
+                        </div>
+                        <input type="text" id="prof_street" class="form-control" placeholder="Straße &amp; Hausnummer">
+                        <div class="grid" style="grid-template-columns:120px 1fr; gap:8px;">
+                            <input type="text" id="prof_zip" class="form-control" placeholder="PLZ">
+                            <input type="text" id="prof_city" class="form-control" placeholder="Stadt">
+                        </div>
+                        <input type="password" id="prof_new_pw" class="form-control" placeholder="Neues Passwort (optional)">
+                        <div style="padding:10px; border-radius:8px; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.3); font-size:0.83rem;">
+                            <strong id="prof_verify_label"><?php echo htmlspecialchars($t('shop.acc_verify_pw', 'Bestätigung erforderlich (aktuelles Passwort):')); ?></strong>
+                            <div class="grid" style="grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
+                                <input type="password" id="prof_cur_pw" class="form-control" placeholder="Passwort">
+                                <input type="text" id="prof_totp_code" class="form-control" placeholder="2FA-Code" style="display:none;">
+                            </div>
+                        </div>
+                        <button type="button" onclick="submitCustomerProfile()" class="btn btn-primary" style="padding:9px 16px; font-weight:700;"><?php echo htmlspecialchars($t('shop.acc_save_btn', 'Änderungen speichern')); ?></button>
+                        <div id="prof_save_msg" style="font-size:0.85rem;"></div>
+                    </div>
+                </div>
+
+                <div id="shop-acc-tab-2fa" style="display:none;">
+                    <div id="shop-2fa-status-box"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -739,19 +941,15 @@ function closeShopCheckout() {
 
 function selectPaymentMethod(method) {
     activePaymentMethod = method;
-    ['credit_card', 'paypal', 'wero', 'bank_transfer'].forEach(m => {
-        const fieldEl = document.getElementById('pay-fields-' + m);
-        const labelEl = document.getElementById('label-pay-' + (m === 'credit_card' ? 'cc' : (m === 'paypal' ? 'pp' : (m === 'wero' ? 'wero' : 'bt'))));
-        if (fieldEl) fieldEl.style.display = (m === method) ? 'block' : 'none';
-        if (labelEl) {
-            if (m === method) {
-                labelEl.style.borderColor = 'var(--primary)';
-                labelEl.style.background = 'rgba(46,98,72,0.06)';
-            } else {
-                labelEl.style.borderColor = 'var(--border-color)';
-                labelEl.style.background = 'var(--card-bg, #fff)';
-            }
-        }
+    document.querySelectorAll('.shop-pay-fields, [id^="pay-fields-"]').forEach(el => {
+        el.style.display = (el.id === 'pay-fields-' + method) ? 'block' : 'none';
+    });
+    document.querySelectorAll('.shop-method-card').forEach(labelEl => {
+        const radio = labelEl.querySelector('input[type="radio"]');
+        const isMatch = radio && radio.value === method;
+        labelEl.style.borderColor = isMatch ? 'var(--primary)' : 'var(--border-color)';
+        labelEl.style.borderWidth = isMatch ? '2px' : '1px';
+        labelEl.style.background = isMatch ? 'rgba(46,98,72,0.06)' : 'var(--card-bg, #fff)';
     });
 }
 
@@ -794,6 +992,13 @@ async function submitShopOrder() {
         };
     }
 
+    const createAccount = !!document.getElementById('cust_create_account')?.checked;
+    const accountPassword = document.getElementById('cust_account_password')?.value || '';
+    if (createAccount && accountPassword.length < 8) {
+        alert('Das Passwort für dein neues Kundenkonto muss mindestens 8 Zeichen lang sein.');
+        return;
+    }
+
     btn.disabled = true;
     btn.innerHTML = '<span class="material-icons rotating">autorenew</span> <span>Wird verarbeitet...</span>';
 
@@ -816,6 +1021,9 @@ async function submitShopOrder() {
                 billing_street: document.getElementById('cust_billing_street')?.value.trim() || '',
                 billing_zip: document.getElementById('cust_billing_zip')?.value.trim() || '',
                 billing_city: document.getElementById('cust_billing_city')?.value.trim() || '',
+                create_account: createAccount,
+                account_password: accountPassword,
+                wishlist: shopWishlist,
                 payment_method: activePaymentMethod,
                 payment_details: paymentDetails,
                 items: shopCart
@@ -864,6 +1072,27 @@ async function submitShopOrder() {
                 } else {
                     btContainer.style.display = 'none';
                 }
+            }
+            const customContainer = document.getElementById('custom-pay-success-container');
+            if (customContainer) {
+                const pi = data.payment_info || {};
+                if (pi.custom_title || data.redirect_url) {
+                    customContainer.style.display = 'block';
+                    document.getElementById('custom-pay-success-title').innerText = pi.custom_title || 'Zahlungsinformationen';
+                    document.getElementById('custom-pay-success-text').innerText = pi.custom_instruction || '';
+                    const rBtn = document.getElementById('custom-pay-redirect-btn');
+                    if (data.redirect_url) {
+                        rBtn.href = data.redirect_url;
+                        rBtn.style.display = 'block';
+                    } else {
+                        rBtn.style.display = 'none';
+                    }
+                } else {
+                    customContainer.style.display = 'none';
+                }
+            }
+            if (data.customer) {
+                await refreshShopCustomerState();
             }
         } else {
             alert(data.message || 'Die Bezahlung konnte nicht autorisiert werden.');
@@ -950,8 +1179,347 @@ function filterShopCategory(category, btn) {
     }
 }
 
+// Beobachtungsliste, Bestellverfolgung & Kundenkonto (Gast + Konto + 2FA)
+const SHOP_I18N = <?php echo json_encode([
+    'account_btn'       => $t('shop.account_btn', 'Mein Konto / Anmelden'),
+    'wishlist_empty'    => $t('shop.wishlist_empty', 'Deine Beobachtungsliste ist aktuell leer.'),
+    'wishlist_to_cart'  => $t('shop.wishlist_to_cart', 'In Warenkorb'),
+    'wishlist_remove'   => $t('shop.wishlist_remove', 'Entfernen'),
+    'acc_no_orders'     => $t('shop.acc_no_orders', 'Du hast bisher noch keine Bestellungen aufgegeben.'),
+    'acc_verify_pw'     => $t('shop.acc_verify_pw', 'Bestätigung erforderlich (aktuelles Passwort):'),
+    'acc_verify_2fa'    => $t('shop.acc_verify_pw_or_2fa', 'Bestätigung erforderlich (aktuelles Passwort ODER 2FA-Code):'),
+    'acc_2fa_active'    => $t('shop.acc_2fa_active', '✅ 2FA (TOTP) ist für dein Konto aktiviert.'),
+    'acc_2fa_setup'     => $t('shop.acc_2fa_setup_title', '🔐 2FA-Authenticator einrichten (optional)'),
+    'acc_2fa_setup_btn' => $t('shop.acc_2fa_setup_btn', '2FA jetzt einrichten'),
+    'acc_2fa_disable'   => $t('shop.acc_2fa_disable_btn', '2FA deaktivieren'),
+], JSON_UNESCAPED_UNICODE); ?>;
+
+const SHOP_PRODUCTS_CATALOG = <?php echo json_encode(array_values(array_map(fn($p) => [
+    'id'    => (string)($p['id'] ?? ''),
+    'title' => (string)($p['title'] ?? ''),
+    'price' => (float)($p['price'] ?? 0),
+    'stock' => (int)($p['stock'] ?? 0),
+    'unlimited' => !empty($p['unlimited']),
+], $activeProducts)), JSON_UNESCAPED_UNICODE); ?>;
+
+let shopWishlist = [];
+try { shopWishlist = JSON.parse(localStorage.getItem('weave_shop_wishlist') || '[]'); } catch(e) { shopWishlist = []; }
+let shopCustomer = null;
+let shopCustomerOrders = [];
+
+function escHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderShopWishlistUI() {
+    const badge = document.getElementById('shop-wishlist-count-badge');
+    if (badge) badge.textContent = String(shopWishlist.length);
+    document.querySelectorAll('.shop-wishlist-btn').forEach(btn => {
+        const pid = btn.getAttribute('data-wishlist-id');
+        const active = shopWishlist.includes(pid);
+        btn.textContent = active ? '❤️' : '🤍';
+        btn.style.borderColor = active ? '#ef4444' : 'var(--border-color)';
+    });
+}
+
+async function shopToggleWishlist(productId) {
+    if (shopCustomer) {
+        const res = await fetch('api/shop.php?action=customer_wishlist_toggle', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ product_id: productId })
+        }).then(r => r.json()).catch(() => null);
+        if (res && res.success) {
+            shopWishlist = res.wishlist || [];
+        }
+    } else {
+        if (shopWishlist.includes(productId)) {
+            shopWishlist = shopWishlist.filter(id => id !== productId);
+        } else {
+            shopWishlist.push(productId);
+        }
+    }
+    localStorage.setItem('weave_shop_wishlist', JSON.stringify(shopWishlist));
+    renderShopWishlistUI();
+}
+
+function shopAddToCartFromWishlist(productId, btn) {
+    const p = SHOP_PRODUCTS_CATALOG.find(item => item.id === productId);
+    if (!p) return;
+    shopAddToCart(p.id, p.title, p.price, btn);
+}
+
+function openShopWishlistModal() {
+    const body = document.getElementById('shop-wishlist-body');
+    const items = SHOP_PRODUCTS_CATALOG.filter(p => shopWishlist.includes(p.id));
+    if (!items.length) {
+        body.innerHTML = `<p style="color:var(--text-secondary); text-align:center; padding:1.5rem 0;">${escHtml(SHOP_I18N.wishlist_empty)}</p>`;
+    } else {
+        body.innerHTML = items.map(p => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border-color);">
+                <div>
+                    <div style="font-weight:700;">${escHtml(p.title)}</div>
+                    <div style="font-size:0.84rem; color:var(--primary); font-weight:700;">${p.price.toFixed(2).replace('.', ',')} €</div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.8rem;" onclick="shopAddToCartFromWishlist('${escHtml(p.id)}', this)">${escHtml(SHOP_I18N.wishlist_to_cart)}</button>
+                    <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:0.8rem;" onclick="shopToggleWishlist('${escHtml(p.id)}').then(openShopWishlistModal)">${escHtml(SHOP_I18N.wishlist_remove)}</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    document.getElementById('shop-wishlist-modal').style.display = 'flex';
+}
+
+function openShopTrackModal() {
+    document.getElementById('shop-track-modal').style.display = 'flex';
+}
+
+async function submitTrackOrder() {
+    const oid = document.getElementById('track_order_id').value.trim();
+    const email = document.getElementById('track_order_email').value.trim();
+    const box = document.getElementById('track-order-result');
+    box.innerHTML = 'Wird geprüft...';
+    const res = await fetch('api/shop.php?action=track_order', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ order_id: oid, email: email })
+    }).then(r => r.json()).catch(() => null);
+    if (!res || !res.success) {
+        box.innerHTML = `<div style="color:#dc2626; padding:10px; background:#fef2f2; border-radius:8px;">${escHtml(res?.message || 'Fehler bei der Abfrage.')}</div>`;
+        return;
+    }
+    const o = res.order;
+    const trk = o.tracking_number ? `<div>Sendungsverfolgung: <strong>${escHtml(o.tracking_carrier || 'Paket')} ${escHtml(o.tracking_number)}</strong></div>` : '';
+    const lines = (o.items || []).map(it => `<li>${it.qty}× ${escHtml(it.title)} (${Number(it.total).toFixed(2).replace('.', ',')} €)</li>`).join('');
+    box.innerHTML = `
+        <div style="padding:12px; border:1px solid var(--border-color); border-radius:10px; background:rgba(0,0,0,0.02);">
+            <div><strong>${escHtml(o.order_id)}</strong> &bull; Status: <strong>${escHtml(o.status)}</strong></div>
+            <div style="font-size:0.82rem; color:var(--text-secondary);">Datum: ${escHtml(o.created_at)} &bull; Summe: ${Number(o.total).toFixed(2).replace('.', ',')} €</div>
+            ${trk}
+            <ul style="margin:8px 0 0 18px;">${lines}</ul>
+        </div>`;
+}
+
+function openShopAccountModal() {
+    document.getElementById('shop-account-modal').style.display = 'flex';
+    refreshShopCustomerState();
+}
+
+function toggleShopAuthMode(mode) {
+    document.getElementById('shop-cust-login-form').style.display = mode === 'login' ? 'grid' : 'none';
+    document.getElementById('shop-cust-reg-form').style.display = mode === 'register' ? 'grid' : 'none';
+    document.getElementById('shop-acc-auth-msg').textContent = '';
+}
+
+function switchShopAccTab(tab) {
+    ['orders', 'profile', '2fa'].forEach(t => {
+        const el = document.getElementById('shop-acc-tab-' + t);
+        if (el) el.style.display = (t === tab) ? 'block' : 'none';
+    });
+}
+
+async function refreshShopCustomerState() {
+    const res = await fetch('api/shop.php?action=customer_status').then(r => r.json()).catch(() => null);
+    if (!res || !res.success) return;
+    shopCustomer = res.logged_in ? res.customer : null;
+    shopCustomerOrders = res.orders || [];
+    const lbl = document.getElementById('shop-account-btn-label');
+    const createBox = document.getElementById('checkout-create-account-box');
+    if (shopCustomer) {
+        if (lbl) lbl.textContent = shopCustomer.name;
+        if (createBox) createBox.style.display = 'none';
+        if (Array.isArray(shopCustomer.wishlist)) {
+            shopWishlist = Array.from(new Set([...shopWishlist, ...shopCustomer.wishlist]));
+            localStorage.setItem('weave_shop_wishlist', JSON.stringify(shopWishlist));
+        }
+        if (document.getElementById('cust_name') && !document.getElementById('cust_name').value) {
+            document.getElementById('cust_name').value = shopCustomer.name || '';
+            document.getElementById('cust_email').value = shopCustomer.email || '';
+            document.getElementById('cust_street').value = shopCustomer.street || '';
+            document.getElementById('cust_zip').value = shopCustomer.zip || '';
+            document.getElementById('cust_city').value = shopCustomer.city || '';
+        }
+        document.getElementById('shop-acc-auth-view').style.display = 'none';
+        document.getElementById('shop-acc-logged-view').style.display = 'block';
+        renderCustomerAccountPanels();
+    } else {
+        if (lbl) lbl.textContent = SHOP_I18N.account_btn;
+        if (createBox) createBox.style.display = 'block';
+        document.getElementById('shop-acc-auth-view').style.display = 'block';
+        document.getElementById('shop-acc-logged-view').style.display = 'none';
+    }
+    renderShopWishlistUI();
+}
+
+function renderCustomerAccountPanels() {
+    if (!shopCustomer) return;
+    const ordBox = document.getElementById('shop-acc-tab-orders');
+    if (!shopCustomerOrders.length) {
+        ordBox.innerHTML = `<p style="color:var(--text-secondary);">${escHtml(SHOP_I18N.acc_no_orders)}</p>`;
+    } else {
+        ordBox.innerHTML = shopCustomerOrders.map(o => `
+            <div style="padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; margin-bottom:8px; font-size:0.86rem;">
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+                    <strong>${escHtml(o.order_id)}</strong>
+                    <span>Status: <strong>${escHtml(o.status)}</strong> &bull; <strong>${Number(o.total).toFixed(2).replace('.', ',')} €</strong></span>
+                </div>
+                <div style="font-size:0.78rem; color:var(--text-secondary);">${escHtml(o.created_at)}${o.tracking_number ? ' &bull; Tracking: ' + escHtml(o.tracking_carrier || '') + ' ' + escHtml(o.tracking_number) : ''}</div>
+            </div>
+        `).join('');
+    }
+    document.getElementById('prof_name').value = shopCustomer.name || '';
+    document.getElementById('prof_email').value = shopCustomer.email || '';
+    document.getElementById('prof_street').value = shopCustomer.street || '';
+    document.getElementById('prof_zip').value = shopCustomer.zip || '';
+    document.getElementById('prof_city').value = shopCustomer.city || '';
+    const totpInp = document.getElementById('prof_totp_code');
+    const vLbl = document.getElementById('prof_verify_label');
+    if (shopCustomer.two_factor_enabled) {
+        totpInp.style.display = 'block';
+        vLbl.textContent = SHOP_I18N.acc_verify_2fa;
+    } else {
+        totpInp.style.display = 'none';
+        vLbl.textContent = SHOP_I18N.acc_verify_pw;
+    }
+    const twoFaBox = document.getElementById('shop-2fa-status-box');
+    if (shopCustomer.two_factor_enabled) {
+        twoFaBox.innerHTML = `
+            <div style="padding:12px; border:1px solid #10b981; background:rgba(16,185,129,0.06); border-radius:10px; margin-bottom:10px;">
+                <strong>${escHtml(SHOP_I18N.acc_2fa_active)}</strong>
+                <div style="display:flex; gap:8px; margin-top:10px;">
+                    <input type="text" id="disable_2fa_auth" class="form-control" placeholder="Passwort / 2FA-Code">
+                    <button type="button" onclick="disableCustomer2fa()" class="btn btn-outline" style="color:#dc2626;">${escHtml(SHOP_I18N.acc_2fa_disable)}</button>
+                </div>
+            </div>`;
+    } else {
+        twoFaBox.innerHTML = `
+            <div style="padding:12px; border:1px solid var(--border-color); border-radius:10px;">
+                <strong>${escHtml(SHOP_I18N.acc_2fa_setup)}</strong>
+                <div style="margin-top:10px;">
+                    <button type="button" onclick="beginCustomer2fa()" class="btn btn-primary" style="padding:7px 14px; font-size:0.85rem;">${escHtml(SHOP_I18N.acc_2fa_setup_btn)}</button>
+                </div>
+                <div id="shop-2fa-setup-area" style="margin-top:12px;"></div>
+            </div>`;
+    }
+}
+
+async function submitCustomerLogin() {
+    const res = await fetch('api/shop.php?action=customer_login', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            email: document.getElementById('cust_login_email').value.trim(),
+            password: document.getElementById('cust_login_pw').value,
+            totp_code: document.getElementById('cust_login_2fa').value.trim(),
+            wishlist: shopWishlist,
+        })
+    }).then(r => r.json()).catch(() => null);
+    if (res && res.requires_2fa) {
+        document.getElementById('cust_login_2fa_wrap').style.display = 'block';
+    }
+    if (!res || !res.success) {
+        document.getElementById('shop-acc-auth-msg').textContent = res?.message || 'Anmeldung fehlgeschlagen.';
+        return;
+    }
+    document.getElementById('shop-acc-auth-msg').textContent = '';
+    await refreshShopCustomerState();
+}
+
+async function submitCustomerRegister() {
+    const res = await fetch('api/shop.php?action=customer_register', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            name: document.getElementById('cust_reg_name').value.trim(),
+            email: document.getElementById('cust_reg_email').value.trim(),
+            password: document.getElementById('cust_reg_pw').value,
+            wishlist: shopWishlist,
+        })
+    }).then(r => r.json()).catch(() => null);
+    if (!res || !res.success) {
+        document.getElementById('shop-acc-auth-msg').textContent = res?.message || 'Registrierung fehlgeschlagen.';
+        return;
+    }
+    await refreshShopCustomerState();
+}
+
+async function submitCustomerLogout() {
+    await fetch('api/shop.php?action=customer_logout', { method: 'POST' });
+    shopCustomer = null;
+    shopCustomerOrders = [];
+    await refreshShopCustomerState();
+}
+
+async function submitCustomerProfile() {
+    const msgEl = document.getElementById('prof_save_msg');
+    const res = await fetch('api/shop.php?action=customer_update_profile', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            name: document.getElementById('prof_name').value.trim(),
+            email: document.getElementById('prof_email').value.trim(),
+            street: document.getElementById('prof_street').value.trim(),
+            zip: document.getElementById('prof_zip').value.trim(),
+            city: document.getElementById('prof_city').value.trim(),
+            new_password: document.getElementById('prof_new_pw').value,
+            current_password: document.getElementById('prof_cur_pw').value,
+            totp_code: document.getElementById('prof_totp_code').value.trim(),
+        })
+    }).then(r => r.json()).catch(() => null);
+    msgEl.style.color = (res && res.success) ? '#15803d' : '#dc2626';
+    msgEl.textContent = res?.message || 'Fehler beim Speichern.';
+    if (res && res.success) {
+        document.getElementById('prof_cur_pw').value = '';
+        document.getElementById('prof_totp_code').value = '';
+        document.getElementById('prof_new_pw').value = '';
+        await refreshShopCustomerState();
+    }
+}
+
+async function beginCustomer2fa() {
+    const res = await fetch('api/shop.php?action=customer_2fa_begin', { method: 'POST' }).then(r => r.json()).catch(() => null);
+    if (!res || !res.success) return;
+    document.getElementById('shop-2fa-setup-area').innerHTML = `
+        <div style="display:grid; gap:8px;">
+            <div>${res.qr_svg}</div>
+            <div style="font-size:0.8rem;">Manueller Code: <code>${escHtml(res.secret)}</code></div>
+            <input type="text" id="enable_2fa_code" class="form-control" placeholder="6-stelliger Code aus der App">
+            <input type="password" id="enable_2fa_pw" class="form-control" placeholder="Aktuelles Passwort zur Bestätigung">
+            <button type="button" onclick="enableCustomer2fa('${escHtml(res.secret)}')" class="btn btn-primary" style="padding:7px 14px;">2FA aktivieren</button>
+            <div id="shop-2fa-msg" style="font-size:0.84rem;"></div>
+        </div>`;
+}
+
+async function enableCustomer2fa(secret) {
+    const res = await fetch('api/shop.php?action=customer_2fa_enable', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            secret: secret,
+            code: document.getElementById('enable_2fa_code').value.trim(),
+            current_password: document.getElementById('enable_2fa_pw').value,
+        })
+    }).then(r => r.json()).catch(() => null);
+    if (!res || !res.success) {
+        document.getElementById('shop-2fa-msg').style.color = '#dc2626';
+        document.getElementById('shop-2fa-msg').textContent = res?.message || 'Aktivierung fehlgeschlagen.';
+        return;
+    }
+    alert('2FA aktiviert! Bitte sichere deine Backup-Codes:\n\n' + (res.backup_codes || []).join('\n'));
+    await refreshShopCustomerState();
+}
+
+async function disableCustomer2fa() {
+    const res = await fetch('api/shop.php?action=customer_2fa_disable', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ password_or_code: document.getElementById('disable_2fa_auth').value.trim() })
+    }).then(r => r.json()).catch(() => null);
+    if (!res || !res.success) {
+        alert(res?.message || 'Fehler beim Deaktivieren.');
+        return;
+    }
+    await refreshShopCustomerState();
+}
+
 // Initialer Aufruf
 document.addEventListener('DOMContentLoaded', () => {
     renderShopCartUI();
+    renderShopWishlistUI();
+    refreshShopCustomerState();
 });
 </script>

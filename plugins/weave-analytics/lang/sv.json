@@ -1,5 +1,25 @@
 {
     "analytics.counter_label": "Sidvisningar",
     "analytics.title": "Statistik",
-    "admin.analytics.btn_open_reports": "Öppna rapporter"
+    "admin.analytics.btn_open_reports": "Öppna rapporter",
+    "admin.analytics.weekday_title": "Veckodagsfördelning (Mån–Sön)",
+    "admin.analytics.wd_mon": "Mån",
+    "admin.analytics.wd_tue": "Tis",
+    "admin.analytics.wd_wed": "Ons",
+    "admin.analytics.wd_thu": "Tor",
+    "admin.analytics.wd_fri": "Fre",
+    "admin.analytics.wd_sat": "Lör",
+    "admin.analytics.wd_sun": "Sön",
+    "admin.analytics.insights_title": "Rekommendationer",
+    "admin.analytics.insight_seo": "Ofullständig SEO/alt-text ({count} poster)",
+    "admin.analytics.insight_backup": "Säkerhetskopia gammal eller saknas",
+    "admin.analytics.insight_2fa": "2FA inte aktiv för alla ({active}/{total})",
+    "admin.analytics.insight_inbox": "{count} olästa meddelanden",
+    "admin.analytics.insight_low_stock": "{count} produkter med lågt lager",
+    "admin.analytics.top_404": "Vanligaste 404-anrop",
+    "admin.analytics.global_seo_label": "Global SEO:",
+    "admin.analytics.btn_edit": "Redigera",
+    "admin.analytics.missing_pages_list": "Sidor utan metabeskrivning:",
+    "admin.analytics.missing_blog_list": "Blogginlägg utan metabeskrivning:",
+    "admin.analytics.missing_gallery_list": "Galleribilder utan alt-text:"
 }

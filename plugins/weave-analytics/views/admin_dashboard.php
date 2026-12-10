@@ -92,11 +92,11 @@ $baseUrl = '?tab=tab-plugin-weave-analytics&analytics_range=' . urlencode($range
             <div style="font-size:1.45rem; font-weight:800; color:var(--primary); margin:4px 0;"><?php echo number_format($t['range_views'], 0, ',', '.'); ?></div>
             <div style="font-size:0.78rem; color:var(--text-secondary);"><?php echo htmlspecialchars($trA('admin.analytics.kpi_pages_per_visitor', 'Seiten/Besucher:')); ?> <strong><?php echo number_format($t['views_per_visitor'], 2, ',', '.'); ?></strong> &bull; 7T: <strong style="color:<?php echo $t['growth_7d_pct'] >= 0 ? '#10b981' : '#ef4444'; ?>;"><?php echo ($t['growth_7d_pct'] >= 0 ? '+' : '') . $t['growth_7d_pct']; ?>%</strong></div>
         </div>
-        <div style="padding:1rem; border:1px solid var(--border-color); border-radius:12px; background:var(--card-bg, #fff);">
+        <a href="<?php echo $baseUrl . '&analytics_subtab=content'; ?>#tab-plugin-weave-analytics" style="padding:1rem; border:1px solid var(--border-color); border-radius:12px; background:var(--card-bg, #fff); text-decoration:none; color:inherit; display:block;">
             <div style="font-size:0.78rem; color:var(--text-secondary);"><?php echo htmlspecialchars($trA('admin.analytics.kpi_seo_quality', 'SEO & Qualität')); ?></div>
             <div style="font-size:1.45rem; font-weight:800; color:<?php echo ($c['pages_missing_meta'] + $c['blog_missing_meta'] + $c['gallery_missing_alt']) > 0 ? '#d97706' : '#10b981'; ?>; margin:4px 0;"><?php echo htmlspecialchars($trA('admin.analytics.kpi_hints', '{count} Hinweise', ['count' => (int)($c['pages_missing_meta'] + $c['blog_missing_meta'] + $c['gallery_missing_alt'])])); ?></div>
             <div style="font-size:0.78rem; color:var(--text-secondary);"><?php echo htmlspecialchars($trA('admin.analytics.kpi_meta_missing', 'Meta fehlt: {count}', ['count' => (int)($c['pages_missing_meta'] + $c['blog_missing_meta'])])); ?> &bull; <?php echo htmlspecialchars($trA('admin.analytics.kpi_alt_missing', 'Alt fehlt: {count}', ['count' => (int)$c['gallery_missing_alt']])); ?></div>
-        </div>
+        </a>
         <div style="padding:1rem; border:1px solid var(--border-color); border-radius:12px; background:var(--card-bg, #fff);">
             <div style="font-size:0.78rem; color:var(--text-secondary);"><?php echo htmlspecialchars($trA('admin.analytics.kpi_sec_backups', 'Sicherheit & Backups')); ?></div>
             <div style="font-size:1.45rem; font-weight:800; color:<?php echo ($sec['backup_age_days'] === null || $sec['backup_age_days'] > 7) ? '#d97706' : '#10b981'; ?>; margin:4px 0;"><?php echo $sec['backup_age_days'] !== null ? htmlspecialchars($trA('admin.analytics.kpi_days_old', '{days}T alt', ['days' => (int)$sec['backup_age_days']])) : htmlspecialchars($trA('admin.analytics.kpi_no_backup', 'Kein Backup')); ?></div>
@@ -195,23 +195,128 @@ $baseUrl = '?tab=tab-plugin-weave-analytics&analytics_range=' . urlencode($range
             </div>
         </div>
 
-        <!-- Stundenverteilung -->
-        <div style="padding:1.1rem; border:1px solid var(--border-color); border-radius:12px;">
-            <h4 style="margin:0 0 0.75rem 0;"><?php echo htmlspecialchars($trA('admin.analytics.hourly_title', 'Besuchszeiten nach Uhrzeit (00–23 Uhr)')); ?></h4>
-            <?php $maxH = max(1, max($t['hours'] ?: [1])); ?>
-            <div style="display:grid; grid-template-columns:repeat(24, 1fr); gap:3px; align-items:end; height:70px;">
-                <?php foreach ($t['hours'] as $hh => $hv):
-                    $hp = max(4, (int)round(($hv / $maxH) * 100));
-                ?>
-                    <div title="<?php echo htmlspecialchars($hh . ':00 – ' . $hv); ?>" style="display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
-                        <div style="width:100%; height:<?php echo $hp; ?>%; background:#3b82f6; border-radius:3px 3px 0 0; opacity:0.8;"></div>
-                    </div>
-                <?php endforeach; ?>
+        <!-- Stundenverteilung & Wochentage -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:1.25rem;">
+            <div style="padding:1.1rem; border:1px solid var(--border-color); border-radius:12px;">
+                <h4 style="margin:0 0 0.75rem 0;"><?php echo htmlspecialchars($trA('admin.analytics.hourly_title', 'Besuchszeiten nach Uhrzeit (00–23 Uhr)')); ?></h4>
+                <?php $maxH = max(1, max($t['hours'] ?: [1])); ?>
+                <div style="display:grid; grid-template-columns:repeat(24, 1fr); gap:3px; align-items:end; height:70px;">
+                    <?php foreach ($t['hours'] as $hh => $hv):
+                        $hp = max(4, (int)round(($hv / $maxH) * 100));
+                    ?>
+                        <div title="<?php echo htmlspecialchars($hh . ':00 – ' . $hv); ?>" style="display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                            <div style="width:100%; height:<?php echo $hp; ?>%; background:#3b82f6; border-radius:3px 3px 0 0; opacity:0.8;"></div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-secondary); margin-top:4px;">
+                    <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
+                </div>
             </div>
-            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-secondary); margin-top:4px;">
-                <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
+
+            <div style="padding:1.1rem; border:1px solid var(--border-color); border-radius:12px;">
+                <h4 style="margin:0 0 0.75rem 0;"><?php echo htmlspecialchars($trA('admin.analytics.weekday_title', 'Wochentags-Verteilung (Mo–So)')); ?></h4>
+                <?php
+                $weekdays = $t['weekdays'] ?? array_fill(1, 7, 0);
+                $maxW = max(1, max($weekdays ?: [1]));
+                $wdLabels = [
+                    1 => $trA('admin.analytics.wd_mon', 'Mo'),
+                    2 => $trA('admin.analytics.wd_tue', 'Di'),
+                    3 => $trA('admin.analytics.wd_wed', 'Mi'),
+                    4 => $trA('admin.analytics.wd_thu', 'Do'),
+                    5 => $trA('admin.analytics.wd_fri', 'Fr'),
+                    6 => $trA('admin.analytics.wd_sat', 'Sa'),
+                    7 => $trA('admin.analytics.wd_sun', 'So'),
+                ];
+                ?>
+                <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:8px; align-items:end; height:70px;">
+                    <?php foreach ($wdLabels as $wdNum => $wdLabel):
+                        $wv = (int)($weekdays[$wdNum] ?? 0);
+                        $wp = max(4, (int)round(($wv / $maxW) * 100));
+                    ?>
+                        <div title="<?php echo htmlspecialchars($wdLabel . ': ' . $wv); ?>" style="display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                            <div style="width:100%; max-width:28px; height:<?php echo $wp; ?>%; background:#10b981; border-radius:4px 4px 0 0; opacity:0.85;"></div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:8px; text-align:center; font-size:0.72rem; color:var(--text-secondary); margin-top:4px;">
+                    <?php foreach ($wdLabels as $wdLabel): ?>
+                        <span><?php echo htmlspecialchars($wdLabel); ?></span>
+                    <?php endforeach; ?>
+                </div>
             </div>
         </div>
+
+        <?php
+        $insights = [];
+        $seoTotalMissing = (int)$c['pages_missing_meta'] + (int)$c['blog_missing_meta'] + (int)$c['gallery_missing_alt'];
+        $gSeo = $c['global_seo_missing'] ?? ['meta_title' => false, 'meta_description' => false];
+        if ($seoTotalMissing > 0 || !empty($gSeo['meta_title']) || !empty($gSeo['meta_description'])) {
+            $insights[] = [
+                'text'   => $trA('admin.analytics.insight_seo', 'SEO/Alt-Texte unvollständig ({count} Einträge)', ['count' => $seoTotalMissing + (!empty($gSeo['meta_title']) ? 1 : 0) + (!empty($gSeo['meta_description']) ? 1 : 0)]),
+                'href'   => $baseUrl . '&analytics_subtab=content#tab-plugin-weave-analytics',
+                'onclick'=> '',
+            ];
+        }
+        if ($sec['backup_age_days'] === null || $sec['backup_age_days'] > 7) {
+            $insights[] = [
+                'text'   => $trA('admin.analytics.insight_backup', 'Backup veraltet oder nicht vorhanden'),
+                'href'   => '#tab-security',
+                'onclick'=> "switchTab('tab-security'); return false;",
+            ];
+        }
+        if ((int)$sec['users_total'] > 0 && (int)$sec['users_2fa'] < (int)$sec['users_total']) {
+            $insights[] = [
+                'text'   => $trA('admin.analytics.insight_2fa', '2FA nicht bei allen Benutzern aktiv ({active}/{total})', ['active' => (int)$sec['users_2fa'], 'total' => (int)$sec['users_total']]),
+                'href'   => '#tab-users',
+                'onclick'=> "switchTab('tab-users'); return false;",
+            ];
+        }
+        if ((int)$cm['inbox_unread'] > 0) {
+            $insights[] = [
+                'text'   => $trA('admin.analytics.insight_inbox', '{count} ungelesene Kontaktanfragen', ['count' => (int)$cm['inbox_unread']]),
+                'href'   => '#tab-inbox',
+                'onclick'=> "switchTab('tab-inbox'); return false;",
+            ];
+        }
+        if (!empty($s['low_stock'])) {
+            $insights[] = [
+                'text'   => $trA('admin.analytics.insight_low_stock', '{count} Shop-Produkte mit niedrigem Lagerbestand', ['count' => count($s['low_stock'])]),
+                'href'   => '#tab-plugin-weave-shop',
+                'onclick'=> "switchTab('tab-plugin-weave-shop'); return false;",
+            ];
+        }
+        ?>
+        <?php if (!empty($insights) || !empty($t['not_found'])): ?>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+                <?php if (!empty($insights)): ?>
+                    <div style="padding:1.1rem; border:1px solid rgba(245,158,11,0.35); background:rgba(245,158,11,0.04); border-radius:12px;">
+                        <h4 style="margin:0 0 0.75rem 0; color:#b45309;"><?php echo htmlspecialchars($trA('admin.analytics.insights_title', 'Handlungsempfehlungen')); ?></h4>
+                        <ul style="margin:0; padding-left:18px; display:grid; gap:6px; font-size:0.86rem;">
+                            <?php foreach ($insights as $ins): ?>
+                                <li>
+                                    <a href="<?php echo htmlspecialchars($ins['href']); ?>"
+                                       <?php if ($ins['onclick'] !== ''): ?>onclick="<?php echo htmlspecialchars($ins['onclick']); ?>"<?php endif; ?>
+                                       style="color:var(--primary); font-weight:600; text-decoration:underline;">
+                                        <?php echo htmlspecialchars($ins['text']); ?>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+                <?php if (!empty($t['not_found'])): ?>
+                    <div style="padding:1.1rem; border:1px solid var(--border-color); border-radius:12px;">
+                        <h4 style="margin:0 0 0.75rem 0;"><?php echo htmlspecialchars($trA('admin.analytics.top_404', 'Häufigste 404-Aufrufe')); ?></h4>
+                        <ul style="margin:0; padding-left:18px; display:grid; gap:4px; font-size:0.84rem;">
+                            <?php foreach (array_slice($t['not_found'], 0, 8, true) as $nf => $info): ?>
+                                <li><code><?php echo htmlspecialchars((string)$nf); ?></code> (<?php echo (int)($info['count'] ?? 0); ?>×, <?php echo htmlspecialchars((string)($info['last_seen'] ?? '')); ?>)</li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
 
     <?php elseif ($subtab === 'content'): ?>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
@@ -234,7 +339,70 @@ $baseUrl = '?tab=tab-plugin-weave-analytics&analytics_range=' . urlencode($range
                     <tr><td style="padding:6px 4px;"><?php echo htmlspecialchars($trA('admin.analytics.kpi_alt_missing', 'Alt fehlt: {count}', ['count' => ''])); ?> (Gallery)</td><td style="text-align:right; font-weight:700; color:<?php echo $c['gallery_missing_alt'] > 0 ? '#d97706' : '#10b981'; ?>;"><?php echo (int)$c['gallery_missing_alt']; ?></td></tr>
                 </table>
                 <?php if (!empty($c['blog_categories'])): ?>
-                    <div style="font-size:0.84rem;"><strong><?php echo htmlspecialchars($trA('admin.analytics.categories', 'Kategorien:')); ?></strong> <?php echo htmlspecialchars(implode(', ', array_map(fn($k, $v) => "$k ($v)", array_keys($c['blog_categories']), $c['blog_categories']))); ?></div>
+                    <div style="font-size:0.84rem; margin-bottom:10px;"><strong><?php echo htmlspecialchars($trA('admin.analytics.categories', 'Kategorien:')); ?></strong> <?php echo htmlspecialchars(implode(', ', array_map(fn($k, $v) => "$k ($v)", array_keys($c['blog_categories']), $c['blog_categories']))); ?></div>
+                <?php endif; ?>
+
+                <?php
+                $gSeo = $c['global_seo_missing'] ?? ['meta_title' => false, 'meta_description' => false];
+                $pagesMissingList = $c['pages_missing_meta_list'] ?? [];
+                $blogMissingList = $c['blog_missing_meta_list'] ?? [];
+                $galleryMissingList = $c['gallery_missing_alt_list'] ?? [];
+                ?>
+                <?php if (!empty($gSeo['meta_title']) || !empty($gSeo['meta_description'])): ?>
+                    <div style="margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.08); font-size:0.83rem; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span>
+                            <strong><?php echo htmlspecialchars($trA('admin.analytics.global_seo_label', 'Globales SEO:')); ?></strong>
+                            <?php
+                            $missingParts = [];
+                            if (!empty($gSeo['meta_title'])) $missingParts[] = 'Meta-Title';
+                            if (!empty($gSeo['meta_description'])) $missingParts[] = 'Meta-Description';
+                            echo htmlspecialchars(implode(', ', $missingParts));
+                            ?>
+                        </span>
+                        <button type="button" class="btn btn-outline" onclick="switchTab('tab-seo')" style="padding:3px 9px; font-size:0.76rem;"><?php echo htmlspecialchars($trA('admin.analytics.btn_edit', 'Bearbeiten')); ?></button>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (!empty($pagesMissingList)): ?>
+                    <div style="margin-top:10px; font-size:0.83rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <strong><?php echo htmlspecialchars($trA('admin.analytics.missing_pages_list', 'Seiten ohne Meta-Description:')); ?></strong>
+                            <button type="button" class="btn btn-outline" onclick="switchTab('tab-pages')" style="padding:2px 8px; font-size:0.75rem;"><?php echo htmlspecialchars($trA('admin.analytics.btn_edit', 'Bearbeiten')); ?></button>
+                        </div>
+                        <ul style="margin:0; padding-left:18px; display:grid; gap:2px;">
+                            <?php foreach ($pagesMissingList as $pm): ?>
+                                <li><?php echo htmlspecialchars((string)$pm['title']); ?><?php if (!empty($pm['slug'])): ?> <code>?page=<?php echo htmlspecialchars((string)$pm['slug']); ?></code><?php endif; ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (!empty($blogMissingList)): ?>
+                    <div style="margin-top:10px; font-size:0.83rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <strong><?php echo htmlspecialchars($trA('admin.analytics.missing_blog_list', 'Blog-Beiträge ohne Meta-Description:')); ?></strong>
+                            <button type="button" class="btn btn-outline" onclick="switchTab('tab-blog')" style="padding:2px 8px; font-size:0.75rem;"><?php echo htmlspecialchars($trA('admin.analytics.btn_edit', 'Bearbeiten')); ?></button>
+                        </div>
+                        <ul style="margin:0; padding-left:18px; display:grid; gap:2px;">
+                            <?php foreach ($blogMissingList as $bm): ?>
+                                <li><?php echo htmlspecialchars((string)$bm['title']); ?><?php if (!empty($bm['slug'])): ?> <code><?php echo htmlspecialchars((string)$bm['slug']); ?></code><?php endif; ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (!empty($galleryMissingList)): ?>
+                    <div style="margin-top:10px; font-size:0.83rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <strong><?php echo htmlspecialchars($trA('admin.analytics.missing_gallery_list', 'Galerie-Bilder ohne Alt-Text:')); ?></strong>
+                            <button type="button" class="btn btn-outline" onclick="switchTab('tab-gallery')" style="padding:2px 8px; font-size:0.75rem;"><?php echo htmlspecialchars($trA('admin.analytics.btn_edit', 'Bearbeiten')); ?></button>
+                        </div>
+                        <ul style="margin:0; padding-left:18px; display:grid; gap:2px;">
+                            <?php foreach ($galleryMissingList as $gm): ?>
+                                <li><code><?php echo htmlspecialchars((string)$gm['label']); ?></code><?php if (!empty($gm['category'])): ?> (<?php echo htmlspecialchars((string)$gm['category']); ?>)<?php endif; ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
                 <?php endif; ?>
             </div>
         </div>

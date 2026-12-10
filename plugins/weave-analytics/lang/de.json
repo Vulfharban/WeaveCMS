@@ -1,5 +1,25 @@
 {
     "analytics.counter_label": "Besucheraufrufe",
     "analytics.title": "Statistik",
-    "admin.analytics.btn_open_reports": "Zu den Reports"
+    "admin.analytics.btn_open_reports": "Zu den Reports",
+    "admin.analytics.weekday_title": "Wochentags-Verteilung (Mo–So)",
+    "admin.analytics.wd_mon": "Mo",
+    "admin.analytics.wd_tue": "Di",
+    "admin.analytics.wd_wed": "Mi",
+    "admin.analytics.wd_thu": "Do",
+    "admin.analytics.wd_fri": "Fr",
+    "admin.analytics.wd_sat": "Sa",
+    "admin.analytics.wd_sun": "So",
+    "admin.analytics.insights_title": "Handlungsempfehlungen",
+    "admin.analytics.insight_seo": "SEO/Alt-Texte unvollständig ({count} Einträge)",
+    "admin.analytics.insight_backup": "Backup veraltet oder nicht vorhanden",
+    "admin.analytics.insight_2fa": "2FA nicht bei allen Benutzern aktiv ({active}/{total})",
+    "admin.analytics.insight_inbox": "{count} ungelesene Kontaktanfragen",
+    "admin.analytics.insight_low_stock": "{count} Shop-Produkte mit niedrigem Lagerbestand",
+    "admin.analytics.top_404": "Häufigste 404-Aufrufe",
+    "admin.analytics.global_seo_label": "Globales SEO:",
+    "admin.analytics.btn_edit": "Bearbeiten",
+    "admin.analytics.missing_pages_list": "Seiten ohne Meta-Description:",
+    "admin.analytics.missing_blog_list": "Blog-Beiträge ohne Meta-Description:",
+    "admin.analytics.missing_gallery_list": "Galerie-Bilder ohne Alt-Text:"
 }

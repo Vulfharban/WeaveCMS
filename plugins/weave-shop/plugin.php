@@ -162,6 +162,88 @@ if (!empty($_SESSION['admin_logged_in'])) {
         }
     }
 
+    // Sendungsverfolgung (Tracking) aktualisieren
+    if ($action === 'shop_update_order_tracking') {
+        if (!empty($_POST['csrf_token']) && hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+            $orderId = trim($_POST['order_id'] ?? '');
+            $carrier = trim($_POST['tracking_carrier'] ?? '');
+            $trackingNo = trim($_POST['tracking_number'] ?? '');
+            if ($orderId !== '') {
+                ShopManager::updateOrderTracking($orderId, $carrier, $trackingNo);
+            }
+            header('Location: ?tab=tab-plugins&plugin_settings=weave-shop&shop_subtab=orders&msg=tracking_updated#tab-plugins');
+            exit;
+        }
+    }
+
+    // Eigene Bezahlfunktion speichern / bearbeiten
+    if ($action === 'shop_save_custom_payment') {
+        if (!empty($_POST['csrf_token']) && hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+            $dataFile = dirname(__DIR__, 2) . '/data.json';
+            $d = load_data($dataFile);
+            $c = PluginManager::getPluginConfig('weave-shop', $d) ?: PluginManager::getPluginConfig('shop', $d);
+            $list = is_array($c['custom_payment_methods'] ?? null) ? $c['custom_payment_methods'] : [];
+
+            $rawId = trim((string)($_POST['custom_pay_id'] ?? ''));
+            $title = trim((string)($_POST['custom_pay_title'] ?? ''));
+            if ($title !== '') {
+                if ($rawId === '') {
+                    $slug = preg_replace('/[^a-z0-9_]+/', '_', strtolower($title));
+                    $slug = trim((string)$slug, '_') ?: 'method';
+                    $rawId = 'custom_' . $slug . '_' . substr(bin2hex(random_bytes(3)), 0, 4);
+                }
+                $entry = [
+                    'id'             => $rawId,
+                    'enabled'        => !empty($_POST['custom_pay_enabled']),
+                    'title'          => $title,
+                    'subtitle'       => trim((string)($_POST['custom_pay_subtitle'] ?? '')),
+                    'icon'           => trim((string)($_POST['custom_pay_icon'] ?? '💠')) ?: '💠',
+                    'mode'           => in_array($_POST['custom_pay_mode'] ?? 'manual', ['manual', 'external_redirect', 'webhook'], true) ? (string)$_POST['custom_pay_mode'] : 'manual',
+                    'initial_status' => in_array($_POST['custom_pay_initial_status'] ?? 'pending', ['pending', 'paid'], true) ? (string)$_POST['custom_pay_initial_status'] : 'pending',
+                    'instruction'    => trim((string)($_POST['custom_pay_instruction'] ?? '')),
+                    'redirect_url'   => trim((string)($_POST['custom_pay_redirect_url'] ?? '')),
+                    'webhook_url'    => trim((string)($_POST['custom_pay_webhook_url'] ?? '')),
+                    'webhook_secret' => trim((string)($_POST['custom_pay_webhook_secret'] ?? '')),
+                ];
+                $replaced = false;
+                foreach ($list as &$existing) {
+                    if (($existing['id'] ?? '') === $rawId) {
+                        $existing = $entry;
+                        $replaced = true;
+                        break;
+                    }
+                }
+                unset($existing);
+                if (!$replaced) {
+                    $list[] = $entry;
+                }
+                $c['custom_payment_methods'] = array_values($list);
+                PluginManager::savePluginConfig('weave-shop', $c, $d);
+                save_data($dataFile, $d);
+            }
+            header('Location: ?tab=tab-plugins&plugin_settings=weave-shop&shop_subtab=payments&msg=custom_pay_saved#tab-plugins');
+            exit;
+        }
+    }
+
+    // Eigene Bezahlfunktion löschen
+    if ($action === 'shop_delete_custom_payment') {
+        if (!empty($_POST['csrf_token']) && hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+            $delId = trim((string)($_POST['custom_pay_id'] ?? ''));
+            if ($delId !== '') {
+                $dataFile = dirname(__DIR__, 2) . '/data.json';
+                $d = load_data($dataFile);
+                $c = PluginManager::getPluginConfig('weave-shop', $d) ?: PluginManager::getPluginConfig('shop', $d);
+                $list = is_array($c['custom_payment_methods'] ?? null) ? $c['custom_payment_methods'] : [];
+                $c['custom_payment_methods'] = array_values(array_filter($list, fn($m) => ($m['id'] ?? '') !== $delId));
+                PluginManager::savePluginConfig('weave-shop', $c, $d);
+                save_data($dataFile, $d);
+            }
+            header('Location: ?tab=tab-plugins&plugin_settings=weave-shop&shop_subtab=payments&msg=custom_pay_deleted#tab-plugins');
+            exit;
+        }
+    }
+
     // Rechnungs-Aktionen (Phase 37)
     if (in_array($action, ['shop_save_invoice_config', 'shop_create_invoice', 'shop_create_credit_note', 'shop_send_invoice_email', 'shop_sync_invoice_webdav'], true)) {
         if (!empty($_POST['csrf_token']) && hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
