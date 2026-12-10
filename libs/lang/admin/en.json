@@ -1602,5 +1602,7 @@
     "admin.plugins.schema_status_uninit": "Not initialized",
     "admin.plugins.schema_preserve_note": "Data Preservation Guarantee: Deactivating a plugin never executes DROP TABLE or deletes stored plugin records.",
     "admin.plugins.schema_sync_success": "✓ Successfully verified & updated all {count} plugin schemas and database tables.",
-    "admin.plugins.schema_sync_error": "Schema verification completed with notices ({ok} OK): {errors}"
+    "admin.plugins.schema_sync_error": "Schema verification completed with notices ({ok} OK): {errors}",
+    "admin.plugins.btn_open": "Open",
+    "admin.plugins.btn_back_to_plugins": "Back to Plugins"
 }

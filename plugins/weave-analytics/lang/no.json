@@ -1,4 +1,5 @@
 {
     "analytics.counter_label": "Sidevisninger",
-    "analytics.title": "Statistikk"
+    "analytics.title": "Statistikk",
+    "admin.analytics.btn_open_reports": "Åpne rapporter"
 }

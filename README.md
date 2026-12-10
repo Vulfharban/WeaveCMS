@@ -35,6 +35,13 @@ WeaveCMS is a fast, modern and dependency-free content management system (PHP 8.
 
 ## Changelog & Recent Updates
 
+### Unreleased (09.–10. Dezember 2026)
+
+- 🖥️ **Vollbild-Admin-Seiten für Plugins (`admin/index.php`, `tab_plugins.php`, `admin.js`):**
+  - Aktive Plugins mit Admin-UI öffnen über **„Öffnen“** nun eine vollbreite eigene Admin-Seite (`#tab-plugin-{slug}`) mit **„Zurück zu Plugins“**-Button statt im kleinen Karten-Drawer (inkl. automatischem Fallback für alle bestehenden Plugins).
+- 📊 **Neues Plugin: Weave Analytics (`plugins/weave-analytics`):**
+  - Cookielose, DSGVO-konforme Gesamtauswertung mit dynamischen Reitern je aktiviertem Plugin, CSV/JSON-Export, SEO-/Sicherheits-Audit und Trennung zwischen Vollbild-Reports und kompakten Einstellungen.
+
 ### v1.3.5.3 (06. Dezember 2026)
 
 - 🍪 **Hybrider Cookie-Hinweis & Einwilligungs-Banner (`CookieConsentManager`, `tab_impressum`, `PLUGINS.md`):**

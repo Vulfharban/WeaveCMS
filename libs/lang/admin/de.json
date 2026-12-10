@@ -1602,5 +1602,7 @@
     "admin.plugins.schema_status_uninit": "Noch nicht initialisiert",
     "admin.plugins.schema_preserve_note": "Datenerhaltungs-Garantie: Beim Deaktivieren werden keine Tabellen gelöscht (DROP TABLE verboten).",
     "admin.plugins.schema_sync_success": "✓ Alle {count} Plugin-Schemas und Datenbanktabellen erfolgreich geprüft & aktualisiert.",
-    "admin.plugins.schema_sync_error": "Schema-Prüfung mit Hinweisen ({ok} OK): {errors}"
+    "admin.plugins.schema_sync_error": "Schema-Prüfung mit Hinweisen ({ok} OK): {errors}",
+    "admin.plugins.btn_open": "Öffnen",
+    "admin.plugins.btn_back_to_plugins": "Zurück zu Plugins"
 }

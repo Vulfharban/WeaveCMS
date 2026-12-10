@@ -6,6 +6,20 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
+## [Unreleased] - 10. Dezember 2026
+
+### 🧩 Vollbild-Admin-Seiten für Plugins (`admin/index.php`, `tab_plugins.php`, `admin.js`, `weave-analytics`)
+
+- 🖥️ **Dedizierte Vollbild-Plugin-Ansicht (`#tab-plugin-{slug}`):**
+  - Aktive Plugins mit Admin-UI erhalten auf ihrer Plugin-Karte einen **„Öffnen“**-Button, der eine eigene Vollbild-Admin-Sektion mit Plugin-Header und **„Zurück zu Plugins“**-Navigation öffnet, statt den gesamten Adminbereich im schmalen Einstellungs-Drawer zu rendern.
+  - Neuer Hook `admin_render_plugin_page_{slug}` für eigenständige Plugin-Adminseiten mit automatischem Fallback auf `admin_render_plugin_settings_{slug}` (bzw. `settings_tab`) für alle bestehenden Plugins; Legacy-POST-Redirects (`?tab=tab-plugins&plugin_settings=...`) werden automatisch auf die Vollbild-Seite aufgelöst.
+  - `switchTab('tab-plugin-...')` in `libs/js/admin.js` hält den `Plugins`-Reiter aktiv und bewahrt Plugin-Query-Parameter (`analytics_subtab`, `analytics_range`, `shop_subtab` usw.) in der URL.
+- 📊 **Weave Analytics getrennt (`plugins/weave-analytics/plugin.php`, `admin_dashboard.php`, `admin_settings.php`):**
+  - Auswertungen & Reports laufen nun im Vollbild über `admin_render_plugin_page_weave-analytics`, während die kompakten Datenschutz-/Aufbewahrungs-Einstellungen separat über `admin_render_plugin_settings_weave-analytics` im Drawer erreichbar bleiben.
+  - Neue i18n-Schlüssel (`admin.plugins.btn_open`, `admin.plugins.btn_back_to_plugins`, `admin.analytics.btn_open_reports`) in Admin-DE/EN sowie allen 12 Frontend-/Plugin-Sprachkatalogen ergänzt.
+
+---
+
 ## [Unreleased] - 09. Dezember 2026
 
 ### 📊 Neues Plugin: Weave Analytics (`plugins/weave-analytics`)

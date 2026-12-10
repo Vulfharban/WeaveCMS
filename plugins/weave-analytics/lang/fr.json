@@ -1,4 +1,5 @@
 {
     "analytics.counter_label": "Pages vues",
-    "analytics.title": "Statistiques"
+    "analytics.title": "Statistiques",
+    "admin.analytics.btn_open_reports": "Ouvrir les rapports"
 }

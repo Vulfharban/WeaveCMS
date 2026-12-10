@@ -1,4 +1,5 @@
 {
     "analytics.counter_label": "Visualizações de página",
-    "analytics.title": "Estatísticas"
+    "analytics.title": "Estatísticas",
+    "admin.analytics.btn_open_reports": "Abrir relatórios"
 }

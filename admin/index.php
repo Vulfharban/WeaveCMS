@@ -767,6 +767,22 @@ $core_update_info = class_exists('UpdateManager') ? UpdateManager::checkCoreUpda
 $all_installed_plugins = class_exists('PluginManager') ? PluginManager::getAllPlugins($data) : [];
 $plugin_updates = class_exists('UpdateManager') ? UpdateManager::checkPluginUpdates($all_installed_plugins, !empty($_GET['check_updates'])) : [];
 
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' && ($active_tab === 'tab-plugins' || $active_tab === '') && !empty($_GET['plugin_settings'])) {
+    $reqKey = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$_GET['plugin_settings']);
+    if ($reqKey !== '' && class_exists('PluginManager')) {
+        $matchedSlug = null;
+        foreach ($all_installed_plugins as $pSlug => $pMeta) {
+            if ($pSlug === $reqKey || (($pMeta['settings_tab'] ?? '') === $reqKey)) {
+                $matchedSlug = $pSlug;
+                break;
+            }
+        }
+        if ($matchedSlug !== null && !empty($all_installed_plugins[$matchedSlug]['active']) && !PluginManager::hasAction("admin_render_plugin_page_{$matchedSlug}")) {
+            $active_tab = 'tab-plugin-' . $matchedSlug;
+        }
+    }
+}
+
 $recent_security_logs = [];
 $logPath = dirname(__DIR__) . '/logs/security.log';
 if (file_exists($logPath)) {
@@ -825,6 +841,63 @@ if ($cur_user['role'] === UserManager::ROLE_ADMIN) {
     require __DIR__ . '/views/tab_seo.php';
     require __DIR__ . '/views/tab_security.php';
     require __DIR__ . '/views/tab_plugins.php';
+    foreach ($all_installed_plugins as $pSlug => $pMeta) {
+        if (empty($pMeta['active'])) {
+            continue;
+        }
+        $pSettingsKey = $pMeta['settings_tab'] ?? '';
+        $hasPageHook = PluginManager::hasAction("admin_render_plugin_page_{$pSlug}");
+        $hasSettingsHook = PluginManager::hasAction("admin_render_plugin_settings_{$pSlug}")
+            || (!empty($pSettingsKey) && PluginManager::hasAction("admin_render_plugin_settings_{$pSettingsKey}"));
+        if (!$hasPageHook && !$hasSettingsHook) {
+            continue;
+        }
+        ?>
+        <div id="tab-plugin-<?php echo htmlspecialchars($pSlug); ?>" class="admin-section card" style="padding: 2.5rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1.75rem; padding-bottom:1rem; border-bottom:1px solid var(--border-color);">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <div style="width:46px; height:46px; border-radius:12px; background:rgba(46,98,72,0.12); color:var(--primary); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <span class="material-icons" style="font-size:26px;"><?php echo htmlspecialchars($pMeta['icon'] ?? 'extension'); ?></span>
+                    </div>
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <h2 style="margin:0; font-size:1.35rem; color:var(--primary);"><?php echo htmlspecialchars($pMeta['name'] ?? $pSlug); ?></h2>
+                            <span style="font-size:0.75rem; font-weight:700; background:rgba(0,0,0,0.06); color:var(--text-secondary); padding:2px 8px; border-radius:6px;">
+                                v<?php echo htmlspecialchars($pMeta['version'] ?? '1.0.0'); ?>
+                            </span>
+                        </div>
+                        <div style="font-size:0.84rem; color:var(--text-secondary); margin-top:2px;">
+                            <?php echo htmlspecialchars($pMeta['description'] ?? ''); ?>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <?php if ($hasPageHook && $hasSettingsHook): ?>
+                        <a href="?tab=tab-plugins&amp;plugin_settings=<?php echo urlencode($pSlug); ?>#tab-plugins"
+                           class="btn btn-outline"
+                           style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; padding:7px 14px; text-decoration:none;">
+                            <span class="material-icons" style="font-size:16px;">tune</span>
+                            <?php echo __a('admin.plugins.btn_settings', 'Einstellungen'); ?>
+                        </a>
+                    <?php endif; ?>
+                    <button type="button" class="btn btn-outline" onclick="switchTab('tab-plugins')" style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; padding:7px 14px;">
+                        <span class="material-icons" style="font-size:16px;">arrow_back</span>
+                        <?php echo __a('admin.plugins.btn_back_to_plugins', 'Zurück zu Plugins'); ?>
+                    </button>
+                </div>
+            </div>
+            <?php
+            if ($hasPageHook) {
+                PluginManager::doAction("admin_render_plugin_page_{$pSlug}", $data, $csrf_token);
+            } elseif (PluginManager::hasAction("admin_render_plugin_settings_{$pSlug}")) {
+                PluginManager::doAction("admin_render_plugin_settings_{$pSlug}", $data, $csrf_token);
+            } elseif (!empty($pSettingsKey) && PluginManager::hasAction("admin_render_plugin_settings_{$pSettingsKey}")) {
+                PluginManager::doAction("admin_render_plugin_settings_{$pSettingsKey}", $data, $csrf_token);
+            }
+            ?>
+        </div>
+        <?php
+    }
 }
 
 require __DIR__ . '/views/modals.php';

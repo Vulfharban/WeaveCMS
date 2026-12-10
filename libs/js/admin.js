@@ -54,18 +54,25 @@ function switchTab(tabId, scrollToTop = true) {
         });
         if (targetSubBtn) targetSubBtn.classList.add('active');
     } else {
+        const navMatchId = tabId.startsWith('tab-plugin-') ? 'tab-plugins' : tabId;
         const targetBtn = Array.from(document.querySelectorAll('.admin-nav-link')).find(btn => {
-            return btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(tabId);
+            return btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(navMatchId);
         });
         if (targetBtn) targetBtn.classList.add('active');
     }
     
-    // URL ohne veraltete Query-Parameter aktualisieren (relevante Parameter wie edit_lang beibehalten)
+    // URL ohne veraltete Query-Parameter aktualisieren (relevante Parameter wie edit_lang oder Plugin-Tab beibehalten)
     if (window.history && window.history.replaceState) {
         const urlParams = new URLSearchParams(window.location.search);
         let cleanQuery = '';
         if (tabId === 'tab-texts' && urlParams.get('edit_lang')) {
             cleanQuery = '?edit_lang=' + encodeURIComponent(urlParams.get('edit_lang'));
+        } else if (tabId.startsWith('tab-plugin-')) {
+            if (urlParams.get('tab') === tabId) {
+                cleanQuery = window.location.search;
+            } else {
+                cleanQuery = '?tab=' + encodeURIComponent(tabId);
+            }
         }
         const cleanUrl = window.location.pathname + cleanQuery + '#' + tabId;
         history.replaceState(null, '', cleanUrl);

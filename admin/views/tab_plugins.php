@@ -73,9 +73,10 @@ $active_settings_slug = $_GET['plugin_settings'] ?? $_POST['plugin_slug'] ?? $_P
             <?php foreach ($all_plugins as $slug => $plugin): 
                 $isActive = !empty($plugin['active']);
                 $settingsKey = $plugin['settings_tab'] ?? '';
+                $hasPage = PluginManager::hasAction("admin_render_plugin_page_{$slug}");
                 $hasSettings = PluginManager::hasAction("admin_render_plugin_settings_{$slug}")
                             || (!empty($settingsKey) && PluginManager::hasAction("admin_render_plugin_settings_{$settingsKey}"));
-                $isConfigOpen = ($active_settings_slug === $slug || (!empty($settingsKey) && $active_settings_slug === $settingsKey));
+                $isConfigOpen = ($hasPage && $hasSettings && ($active_settings_slug === $slug || (!empty($settingsKey) && $active_settings_slug === $settingsKey)));
                 $pluginIssues = $isActive ? PluginManager::getMissingSettings($slug, $data) : [];
             ?>
                 <div class="plugin-card" style="border: 1px solid <?php echo $isActive ? (!empty($pluginIssues) ? '#f59e0b' : 'rgba(46,98,72,0.3)') : 'var(--border-color)'; ?>; border-radius: 16px; background: <?php echo $isActive ? (!empty($pluginIssues) ? 'rgba(245,158,11,0.02)' : 'rgba(46,98,72,0.02)') : 'var(--card-bg, #fff)'; ?>; padding: 1.75rem; box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: all 0.2s;">
@@ -152,7 +153,13 @@ $active_settings_slug = $_GET['plugin_settings'] ?? $_POST['plugin_slug'] ?? $_P
                                 <?php endif; ?>
                             </form>
 
-                            <?php if ($isActive && $hasSettings): ?>
+                            <?php if ($isActive && ($hasPage || $hasSettings)): ?>
+                                <button type="button" class="btn btn-primary" onclick="switchTab('tab-plugin-<?php echo htmlspecialchars($slug); ?>')" style="display:inline-flex; align-items:center; gap:6px; font-size:0.88rem; padding: 7px 14px;">
+                                    <span class="material-icons" style="font-size:16px;">open_in_new</span> <?php echo __a('admin.plugins.btn_open', 'Öffnen'); ?>
+                                </button>
+                            <?php endif; ?>
+
+                            <?php if ($isActive && $hasPage && $hasSettings): ?>
                                 <button type="button" class="btn btn-secondary" onclick="togglePluginSettings('<?php echo htmlspecialchars($slug); ?>')" style="display:inline-flex; align-items:center; gap:6px; font-size:0.88rem; padding: 7px 14px;">
                                     <span class="material-icons" style="font-size:16px;">tune</span> <?php echo __a('admin.plugins.btn_settings', 'Einstellungen'); ?>
                                 </button>
@@ -211,8 +218,8 @@ $active_settings_slug = $_GET['plugin_settings'] ?? $_POST['plugin_slug'] ?? $_P
                         </div>
                     </div>
 
-                    <!-- Einstellungen (Drawer) -->
-                    <?php if ($isActive && $hasSettings): ?>
+                    <!-- Einstellungen (Drawer: nur bei Plugins mit separater Vollbild-Adminseite) -->
+                    <?php if ($isActive && $hasPage && $hasSettings): ?>
                         <div id="plugin-settings-drawer-<?php echo htmlspecialchars($slug); ?>" style="display: <?php echo $isConfigOpen ? 'block' : 'none'; ?>; margin-top: 1.5rem; border-top: 1px dashed var(--border-color); padding-top: 1rem;">
                             <?php 
                                 if (PluginManager::hasAction("admin_render_plugin_settings_{$slug}")) {

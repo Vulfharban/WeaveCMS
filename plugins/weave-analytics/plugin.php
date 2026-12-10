@@ -54,16 +54,22 @@ if (!empty($_SESSION['admin_logged_in']) && !(class_exists('SandboxManager') && 
                         'text' => function_exists('__a') ? __a('admin.analytics.msg_reset', 'Alle erfassten Analytics-Daten wurden zurückgesetzt.') : 'Alle erfassten Analytics-Daten wurden zurückgesetzt.',
                     ];
                 }
-                header('Location: ?tab=tab-plugins&plugin_settings=weave-analytics&analytics_subtab=settings#tab-plugins');
+                $redirectTarget = !empty($_POST['analytics_from_page'])
+                    ? '?tab=tab-plugin-weave-analytics&analytics_subtab=settings#tab-plugin-weave-analytics'
+                    : '?tab=tab-plugins&plugin_settings=weave-analytics#tab-plugins';
+                header('Location: ' . $redirectTarget);
                 exit;
             }
         }
     }
 }
 
-// 2. Admin-Settings-Panel unter Plugins -> Weave Analytics
-PluginManager::addAction('admin_render_plugin_settings_weave-analytics', function ($data, $csrf_token) {
+// 2. Vollbild-Reports unter Plugins -> Öffnen (tab-plugin-weave-analytics) & kompakte Einstellungen im Drawer
+PluginManager::addAction('admin_render_plugin_page_weave-analytics', function ($data, $csrf_token) {
     require __DIR__ . '/views/admin_dashboard.php';
+});
+PluginManager::addAction('admin_render_plugin_settings_weave-analytics', function ($data, $csrf_token) {
+    require __DIR__ . '/views/admin_settings.php';
 });
 
 // 3. Passives, cookieloses Frontend-Tracking bei aktivem Plugin (ohne Admin-/API-Aufrufe)

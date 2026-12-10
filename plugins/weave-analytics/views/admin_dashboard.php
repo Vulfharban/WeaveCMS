@@ -38,7 +38,7 @@ $sec = $report['security'];
 $flash = $_SESSION['weave_analytics_admin_msg'] ?? null;
 unset($_SESSION['weave_analytics_admin_msg']);
 
-$baseUrl = '?tab=tab-plugins&plugin_settings=weave-analytics&analytics_range=' . urlencode($range);
+$baseUrl = '?tab=tab-plugin-weave-analytics&analytics_range=' . urlencode($range);
 ?>
 <div class="weave-analytics-wrap" style="margin-top: 1.25rem;">
     <?php if ($flash): ?>
@@ -63,7 +63,7 @@ $baseUrl = '?tab=tab-plugins&plugin_settings=weave-analytics&analytics_range=' .
                 '30d' => $trA('admin.analytics.range_30d', '30 Tage'),
                 'all' => $trA('admin.analytics.range_all', 'Gesamt'),
             ] as $rk => $rl): ?>
-                <a href="?tab=tab-plugins&plugin_settings=weave-analytics&analytics_subtab=<?php echo urlencode($subtab); ?>&analytics_range=<?php echo urlencode($rk); ?>#tab-plugins"
+                <a href="?tab=tab-plugin-weave-analytics&analytics_subtab=<?php echo urlencode($subtab); ?>&analytics_range=<?php echo urlencode($rk); ?>#tab-plugin-weave-analytics"
                    class="btn <?php echo $range === $rk ? 'btn-primary' : 'btn-outline'; ?>"
                    style="padding:5px 12px; font-size:0.8rem; text-decoration:none;">
                     <?php echo htmlspecialchars($rl); ?>
@@ -107,7 +107,7 @@ $baseUrl = '?tab=tab-plugins&plugin_settings=weave-analytics&analytics_range=' .
     <!-- Dynamische Reiter je aktiviertem Plugin -->
     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:1.25rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
         <?php foreach ($tabs as $tk => $tv): ?>
-            <a href="<?php echo $baseUrl . '&analytics_subtab=' . urlencode($tk); ?>#tab-plugins"
+            <a href="<?php echo $baseUrl . '&analytics_subtab=' . urlencode($tk); ?>#tab-plugin-weave-analytics"
                class="btn <?php echo $subtab === $tk ? 'btn-primary' : 'btn-outline'; ?>"
                style="padding:6px 13px; font-size:0.84rem; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
                 <span class="material-icons" style="font-size:16px;"><?php echo $tv['icon']; ?></span>
@@ -393,6 +393,7 @@ $baseUrl = '?tab=tab-plugins&plugin_settings=weave-analytics&analytics_range=' .
             <form method="POST" action="" style="display:grid; gap:10px; max-width:520px; margin-bottom:1.5rem;">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
                 <input type="hidden" name="action" value="analytics_save_config">
+                <input type="hidden" name="analytics_from_page" value="1">
                 <label style="display:flex; align-items:center; gap:8px;">
                     <input type="checkbox" name="enabled" value="1" <?php echo !empty($cfg['enabled']) ? 'checked' : ''; ?>>
                     <span><?php echo htmlspecialchars($trA('admin.analytics.opt_enabled', 'Cookielose Erfassung im Frontend aktivieren')); ?></span>
@@ -421,6 +422,7 @@ $baseUrl = '?tab=tab-plugins&plugin_settings=weave-analytics&analytics_range=' .
             <form method="POST" action="" onsubmit="return confirm('<?php echo htmlspecialchars($trA('admin.analytics.confirm_reset', 'Alle erfassten Analytics-Daten wirklich zurücksetzen?'), ENT_QUOTES); ?>');">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
                 <input type="hidden" name="action" value="analytics_reset_data">
+                <input type="hidden" name="analytics_from_page" value="1">
                 <button type="submit" class="btn btn-outline" style="padding:6px 14px; color:#dc2626; border-color:rgba(220,38,38,0.4);"><?php echo htmlspecialchars($trA('admin.analytics.btn_reset', 'Statistikdaten zurücksetzen')); ?></button>
             </form>
         </div>

@@ -1,4 +1,5 @@
 {
     "analytics.counter_label": "Προβολές σελίδας",
-    "analytics.title": "Στατιστικά"
+    "analytics.title": "Στατιστικά",
+    "admin.analytics.btn_open_reports": "Άνοιγμα αναφορών"
 }
