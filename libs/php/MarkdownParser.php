@@ -412,7 +412,7 @@ class MarkdownParser {
         if (preg_match_all('/([a-z0-9_]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s\]]+))/i', $attrString, $matches, PREG_SET_ORDER)) {
             foreach ($matches as $m) {
                 $key = strtolower($m[1]);
-                $val = $m[2] !== '' ? $m[2] : ($m[3] !== '' ? $m[3] : ($m[4] ?? ''));
+                $val = ($m[2] ?? '') !== '' ? $m[2] : ((($m[3] ?? '') !== '') ? $m[3] : ($m[4] ?? ''));
                 $attrs[$key] = $val;
             }
         }
