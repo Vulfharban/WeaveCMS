@@ -93,6 +93,24 @@
             if (toggle) toggle.checked = true;
             switchLegalTab('datenschutz');
         }
+
+        // DSGVO 2-Klick-Loader für [map] und [video] Embed-Karten
+        document.addEventListener('click', function(e) {
+            const btn = e.target && e.target.closest ? e.target.closest('[data-embed-trigger="1"]') : null;
+            if (!btn) return;
+            const card = btn.closest('.weave-embed-card');
+            if (!card) return;
+            const src = card.getAttribute('data-embed-src') || '';
+            const height = parseInt(card.getAttribute('data-embed-height') || '360', 10) || 360;
+            if (!src) return;
+            const iframe = document.createElement('iframe');
+            iframe.src = src;
+            iframe.loading = 'lazy';
+            iframe.allowFullscreen = true;
+            iframe.referrerPolicy = 'no-referrer-when-downgrade';
+            iframe.style.cssText = 'width:100%; height:' + height + 'px; border:0; border-radius:12px; display:block; margin:1.25rem 0;';
+            card.replaceWith(iframe);
+        });
     </script>
     <?php include __DIR__ . '/cookie_banner.php'; ?>
 </body>

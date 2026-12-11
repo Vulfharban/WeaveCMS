@@ -21,6 +21,10 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
   - **Einzelverkaufs-Protokoll (`ShopManager::getSalesLog`, `exportSalesLogCsv`):** Neuer Admin-Subtab *Verkaufsprotokoll* mit Suche/Statusfilter und CSV-Export pro einzelner verkaufter Artikelposition.
 - 📦 **Inventurmonitor (`plugins/weave-inventory/InventoryManager.php`, `admin/settings.php`):**
   - Neuer Admin-Subtab *Inventurmonitor* (`getMonitorSnapshot()`) mit Bestandsampel (*Ausverkauft*, *Unter Meldebestand*, *OK*, *Unbegrenzt*), EK-Lagerwert, verkauften Stückzahlen aus dem Shop, letzter Lagerbewegung und Inventur-Abweichungen.
+- 🗺️🎬 **Anfahrtskarten (`[map]`) & Video-Einbindung (`[video]`) mit DSGVO-2-Klick-Schutz (`MarkdownParser.php`, `scripts.php`, `grid_toolbar.php`, `admin.js`):**
+  - `[map provider="osm|google" lat="..." lon="..." query="..." title="..."]` rendert OpenStreetMap (ohne API-Key) oder Google Maps hinter einer datenschutzfreundlichen 2-Klick-Vorschaukarte.
+  - `[video src="..." title="..."]` bettet lokale MP4/WebM-Videos direkt DSGVO-frei per HTML5 `<video>` ein und lädt YouTube (`youtube-nocookie.com`) sowie Vimeo erst per 2-Klick-Bestätigung.
+  - Neue Schnell-Buttons (**Karte** & **Video**) in der Editor-Toolbar.
 - 🧭 **Zentrale Standalone-Sektionsauflösung (`libs/php/FrontendController.php`):**
   - Gemeinsamer Standalone-Renderer für `forum` und `shop` inklusive Fallback, falls die Sektion nicht auf `single_page` oder in der Startseiten-Sektionsliste steht.
 

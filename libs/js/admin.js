@@ -969,6 +969,10 @@ function insertUniversalSnippet(selectElem, type, targetId) {
         } else if (['2', '1-2', '2-1'].includes(val)) {
             snippet = '\n[grid layout="' + val + '"]\n' + col(1) + col(2) + '[/grid]\n';
         }
+    } else if (type === 'map') {
+        snippet = '\n[map provider="osm" lat="51.1657" lon="10.4515" zoom="15" height="360" title="Anfahrtskarte"]\n';
+    } else if (type === 'video') {
+        snippet = '\n[video src="https://www.youtube.com/watch?v=VIDEO_ID" title="Video-Titel"]\n';
     }
 
     if (snippet && target) {

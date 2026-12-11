@@ -194,11 +194,15 @@ class MarkdownParser {
         // 0d. Inline-Bild-Shortcodes [img ...] umwandeln
         $text = self::parseImageShortcodes($text);
 
+        // 0e. Karten-Shortcodes [map ...] & Video-Shortcodes [video ...] umwandeln
+        $text = self::parseMapShortcodes($text);
+        $text = self::parseVideoShortcodes($text);
+
         // 1. Sichere HTML-Tags extrahieren und durch typisierte Platzhalter schützen (Block vs. Inline)
         $htmlTokens = [];
         $tokenIndex = 0;
         
-        $blockTags = 'div|p|hr|h[1-6]|table|thead|tbody|tfoot|tr|th|td|ul|ol|li|blockquote|pre|figure|figcaption|style|svg|path|symbol|use';
+        $blockTags = 'div|p|hr|h[1-6]|table|thead|tbody|tfoot|tr|th|td|ul|ol|li|blockquote|pre|figure|figcaption|video|source|style|svg|path|symbol|use';
         $inlineTags = 'span|a|button|br|img|strong|b|em|i|u|s|small|code';
         
         $text = preg_replace_callback('/<(\/?(?:' . $blockTags . '|' . $inlineTags . ')\b[^>]*)>/is', function($matches) use (&$htmlTokens, &$tokenIndex, $blockTags) {
@@ -396,6 +400,147 @@ class MarkdownParser {
         $html .= '</table></div>';
 
         return $html;
+    }
+
+    /**
+     * Parst Shortcode-Attribute der Form key="value" oder key='value'.
+     * @param string $attrString
+     * @return array<string, string>
+     */
+    private static function parseShortcodeAttributes(string $attrString): array {
+        $attrs = [];
+        if (preg_match_all('/([a-z0-9_]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s\]]+))/i', $attrString, $matches, PREG_SET_ORDER)) {
+            foreach ($matches as $m) {
+                $key = strtolower($m[1]);
+                $val = $m[2] !== '' ? $m[2] : ($m[3] !== '' ? $m[3] : ($m[4] ?? ''));
+                $attrs[$key] = $val;
+            }
+        }
+        return $attrs;
+    }
+
+    /**
+     * Erzeugt eine datenschutzfreundliche 2-Klick-Vorschaukarte für externe Iframes (Karte / Video).
+     */
+    private static function renderTwoClickEmbedCard(string $embedUrl, string $providerLabel, string $title, string $btnLabel, string $hint, int $height): string {
+        $safeUrl = htmlspecialchars($embedUrl, ENT_QUOTES, 'UTF-8');
+        $safeProvider = htmlspecialchars($providerLabel, ENT_QUOTES, 'UTF-8');
+        $safeTitle = htmlspecialchars($title !== '' ? $title : $providerLabel, ENT_QUOTES, 'UTF-8');
+        $safeBtn = htmlspecialchars($btnLabel, ENT_QUOTES, 'UTF-8');
+        $safeHint = htmlspecialchars($hint, ENT_QUOTES, 'UTF-8');
+        $h = max(220, min(800, $height));
+
+        return '<div class="weave-embed-card" data-embed-src="' . $safeUrl . '" data-embed-height="' . $h . '" style="margin:1.25rem 0; padding:1.5rem; border-radius:14px; border:1px dashed var(--border-color); background:rgba(0,0,0,0.025); text-align:center;">'
+            . '<div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--primary); margin-bottom:0.35rem;">' . $safeProvider . '</div>'
+            . '<div style="font-size:1.05rem; font-weight:700; color:var(--text-primary); margin-bottom:0.4rem;">' . $safeTitle . '</div>'
+            . '<p style="font-size:0.84rem; color:var(--text-secondary); max-width:520px; margin:0 auto 1rem;">' . $safeHint . '</p>'
+            . '<button type="button" class="btn btn-primary" data-embed-trigger="1" style="padding:8px 18px; font-size:0.88rem;">' . $safeBtn . '</button>'
+            . '</div>';
+    }
+
+    /**
+     * Wandelt [map ...]-Shortcodes (OpenStreetMap / Google Maps) in eine DSGVO-2-Klick-Anfahrtskarte um.
+     */
+    private static function parseMapShortcodes(string $text): string {
+        if (stripos($text, '[map') === false) {
+            return $text;
+        }
+        return preg_replace_callback('/\[map\b([^\]]*)\]/is', function ($m) {
+            $a = self::parseShortcodeAttributes($m[1]);
+            $provider = strtolower(trim($a['provider'] ?? 'osm'));
+            $query = trim($a['query'] ?? ($a['address'] ?? ''));
+            $lat = isset($a['lat']) ? (float)$a['lat'] : null;
+            $lon = isset($a['lon']) ? (float)$a['lon'] : null;
+            $zoom = max(3, min(19, (int)($a['zoom'] ?? 15)));
+            $height = max(240, min(700, (int)($a['height'] ?? 360)));
+            $title = trim($a['title'] ?? ($query !== '' ? $query : 'Anfahrtskarte'));
+            $apiKey = trim($a['api_key'] ?? '');
+
+            if ($provider === 'google') {
+                $qParam = $query !== '' ? $query : (($lat !== null && $lon !== null) ? ($lat . ',' . $lon) : 'Deutschland');
+                $embedUrl = $apiKey !== ''
+                    ? 'https://www.google.com/maps/embed/v1/place?key=' . rawurlencode($apiKey) . '&q=' . rawurlencode($qParam) . '&zoom=' . $zoom
+                    : 'https://maps.google.com/maps?q=' . rawurlencode($qParam) . '&z=' . $zoom . '&output=embed';
+                $label = 'Google Maps';
+                $hint = 'Mit Klick auf „Karte laden“ wird eine Verbindung zu Google Maps aufgebaut (DSGVO-Hinweis).';
+            } else {
+                if ($lat !== null && $lon !== null) {
+                    $delta = 0.008 * pow(2, max(0, 15 - $zoom));
+                    $bbox = implode(',', [
+                        round($lon - $delta, 6),
+                        round($lat - $delta * 0.65, 6),
+                        round($lon + $delta, 6),
+                        round($lat + $delta * 0.65, 6),
+                    ]);
+                    $embedUrl = 'https://www.openstreetmap.org/export/embed.html?bbox=' . rawurlencode($bbox) . '&layer=mapnik&marker=' . rawurlencode($lat . ',' . $lon);
+                } elseif ($query !== '') {
+                    $embedUrl = 'https://maps.google.com/maps?q=' . rawurlencode($query) . '&z=' . $zoom . '&output=embed';
+                    $label = 'Anfahrtskarte (Adresse)';
+                    $hint = 'Mit Klick auf „Karte laden“ wird die Adresskarte über einen externen Kartendienst geladen.';
+                    return self::renderTwoClickEmbedCard($embedUrl, $label, $title, '🗺️ Karte laden', $hint, $height);
+                } else {
+                    $embedUrl = 'https://www.openstreetmap.org/export/embed.html?bbox=10.35,51.10,10.55,51.23&layer=mapnik';
+                }
+                $label = 'OpenStreetMap';
+                $hint = 'Mit Klick auf „Karte laden“ werden Kartenkacheln von OpenStreetMap (openstreetmap.org) geladen.';
+            }
+
+            return self::renderTwoClickEmbedCard($embedUrl, $label, $title, '🗺️ Karte laden', $hint, $height);
+        }, $text);
+    }
+
+    /**
+     * Wandelt [video ...]-Shortcodes um (lokales MP4/WebM direkt DSGVO-frei, YouTube/Vimeo per 2-Klick-Wrapper).
+     */
+    private static function parseVideoShortcodes(string $text): string {
+        if (stripos($text, '[video') === false) {
+            return $text;
+        }
+        return preg_replace_callback('/\[video\b([^\]]*)\]/is', function ($m) {
+            $a = self::parseShortcodeAttributes($m[1]);
+            $src = trim($a['src'] ?? ($a['url'] ?? ''));
+            if ($src === '') {
+                return '';
+            }
+            $title = trim($a['title'] ?? '');
+            $height = max(240, min(720, (int)($a['height'] ?? 400)));
+
+            // YouTube erkennen
+            if (preg_match('~(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtube-nocookie\.com/embed/|youtu\.be/)([a-zA-Z0-9_-]{11})~i', $src, $ym)) {
+                $embedUrl = 'https://www.youtube-nocookie.com/embed/' . $ym[1] . '?rel=0';
+                return self::renderTwoClickEmbedCard(
+                    $embedUrl,
+                    'YouTube Video (Datenschutz-Modus)',
+                    $title !== '' ? $title : 'Externes Video',
+                    '🎬 Video laden',
+                    'Mit Klick auf „Video laden“ wird das Video von youtube-nocookie.com geladen.',
+                    $height
+                );
+            }
+
+            // Vimeo erkennen
+            if (preg_match('~(?:vimeo\.com/|player\.vimeo\.com/video/)(\d+)~i', $src, $vm)) {
+                $embedUrl = 'https://player.vimeo.com/video/' . $vm[1];
+                return self::renderTwoClickEmbedCard(
+                    $embedUrl,
+                    'Vimeo Video',
+                    $title !== '' ? $title : 'Externes Video',
+                    '🎬 Video laden',
+                    'Mit Klick auf „Video laden“ wird das Video von player.vimeo.com geladen.',
+                    $height
+                );
+            }
+
+            // Lokales / direktes Video (MP4/WebM/OGG) – ohne Drittanbieter direkt abspielbar
+            $safeSrc = htmlspecialchars($src, ENT_QUOTES, 'UTF-8');
+            $caption = $title !== '' ? '<figcaption style="font-size:0.85rem; color:var(--text-secondary); margin-top:6px;">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</figcaption>' : '';
+            return '<figure style="margin:1.25rem 0;">'
+                . '<video controls preload="metadata" style="width:100%; max-height:540px; border-radius:12px; background:#000; display:block;">'
+                . '<source src="' . $safeSrc . '">'
+                . '</video>'
+                . $caption
+                . '</figure>';
+        }, $text);
     }
 
     /**
