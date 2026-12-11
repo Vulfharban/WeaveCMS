@@ -16,7 +16,7 @@ WeaveCMS is a fast, modern and dependency-free content management system (PHP 8.
 - **Two-Factor Authentication (2FA TOTP):** Native RFC 6238 TOTP authentication with offline SVG QR code generator and one-time emergency backup codes.
 - **Media Focal Point Selector:** Interactive 2D visual focal point selector with persistent `object-position` CSS handling across responsive crops.
 - **Headless REST API & Webhooks:** Bearer token authentication and HMAC-SHA256 signed event webhook dispatcher for automated integrations.
-- **Modular Forum & Webshop (Optional Standalone):** `weave-forum` and `weave-shop` can optionally run in standalone mode (`?page=forum` / `?page=shop` without the CMS navigation), with selectable color themes (`cms`, `forest`, `ocean`, `amber`, `midnight`), layout styles, and admin-configurable feature toggles.
+- **Modular Forum & Webshop (Optional Standalone):** `weave-forum` and `weave-shop` can optionally run in standalone mode (`?page=forum` / `?page=shop` without the CMS navigation), with selectable color themes (`cms`, `forest`, `ocean`, `amber`, `midnight`), layout styles, admin-configurable feature toggles, and a 4-tab standalone moderation center (reports, topic status, audit log, and user management).
 - **Security hardening:** CSRF protection, XSS prevention, brute-force & rate limiting, strict upload validation and security headers.
 - **100 % plain PHP:** No heavy framework dependencies or build tools required on the server.
 
