@@ -481,6 +481,77 @@ if (!empty($_GET['forum_action']) && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POS
             exit;
         }
 
+        // Moderation: Meldung bearbeiten / verwerfen (Frontend-Moderationszentrale)
+        if ($action === 'resolve_report' && $currentUser && ForumUserManager::userCan('moderate', $currentUser)) {
+            $repId = trim($_POST['report_id'] ?? '');
+            $resolution = trim($_POST['resolution'] ?? 'dismissed');
+            if ($repId !== '') {
+                ForumManager::resolveReport($repId, $resolution, $currentUser);
+            }
+            header('Location: ?page=forum&view=moderation&mod_tab=reports&mod_msg=report_resolved');
+            exit;
+        }
+
+        // Moderation: Gemeldeten Beitrag löschen & Meldung abschließen (Frontend-Moderationszentrale)
+        if ($action === 'mod_delete_reported_post' && $currentUser && ForumUserManager::userCan('moderate', $currentUser)) {
+            $repId = trim($_POST['report_id'] ?? '');
+            $postId = trim($_POST['post_id'] ?? '');
+            if ($postId !== '') {
+                ForumManager::deletePost($postId, $currentUser);
+            }
+            if ($repId !== '') {
+                ForumManager::resolveReport($repId, 'resolved_deleted', $currentUser);
+            }
+            header('Location: ?page=forum&view=moderation&mod_tab=reports&mod_msg=report_deleted');
+            exit;
+        }
+
+        // Moderation/Admin: Benutzerverwaltung im Standalone-Forum (Sperren, Verwarnen, Rollen, DSGVO)
+        if ($action === 'mod_user_action' && $currentUser && ForumUserManager::userCan('moderate', $currentUser) && class_exists('ForumUserManager')) {
+            $targetUid = trim($_POST['user_id'] ?? '');
+            $subAction = trim($_POST['sub_action'] ?? '');
+            $reason = trim(weave_forum_read_post_field('reason'));
+            $isForumAdmin = ForumUserManager::userCan('admin', $currentUser);
+            $targetUser = $targetUid !== '' ? ForumUserManager::getUserById($targetUid) : null;
+
+            if ($targetUser && $targetUser['id'] !== ($currentUser['id'] ?? '')) {
+                $targetIsAdmin = ($targetUser['role'] ?? '') === ForumUserManager::ROLE_ADMIN;
+
+                if ($subAction === 'ban' && (!$targetIsAdmin || $isForumAdmin)) {
+                    $targetUser['status'] = ForumUserManager::STATUS_BANNED;
+                    if ($reason !== '') {
+                        $targetUser['ban_reason'] = $reason;
+                    }
+                    ForumUserManager::saveUser($targetUser);
+                    ForumManager::logModeration('user_banned', $currentUser, 'user', $targetUid, $reason !== '' ? $reason : 'Gesperrt');
+                } elseif ($subAction === 'unban' && (!$targetIsAdmin || $isForumAdmin)) {
+                    $targetUser['status'] = ForumUserManager::STATUS_ACTIVE;
+                    $targetUser['ban_reason'] = '';
+                    $targetUser['verification_token'] = '';
+                    ForumUserManager::saveUser($targetUser);
+                    ForumManager::logModeration('user_unbanned', $currentUser, 'user', $targetUid, $reason);
+                } elseif ($subAction === 'warn' && (!$targetIsAdmin || $isForumAdmin)) {
+                    if ($reason !== '') {
+                        $targetUser['ban_reason'] = $reason;
+                        ForumUserManager::saveUser($targetUser);
+                        ForumManager::logModeration('user_warned', $currentUser, 'user', $targetUid, $reason);
+                    }
+                } elseif ($subAction === 'set_role' && $isForumAdmin) {
+                    $newRole = trim($_POST['role'] ?? '');
+                    if (in_array($newRole, [ForumUserManager::ROLE_USER, ForumUserManager::ROLE_MODERATOR, ForumUserManager::ROLE_ADMIN], true)) {
+                        $targetUser['role'] = $newRole;
+                        ForumUserManager::saveUser($targetUser);
+                        ForumManager::logModeration('user_role_changed', $currentUser, 'user', $targetUid, 'Rolle -> ' . $newRole);
+                    }
+                } elseif ($subAction === 'anonymize' && $isForumAdmin) {
+                    ForumUserManager::anonymizeUser($targetUid);
+                    ForumManager::logModeration('user_anonymized', $currentUser, 'user', $targetUid, 'DSGVO-Anonymisierung');
+                }
+            }
+            header('Location: ?page=forum&view=moderation&mod_tab=users&mod_msg=user_updated');
+            exit;
+        }
+
         // Thema als gelöst / ungelöst umschalten (Autor oder Moderation)
         if ($action === 'toggle_solved' && $currentUser) {
             $topicId = trim($_POST['topic_id'] ?? '');
