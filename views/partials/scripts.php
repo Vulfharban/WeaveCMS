@@ -102,7 +102,7 @@
             if (!card) return;
             const src = card.getAttribute('data-embed-src') || '';
             const height = parseInt(card.getAttribute('data-embed-height') || '360', 10) || 360;
-            if (!src) return;
+            if (!src || !/^https:\/\//i.test(src)) return;
             const iframe = document.createElement('iframe');
             iframe.src = src;
             iframe.loading = 'lazy';

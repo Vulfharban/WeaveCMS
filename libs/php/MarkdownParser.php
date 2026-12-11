@@ -449,8 +449,8 @@ class MarkdownParser {
             $a = self::parseShortcodeAttributes($m[1]);
             $provider = strtolower(trim($a['provider'] ?? 'osm'));
             $query = trim($a['query'] ?? ($a['address'] ?? ''));
-            $lat = isset($a['lat']) ? (float)$a['lat'] : null;
-            $lon = isset($a['lon']) ? (float)$a['lon'] : null;
+            $lat = (isset($a['lat']) && $a['lat'] !== '' && is_numeric($a['lat'])) ? (float)$a['lat'] : null;
+            $lon = (isset($a['lon']) && $a['lon'] !== '' && is_numeric($a['lon'])) ? (float)$a['lon'] : null;
             $zoom = max(3, min(19, (int)($a['zoom'] ?? 15)));
             $height = max(240, min(700, (int)($a['height'] ?? 360)));
             $title = trim($a['title'] ?? ($query !== '' ? $query : 'Anfahrtskarte'));
@@ -531,7 +531,10 @@ class MarkdownParser {
                 );
             }
 
-            // Lokales / direktes Video (MP4/WebM/OGG) – ohne Drittanbieter direkt abspielbar
+            // Lokales / direktes Video (MP4/WebM/OGG) – unsichere Protokolle blockieren
+            if (preg_match('/^\s*(?:javascript|vbscript|data):/i', $src)) {
+                return '';
+            }
             $safeSrc = htmlspecialchars($src, ENT_QUOTES, 'UTF-8');
             $caption = $title !== '' ? '<figcaption style="font-size:0.85rem; color:var(--text-secondary); margin-top:6px;">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</figcaption>' : '';
             return '<figure style="margin:1.25rem 0;">'
