@@ -404,7 +404,7 @@ PluginManager::addAction('frontend_render_custom_section', function($sectionKey,
     }
 
     $config = PluginManager::getPluginConfig('weave-shop', $data) ?: PluginManager::getPluginConfig('shop', $data);
-    if (empty($config['section_enabled'])) {
+    if (empty($config['section_enabled']) && empty($config['standalone_mode'])) {
         return;
     }
 
@@ -466,6 +466,14 @@ $validateShopConfig = function($submitted, $data) {
         // Checkboxen zuverlässig speichern (auch wenn unchecked)
         $cleaned['small_business'] = !empty($submitted['small_business']);
         $cleaned['section_enabled'] = !empty($submitted['section_enabled']);
+        $cleaned['standalone_mode'] = !empty($submitted['standalone_mode']);
+        $cleaned['show_payment_badges'] = !empty($submitted['show_payment_badges']);
+        $cleaned['show_category_filter'] = !empty($submitted['show_category_filter']);
+
+        $shopTheme = trim((string)($submitted['theme_preset'] ?? 'cms'));
+        $cleaned['theme_preset'] = in_array($shopTheme, ['cms', 'forest', 'ocean', 'amber', 'midnight'], true) ? $shopTheme : 'cms';
+        $shopLayout = trim((string)($submitted['layout_style'] ?? 'classic'));
+        $cleaned['layout_style'] = in_array($shopLayout, ['classic', 'compact', 'cards'], true) ? $shopLayout : 'classic';
 
         if (isset($submitted['section_title'])) {
             $cleaned['section_title'] = trim($submitted['section_title']);

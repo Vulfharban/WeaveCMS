@@ -511,6 +511,80 @@ $ta = static fn(string $key, string $default, array $params = []): string => fun
             }
             </script>
 
+            <!-- Standalone-Modus, Farb-Theme & Optionale Features -->
+            <?php
+                $curTheme = (string)($cfg['theme_preset'] ?? 'cms');
+                $curLayout = (string)($cfg['layout_style'] ?? 'classic');
+                $optFlag = static fn(string $k): bool => !array_key_exists($k, $cfg) || !empty($cfg[$k]);
+            ?>
+            <div class="card p-4 my-4 bg-gray-50 dark:bg-gray-800 border">
+                <h4 class="font-bold text-sm mb-2 flex items-center gap-2">
+                    <span class="material-icons text-primary text-base">palette</span>
+                    <?= htmlspecialchars($ta('admin.forum.appearance_heading', 'Standalone-Modus, Farb-Theme & Optionale Features')) ?>
+                </h4>
+                <p class="text-xs text-muted mb-3">
+                    <?= htmlspecialchars($ta('admin.forum.appearance_desc', 'Passe das Erscheinungsbild und den Funktionsumfang individuell an – inklusive optionalem Standalone-Betrieb ohne CMS-Hauptmenü.')) ?>
+                </p>
+
+                <div class="form-group mb-4 p-3 border rounded-lg bg-white dark:bg-gray-900">
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" name="standalone_mode" value="1" <?= !empty($cfg['standalone_mode']) ? 'checked' : '' ?> class="mt-0.5">
+                        <span>
+                            <strong class="text-sm block"><?= htmlspecialchars($ta('admin.forum.standalone_label', 'Standalone-Modus aktivieren (ohne restliches CMS-Menü)')) ?></strong>
+                            <span class="text-xs text-muted"><?= htmlspecialchars($ta('admin.forum.standalone_hint', 'Rendert ?page=forum als eigenständiges Forum ohne Website-Header/Navigation und ohne übrige CMS-Sektionen.')) ?></span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div class="form-group">
+                        <label class="font-semibold block mb-1 text-xs"><?= htmlspecialchars($ta('admin.forum.theme_label', 'Farb-Theme:')) ?></label>
+                        <select name="theme_preset" class="input-field text-xs w-full">
+                            <option value="cms" <?= $curTheme === 'cms' ? 'selected' : '' ?>><?= htmlspecialchars($ta('admin.forum.theme_cms', 'WeaveCMS Standard (Design erben)')) ?></option>
+                            <option value="forest" <?= $curTheme === 'forest' ? 'selected' : '' ?>><?= htmlspecialchars($ta('admin.forum.theme_forest', 'Wald & Moos (Grün)')) ?></option>
+                            <option value="ocean" <?= $curTheme === 'ocean' ? 'selected' : '' ?>><?= htmlspecialchars($ta('admin.forum.theme_ocean', 'Tiefsee & Blau')) ?></option>
+                            <option value="amber" <?= $curTheme === 'amber' ? 'selected' : '' ?>><?= htmlspecialchars($ta('admin.forum.theme_amber', 'Terrakotta & Bernstein')) ?></option>
+                            <option value="midnight" <?= $curTheme === 'midnight' ? 'selected' : '' ?>><?= htmlspecialchars($ta('admin.forum.theme_midnight', 'Midnight Slate (Dunkel)')) ?></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="font-semibold block mb-1 text-xs"><?= htmlspecialchars($ta('admin.forum.layout_label', 'Darstellungs-Stil:')) ?></label>
+                        <select name="layout_style" class="input-field text-xs w-full">
+                            <option value="classic" <?= $curLayout === 'classic' ? 'selected' : '' ?>><?= htmlspecialchars($ta('admin.forum.layout_classic', 'Klassisch (Tabellen & Boxen)')) ?></option>
+                            <option value="compact" <?= $curLayout === 'compact' ? 'selected' : '' ?>><?= htmlspecialchars($ta('admin.forum.layout_compact', 'Kompakt (Engere Abstände)')) ?></option>
+                            <option value="cards" <?= $curLayout === 'cards' ? 'selected' : '' ?>><?= htmlspecialchars($ta('admin.forum.layout_cards', 'Modern (Abgerundete Karten)')) ?></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                    <label class="flex items-center gap-2 p-2 rounded border bg-white dark:bg-gray-900 cursor-pointer">
+                        <input type="checkbox" name="show_breadcrumb" value="1" <?= $optFlag('show_breadcrumb') ? 'checked' : '' ?>>
+                        <span><?= htmlspecialchars($ta('admin.forum.opt_breadcrumb', 'Breadcrumb-Pfad anzeigen')) ?></span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded border bg-white dark:bg-gray-900 cursor-pointer">
+                        <input type="checkbox" name="show_recent_tab" value="1" <?= $optFlag('show_recent_tab') ? 'checked' : '' ?>>
+                        <span><?= htmlspecialchars($ta('admin.forum.opt_recent', 'Tab „Aktuelle Themen“ anzeigen')) ?></span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded border bg-white dark:bg-gray-900 cursor-pointer">
+                        <input type="checkbox" name="show_search_tab" value="1" <?= $optFlag('show_search_tab') ? 'checked' : '' ?>>
+                        <span><?= htmlspecialchars($ta('admin.forum.opt_search', 'Tab „Suche“ anzeigen')) ?></span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded border bg-white dark:bg-gray-900 cursor-pointer">
+                        <input type="checkbox" name="show_help_tab" value="1" <?= $optFlag('show_help_tab') ? 'checked' : '' ?>>
+                        <span><?= htmlspecialchars($ta('admin.forum.opt_help', 'Tab „Hilfe & FAQ“ anzeigen')) ?></span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded border bg-white dark:bg-gray-900 cursor-pointer">
+                        <input type="checkbox" name="allow_polls" value="1" <?= $optFlag('allow_polls') ? 'checked' : '' ?>>
+                        <span><?= htmlspecialchars($ta('admin.forum.opt_polls', 'Umfragen im Forum aktivieren')) ?></span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded border bg-white dark:bg-gray-900 cursor-pointer">
+                        <input type="checkbox" name="allow_private_messages" value="1" <?= $optFlag('allow_private_messages') ? 'checked' : '' ?>>
+                        <span><?= htmlspecialchars($ta('admin.forum.opt_pm', 'Private Nachrichten (PN) aktivieren')) ?></span>
+                    </label>
+                </div>
+            </div>
+
             <button type="submit" class="btn btn-primary">
                 <?= htmlspecialchars($ta('admin.forum.btn_save_settings', 'Einstellungen speichern')) ?>
             </button>

@@ -95,6 +95,19 @@ if (!empty($_SESSION['admin_logged_in']) && ($_SERVER['REQUEST_METHOD'] ?? '') =
             }
             $cfg['guest_allowed_boards'] = array_values(array_filter(array_map('trim', $allowedBoards)));
 
+            // Standalone-Modus, Design-Theme & optionale Foren-Features
+            $cfg['standalone_mode'] = !empty($_POST['standalone_mode']);
+            $themePreset = trim($_POST['theme_preset'] ?? 'cms');
+            $cfg['theme_preset'] = in_array($themePreset, ['cms', 'forest', 'ocean', 'amber', 'midnight'], true) ? $themePreset : 'cms';
+            $layoutStyle = trim($_POST['layout_style'] ?? 'classic');
+            $cfg['layout_style'] = in_array($layoutStyle, ['classic', 'compact', 'cards'], true) ? $layoutStyle : 'classic';
+            $cfg['show_breadcrumb'] = !empty($_POST['show_breadcrumb']);
+            $cfg['show_recent_tab'] = !empty($_POST['show_recent_tab']);
+            $cfg['show_search_tab'] = !empty($_POST['show_search_tab']);
+            $cfg['show_help_tab'] = !empty($_POST['show_help_tab']);
+            $cfg['allow_polls'] = !empty($_POST['allow_polls']);
+            $cfg['allow_private_messages'] = !empty($_POST['allow_private_messages']);
+
             PluginManager::savePluginConfig('weave-forum', $cfg, $data);
             save_data(dirname(__DIR__, 2) . '/data.json', $data);
             header('Location: ?tab=tab-plugins&plugin_settings=weave-forum&forum_msg=settings_saved#tab-plugins');
@@ -276,7 +289,7 @@ if (!empty($_GET['forum_action']) && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POS
 
             $res = ForumManager::createTopic($boardId, $title, $content, $currentUser);
             if ($res['success']) {
-                if (!empty($_POST['enable_poll']) && class_exists('ForumPollManager')) {
+                if (!empty($_POST['enable_poll']) && class_exists('ForumPollManager') && (!array_key_exists('allow_polls', $cfg) || !empty($cfg['allow_polls']))) {
                     $pollRes = ForumPollManager::createPoll($res['topic_id'], '', $_POST, $currentUser);
                     if (!$pollRes['success']) {
                         $_SESSION['forum_poll_flash']['global'] = ['ok' => false, 'text' => $pollRes['message']];
@@ -310,7 +323,7 @@ if (!empty($_GET['forum_action']) && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POS
 
             $res = ForumManager::addPost($topicId, $content, $currentUser);
             if ($res['success']) {
-                if (!empty($_POST['enable_poll']) && class_exists('ForumPollManager')) {
+                if (!empty($_POST['enable_poll']) && class_exists('ForumPollManager') && (!array_key_exists('allow_polls', $cfg) || !empty($cfg['allow_polls']))) {
                     $pollRes = ForumPollManager::createPoll($topicId, $res['post_id'], $_POST, $currentUser);
                     if (!$pollRes['success']) {
                         $_SESSION['forum_poll_flash']['global'] = ['ok' => false, 'text' => $pollRes['message']];
