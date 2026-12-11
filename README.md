@@ -17,7 +17,8 @@ WeaveCMS is a fast, modern and dependency-free content management system (PHP 8.
 - **Media Focal Point Selector:** Interactive 2D visual focal point selector with persistent `object-position` CSS handling across responsive crops.
 - **Headless REST API & Webhooks:** Bearer token authentication and HMAC-SHA256 signed event webhook dispatcher for automated integrations.
 - **Modular Forum & Webshop (Optional Standalone):** `weave-forum` and `weave-shop` can optionally run in standalone mode (`?page=forum` / `?page=shop` without the CMS navigation), with selectable color themes (`cms`, `forest`, `ocean`, `amber`, `midnight`), layout styles, admin-configurable feature toggles, a 4-tab standalone moderation center, per-item sales log (`CSV`), and live `Inventurmonitor`.
-- **GDPR-friendly Maps & Video Shortcodes:** `[map]` (OpenStreetMap without API key or Google Maps) and `[video]` (local MP4/WebM or YouTube/Vimeo) with a 2-click privacy wrapper and editor toolbar buttons.
+- **GDPR-friendly Maps, Video & Genealogy (`[map]`, `[video]`, `webtrees-genealogy`):** `[map]` (OpenStreetMap without API key or Google Maps) and `[video]` (local MP4/WebM or YouTube/Vimeo) with a 2-click privacy wrapper, plus same-server Webtrees family tree integration with chart selector, login/GDPR 2-click gate, and interactive shortcode generator.
+- **Core Self-Updater with Obsolete-File Cleanup (`CoreUpdater`):** Atomic HTTPS/SHA-256 core updates with pre-update backup, rollback, versioned migrations, and safe cleanup of obsolete refactored core files via `obsolete_files.json` or `CoreUpdater::cleanupObsoleteFiles()`.
 - **Security hardening:** CSRF protection, XSS prevention, brute-force & rate limiting, strict upload validation and security headers.
 - **100 % plain PHP:** No heavy framework dependencies or build tools required on the server.
 

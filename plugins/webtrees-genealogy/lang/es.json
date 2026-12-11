@@ -1,5 +1,16 @@
 {
     "webtrees.nav_label": "Árbol genealógico",
-    "webtrees.default_title": "Árbol genealógico y genealogía",
-    "webtrees.open_tree": "Abrir árbol en nueva pestaña"
+    "webtrees.default_title": "Árbol genealógico e historia familiar",
+    "webtrees.default_subtitle": "Explora nuestra historia familiar, antepasados y documentos históricos de forma interactiva con Webtrees.",
+    "webtrees.open_tree": "Abrir árbol en una nueva pestaña",
+    "webtrees.not_configured": "La integración de Webtrees está activa, pero aún no se ha configurado ninguna ruta local del servidor.",
+    "webtrees.configure_now": "Configurar Webtrees ahora",
+    "webtrees.login_required_title": "Área familiar protegida",
+    "webtrees.login_required_desc": "Por motivos de privacidad, este árbol genealógico solo es visible para miembros conectados.",
+    "webtrees.open_interactive": "Abrir árbol interactivo",
+    "webtrees.search_names": "Buscar en el índice de nombres",
+    "webtrees.powered_by": "Con tecnología de Webtrees • Base de datos genealógica",
+    "webtrees.privacy_hint": "Por motivos de privacidad, el árbol interactivo solo se carga después de hacer clic.",
+    "webtrees.load_tree_btn": "Cargar árbol genealógico",
+    "webtrees.open_fullscreen": "Abrir en pantalla completa"
 }

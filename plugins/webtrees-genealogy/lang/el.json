@@ -1,5 +1,16 @@
 {
-    "webtrees.nav_label": "Οικογενειακό Δέντρο",
-    "webtrees.default_title": "Οικογενειακό Δέντρο & Γενεαλογία",
-    "webtrees.open_tree": "Άνοιγμα δέντρου σε νέα καρτέλα"
+    "webtrees.nav_label": "Γενεαλογικό δέντρο",
+    "webtrees.default_title": "Οικογενειακό δέντρο & γενεαλογία",
+    "webtrees.default_subtitle": "Εξερευνήστε διαδραστικά την οικογενειακή μας ιστορία, τους προγόνους και τα ιστορικά έγγραφα μέσω Webtrees.",
+    "webtrees.open_tree": "Άνοιγμα δέντρου σε νέα καρτέλα",
+    "webtrees.not_configured": "Η ενσωμάτωση Webtrees είναι ενεργή, αλλά δεν έχει οριστεί ακόμη τοπική διαδρομή διακομιστή.",
+    "webtrees.configure_now": "Ρύθμιση Webtrees τώρα",
+    "webtrees.login_required_title": "Προστατευμένος οικογενειακός χώρος",
+    "webtrees.login_required_desc": "Για λόγους απορρήτου, αυτό το γενεαλογικό δέντρο είναι ορατό μόνο σε συνδεδεμένα μέλη.",
+    "webtrees.open_interactive": "Άνοιγμα διαδραστικού δέντρου",
+    "webtrees.search_names": "Αναζήτηση ευρετηρίου ονομάτων",
+    "webtrees.powered_by": "Παρέχεται μέσω Webtrees • Γενεαλογική βάση δεδομένων",
+    "webtrees.privacy_hint": "Για λόγους απορρήτου, το διαδραστικό δέντρο φορτώνεται μόνο αφού κάνετε κλικ.",
+    "webtrees.load_tree_btn": "Φόρτωση δέντρου",
+    "webtrees.open_fullscreen": "Άνοιγμα σε πλήρη οθόνη"
 }

@@ -51,17 +51,18 @@ PluginManager::addFilter('registered_sections', function($sections, $data) {
     }
     $config = PluginManager::getPluginConfig('webtrees-genealogy', $data);
     $isEnabled = !empty($config['section_enabled']);
+    $defaultTitle = function_exists('__') ? __('webtrees.default_title', 'Familienstammbaum & Ahnenforschung') : 'Familienstammbaum & Ahnenforschung';
     $sections[] = [
-        'id'           => 'webtrees',
-        'type'         => 'webtrees',
-        'title'        => !empty($config['section_title']) ? $config['section_title'] : (function_exists('__') ? __('webtrees.default_title', 'Familienstammbaum & Ahnenforschung') : 'Familienstammbaum & Ahnenforschung'),
-        'title_key'    => empty($config['section_title']) ? 'webtrees.default_title' : null,
-        'nav_label'    => function_exists('__') ? __('webtrees.nav_label', 'Stammbaum') : 'Stammbaum',
-        'nav_label_key'=> 'webtrees.nav_label',
-        'visible'      => $isEnabled,
-        'in_nav'       => true,
-        'plugin'       => 'webtrees-genealogy',
-        'can_delete'   => false
+        'id'            => 'webtrees',
+        'type'          => 'webtrees',
+        'title'         => !empty($config['section_title']) ? $config['section_title'] : $defaultTitle,
+        'title_key'     => empty($config['section_title']) ? 'webtrees.default_title' : null,
+        'nav_label'     => function_exists('__') ? __('webtrees.nav_label', 'Stammbaum') : 'Stammbaum',
+        'nav_label_key' => 'webtrees.nav_label',
+        'visible'       => $isEnabled,
+        'in_nav'        => true,
+        'plugin'        => 'webtrees-genealogy',
+        'can_delete'    => false
     ];
     return $sections;
 });
@@ -81,14 +82,15 @@ PluginManager::addFilter('visible_sections', function($sections, $data) {
             }
         }
         if (!$hasWebtrees) {
+            $defaultTitle = function_exists('__') ? __('webtrees.default_title', 'Familienstammbaum & Ahnenforschung') : 'Familienstammbaum & Ahnenforschung';
             $sections[] = [
-                'id' => 'webtrees',
-                'type' => 'webtrees',
-                'title' => !empty($config['section_title']) ? $config['section_title'] : 'Familienstammbaum & Ahnenforschung',
-                'nav_label' => 'Stammbaum',
-                'visible' => true,
-                'in_nav' => true,
-                'plugin' => 'webtrees-genealogy'
+                'id'        => 'webtrees',
+                'type'      => 'webtrees',
+                'title'     => !empty($config['section_title']) ? $config['section_title'] : $defaultTitle,
+                'nav_label' => function_exists('__') ? __('webtrees.nav_label', 'Stammbaum') : 'Stammbaum',
+                'visible'   => true,
+                'in_nav'    => true,
+                'plugin'    => 'webtrees-genealogy'
             ];
         }
     }
@@ -113,13 +115,13 @@ PluginManager::addAction('plugin_config_saved_webtrees-genealogy', function($con
         }
         if (!$found && $sectionEnabled) {
             $data['sections'][] = [
-                'id' => 'webtrees',
-                'type' => 'webtrees',
-                'title' => !empty($config['section_title']) ? $config['section_title'] : 'Familienstammbaum & Ahnenforschung',
-                'nav_label' => 'Stammbaum',
-                'visible' => true,
-                'in_nav' => true,
-                'plugin' => 'webtrees-genealogy',
+                'id'         => 'webtrees',
+                'type'       => 'webtrees',
+                'title'      => !empty($config['section_title']) ? $config['section_title'] : 'Familienstammbaum & Ahnenforschung',
+                'nav_label'  => 'Stammbaum',
+                'visible'    => true,
+                'in_nav'     => true,
+                'plugin'     => 'webtrees-genealogy',
                 'can_delete' => false
             ];
         }
@@ -137,21 +139,20 @@ PluginManager::addAction('frontend_render_custom_section', function($sectionKey,
     }
 
     $params = [
-        'title' => $config['section_title'] ?? 'Familienstammbaum & Ahnenforschung',
-        'subtitle' => $config['section_subtitle'] ?? 'Entdecke unsere Familiengeschichte interaktiv aus Webtrees.',
+        'title'      => $config['section_title'] ?? (function_exists('__') ? __('webtrees.default_title', 'Familienstammbaum & Ahnenforschung') : 'Familienstammbaum & Ahnenforschung'),
+        'subtitle'   => $config['section_subtitle'] ?? (function_exists('__') ? __('webtrees.default_subtitle', 'Entdecke unsere Familiengeschichte interaktiv aus Webtrees.') : 'Entdecke unsere Familiengeschichte interaktiv aus Webtrees.'),
         'is_section' => true
     ];
 
     require __DIR__ . '/views/tree_embed.php';
 });
 
-// 4. Validierung der Konfigurationsdaten vor dem Speichern (Strikte Beschränkung auf lokalen Server-Pfad)
+// 5. Validierung der Konfigurationsdaten vor dem Speichern (Strikte Beschränkung auf lokalen Server-Pfad)
 PluginManager::addFilter('plugin_validate_config_webtrees-genealogy', function($submitted, $data) {
-    $rawPath = trim($submitted['webtrees_path'] ?? $submitted['webtrees_url'] ?? '');
+    $rawPath = trim((string)($submitted['webtrees_path'] ?? $submitted['webtrees_url'] ?? ''));
 
     // Externe URLs strikt verbieten (kein http://, https://, // oder sonstige Schemata)
     if (preg_match('~^(https?:)?//~i', $rawPath)) {
-        // Domain/Protokoll entfernen und nur den Pfadteil extrahieren
         $parsed = parse_url($rawPath);
         $rawPath = $parsed['path'] ?? '';
         if (class_exists('SecurityManager')) {
@@ -165,18 +166,32 @@ PluginManager::addFilter('plugin_validate_config_webtrees-genealogy', function($
         $cleanPath = '/webtrees';
     }
 
-    $cleaned = [];
-    $cleaned['webtrees_path'] = $cleanPath;
-    // Kompatibilitätsfeld für ältere Aufrufe
-    $cleaned['webtrees_url'] = $cleanPath;
+    $allowedCharts = ['individual', 'pedigree', 'hourglass', 'descendants', 'family_book', 'individual_list'];
+    $chartType = trim((string)($submitted['chart_type'] ?? 'individual'));
+    if (!in_array($chartType, $allowedCharts, true)) {
+        $chartType = 'individual';
+    }
 
-    $cleaned['tree_id'] = preg_replace('/[^a-zA-Z0-9_\-\.]/', '', trim($submitted['tree_id'] ?? 'tree1'));
-    $cleaned['embed_mode'] = in_array($submitted['embed_mode'] ?? '', ['interactive_iframe', 'family_preview']) ? $submitted['embed_mode'] : 'interactive_iframe';
-    $cleaned['default_person'] = trim($submitted['default_person'] ?? '');
-    $cleaned['iframe_height'] = max(400, min(1400, (int)($submitted['iframe_height'] ?? 750)));
-    $cleaned['section_enabled'] = !empty($submitted['section_enabled']);
-    $cleaned['section_title'] = trim($submitted['section_title'] ?? 'Familienstammbaum & Ahnenforschung');
-    $cleaned['section_subtitle'] = trim($submitted['section_subtitle'] ?? '');
-    $cleaned['embed_token'] = trim($submitted['embed_token'] ?? '');
+    $tokenParam = preg_replace('/[^a-zA-Z0-9_\-]/', '', trim((string)($submitted['token_param'] ?? 'token')));
+    if ($tokenParam === '') {
+        $tokenParam = 'token';
+    }
+
+    $cleaned = [];
+    $cleaned['webtrees_path']        = $cleanPath;
+    $cleaned['webtrees_url']         = $cleanPath; // Kompatibilitätsfeld
+    $cleaned['tree_id']              = preg_replace('/[^a-zA-Z0-9_\-\.]/', '', trim((string)($submitted['tree_id'] ?? 'tree1')));
+    $cleaned['embed_mode']           = in_array($submitted['embed_mode'] ?? '', ['interactive_iframe', 'family_preview'], true) ? $submitted['embed_mode'] : 'interactive_iframe';
+    $cleaned['chart_type']           = $chartType;
+    $cleaned['default_person']       = preg_replace('/[^a-zA-Z0-9_\-]/', '', trim((string)($submitted['default_person'] ?? '')));
+    $cleaned['iframe_height']        = max(400, min(1400, (int)($submitted['iframe_height'] ?? 750)));
+    $cleaned['embed_token']          = trim((string)($submitted['embed_token'] ?? ''));
+    $cleaned['token_param']          = $tokenParam;
+    $cleaned['require_login']        = !empty($submitted['require_login']);
+    $cleaned['privacy_gate']         = !empty($submitted['privacy_gate']);
+    $cleaned['show_name_search_btn'] = !empty($submitted['show_name_search_btn']);
+    $cleaned['section_enabled']      = !empty($submitted['section_enabled']);
+    $cleaned['section_title']        = trim((string)($submitted['section_title'] ?? 'Familienstammbaum & Ahnenforschung'));
+    $cleaned['section_subtitle']     = trim((string)($submitted['section_subtitle'] ?? ''));
     return $cleaned;
 });

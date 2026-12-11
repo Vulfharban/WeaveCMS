@@ -27,6 +27,17 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
   - Neue Schnell-Buttons (**Karte** & **Video**) in der Editor-Toolbar.
 - 🧭 **Zentrale Standalone-Sektionsauflösung (`libs/php/FrontendController.php`):**
   - Gemeinsamer Standalone-Renderer für `forum` und `shop` inklusive Fallback, falls die Sektion nicht auf `single_page` oder in der Startseiten-Sektionsliste steht.
+- 🌳 **Webtrees-Genealogie-Plugin ausgebaut & übersetzt (`plugins/webtrees-genealogy/`):**
+  - Echte Server-Erkennung (`index.php`, `app/`, `data/config.ini.php`), Diagrammtyp-Auswahl (`individual`, `pedigree`, `hourglass`, `descendants`, `family_book`, `individual_list`), Login-Schutz (`require_login`), DSGVO-2-Klick-Vorschaltkarte (`privacy_gate` via `.weave-embed-card`), konfigurierbarer `token_param`, interaktiver Shortcode-Generator sowie Inline-Vorschau im Admin.
+  - Vollständige i18n-Anbindung in **2** Backend-Sprachen (`de`, `en` – je 41 Schlüssel) und **12** Frontend-Sprachen (je 14 Schlüssel).
+- 🧹 **Sichere Bereinigung veralteter Kern-Dateien beim Update (`libs/php/CoreUpdater.php`):**
+  - Unterstützt eine optionale `obsolete_files.json` im Update-Paket sowie `CoreUpdater::cleanupObsoleteFiles()` für `libs/migrations/<version>.php`: zu löschende Alt-Dateien werden vorab im `pre_update_*.zip` gesichert, streng über `isAllowedPath()` gegen Nutzerdaten/Boot-Dateien geprüft und nach erfolgreichem Dateiaustausch inklusive leerer Elternordner entfernt.
+- 🧩 **Code-Modularisierung (`AdminController`, `QuickActionManager`, `tab_pages.php`, `tab_settings.php`):**
+  - `AdminController.php` in 3 Domain-Traits (`libs/php/admin/AdminSystemTrait.php`, `AdminSettingsTrait.php`, `AdminContentTrait.php`) aufgeteilt.
+  - `QuickActionManager.php` in `libs/php/quickactions/` (`QuickActionCatalogTrait.php`, `widget_view.php`, `modal_view.php`) aufgeteilt.
+  - `admin/views/tab_pages.php` und `admin/views/tab_settings.php` jeweils in 4 fokussierte Partials unter `admin/views/partials/` aufgeteilt.
+- 🌐 **Vollständige i18n-Abdeckung ergänzt:**
+  - `forum.mod.*` (40 Schlüssel) auf alle 12 Frontend-Sprachen vervollständigt; `sales_log` (`weave-shop`), `monitor` (`weave-inventory`) und `[map]`/`[video]` (`grid_toolbar.php`, `MarkdownParser.php`) in allen 2 Admin- und 12 Frontend-Sprachen ergänzt.
 
 ---
 
