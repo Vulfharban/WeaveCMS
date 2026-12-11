@@ -666,41 +666,42 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
                 $shopLayout = (string)($config['layout_style'] ?? 'classic');
                 $shopShowBadges = !array_key_exists('show_payment_badges', $config) || !empty($config['show_payment_badges']);
                 $shopShowCats = !array_key_exists('show_category_filter', $config) || !empty($config['show_category_filter']);
+                $tsa = static fn(string $k, string $fb): string => function_exists('__a') ? __a($k, $fb) : $fb;
             ?>
             <div style="background: var(--card-bg, #fff); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
                 <h4 style="margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 700; display:flex; align-items:center; gap:8px;">
-                    <span class="material-icons" style="color:var(--primary); font-size:20px;">palette</span> Standalone-Modus, Farb-Theme &amp; Darstellung
+                    <span class="material-icons" style="color:var(--primary); font-size:20px;">palette</span> <?php echo htmlspecialchars($tsa('admin.shop.appearance_heading', 'Standalone-Modus, Farb-Theme & Darstellung')); ?>
                 </h4>
                 <p style="margin: 0 0 1rem; font-size: 0.85rem; color: var(--text-secondary);">
-                    Betreibe den Shop optional eigenständig ohne restliches CMS-Menü (unabhängig von der Galerie) und wähle Farb-Theme &amp; Layout.
+                    <?php echo htmlspecialchars($tsa('admin.shop.appearance_desc', 'Betreibe den Shop optional eigenständig ohne restliches CMS-Menü (unabhängig von der Galerie) und wähle Farb-Theme & Layout.')); ?>
                 </p>
 
                 <label style="display:flex; align-items:flex-start; gap: 8px; font-weight: 600; cursor:pointer; margin-bottom: 1rem; padding: 0.85rem; border: 1px solid var(--border-color); border-radius: 10px; background: rgba(0,0,0,0.02);">
                     <input type="hidden" name="standalone_mode" value="0">
                     <input type="checkbox" name="standalone_mode" value="1" <?php echo $shopStandalone ? 'checked' : ''; ?> style="margin-top:3px;">
                     <span>
-                        <span style="display:block;">🛍️ Standalone-Modus aktivieren (ohne restliches CMS-Menü)</span>
-                        <small style="font-weight:400; color:var(--text-secondary);">Rendert <code>?page=shop</code> ohne Website-Header/Navigation und ohne andere CMS-Sektionen (inkl. kompaktem Impressum/Datenschutz-Link).</small>
+                        <span style="display:block;">🛍️ <?php echo htmlspecialchars($tsa('admin.shop.standalone_label', 'Standalone-Modus aktivieren (ohne restliches CMS-Menü)')); ?></span>
+                        <small style="font-weight:400; color:var(--text-secondary);"><?php echo htmlspecialchars($tsa('admin.shop.standalone_hint', 'Rendert ?page=shop ohne Website-Header/Navigation und ohne andere CMS-Sektionen (inkl. kompaktem Impressum/Datenschutz-Link).')); ?></small>
                     </span>
                 </label>
 
                 <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
                     <div class="form-group" style="margin-bottom:0;">
-                        <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Farb-Theme</label>
+                        <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;"><?php echo htmlspecialchars($tsa('admin.shop.theme_label', 'Farb-Theme')); ?></label>
                         <select name="theme_preset" class="form-control">
-                            <option value="cms" <?php echo $shopTheme === 'cms' ? 'selected' : ''; ?>>WeaveCMS Standard (Design erben)</option>
-                            <option value="forest" <?php echo $shopTheme === 'forest' ? 'selected' : ''; ?>>Wald &amp; Moos (Grün)</option>
-                            <option value="ocean" <?php echo $shopTheme === 'ocean' ? 'selected' : ''; ?>>Tiefsee &amp; Blau</option>
-                            <option value="amber" <?php echo $shopTheme === 'amber' ? 'selected' : ''; ?>>Terrakotta &amp; Bernstein</option>
-                            <option value="midnight" <?php echo $shopTheme === 'midnight' ? 'selected' : ''; ?>>Midnight Slate (Dunkel)</option>
+                            <option value="cms" <?php echo $shopTheme === 'cms' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.theme_cms', 'WeaveCMS Standard (Design erben)')); ?></option>
+                            <option value="forest" <?php echo $shopTheme === 'forest' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.theme_forest', 'Wald & Moos (Grün)')); ?></option>
+                            <option value="ocean" <?php echo $shopTheme === 'ocean' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.theme_ocean', 'Tiefsee & Blau')); ?></option>
+                            <option value="amber" <?php echo $shopTheme === 'amber' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.theme_amber', 'Terrakotta & Bernstein')); ?></option>
+                            <option value="midnight" <?php echo $shopTheme === 'midnight' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.theme_midnight', 'Midnight Slate (Dunkel)')); ?></option>
                         </select>
                     </div>
                     <div class="form-group" style="margin-bottom:0;">
-                        <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Darstellungs-Stil</label>
+                        <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;"><?php echo htmlspecialchars($tsa('admin.shop.layout_label', 'Darstellungs-Stil')); ?></label>
                         <select name="layout_style" class="form-control">
-                            <option value="classic" <?php echo $shopLayout === 'classic' ? 'selected' : ''; ?>>Klassisch</option>
-                            <option value="compact" <?php echo $shopLayout === 'compact' ? 'selected' : ''; ?>>Kompakt</option>
-                            <option value="cards" <?php echo $shopLayout === 'cards' ? 'selected' : ''; ?>>Modern (Abgerundete Karten)</option>
+                            <option value="classic" <?php echo $shopLayout === 'classic' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.layout_classic', 'Klassisch')); ?></option>
+                            <option value="compact" <?php echo $shopLayout === 'compact' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.layout_compact', 'Kompakt')); ?></option>
+                            <option value="cards" <?php echo $shopLayout === 'cards' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.layout_cards', 'Modern (Abgerundete Karten)')); ?></option>
                         </select>
                     </div>
                 </div>
@@ -709,12 +710,12 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
                     <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
                         <input type="hidden" name="show_payment_badges" value="0">
                         <input type="checkbox" name="show_payment_badges" value="1" <?php echo $shopShowBadges ? 'checked' : ''; ?>>
-                        <span>Bezahlmethoden-Badges anzeigen</span>
+                        <span><?php echo htmlspecialchars($tsa('admin.shop.opt_payment_badges', 'Bezahlmethoden-Badges anzeigen')); ?></span>
                     </label>
                     <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
                         <input type="hidden" name="show_category_filter" value="0">
                         <input type="checkbox" name="show_category_filter" value="1" <?php echo $shopShowCats ? 'checked' : ''; ?>>
-                        <span>Kategorie-Filterleiste anzeigen</span>
+                        <span><?php echo htmlspecialchars($tsa('admin.shop.opt_category_filter', 'Kategorie-Filterleiste anzeigen')); ?></span>
                     </label>
                 </div>
             </div>
