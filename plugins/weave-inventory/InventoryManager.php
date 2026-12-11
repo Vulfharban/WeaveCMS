@@ -837,6 +837,92 @@ class InventoryManager {
     }
 
     /**
+     * Liefert Live-Kennzahlen für den Inventurmonitor (Bestandsampel, Verkäufe & letzte Bewegung).
+     */
+    public static function getMonitorSnapshot(): array {
+        $articles = self::getArticles();
+        $logs = self::getLog(500);
+        $salesByProd = [];
+        if (class_exists('ShopManager')) {
+            foreach (ShopManager::getSalesLog() as $sr) {
+                if (($sr['status'] ?? '') === 'cancelled') continue;
+                $pid = (string)($sr['product_id'] ?? '');
+                if ($pid === '') continue;
+                if (!isset($salesByProd[$pid])) {
+                    $salesByProd[$pid] = ['qty' => 0, 'revenue' => 0.0, 'last_sale' => (string)($sr['created_at'] ?? '')];
+                }
+                $salesByProd[$pid]['qty'] += (int)($sr['qty'] ?? 0);
+                $salesByProd[$pid]['revenue'] += (float)($sr['line_total'] ?? 0);
+            }
+        }
+
+        $lastMoveByProd = [];
+        $stocktakeDiffs = 0;
+        foreach ($logs as $lg) {
+            $aid = (string)($lg['article_id'] ?? '');
+            if ($aid !== '' && !isset($lastMoveByProd[$aid])) {
+                $lastMoveByProd[$aid] = $lg;
+            }
+            if (($lg['type'] ?? '') === 'stocktaking' && (int)($lg['delta'] ?? 0) !== 0) {
+                $stocktakeDiffs++;
+            }
+        }
+
+        $rows = [];
+        $outCount = 0;
+        $lowCount = 0;
+        $okCount = 0;
+        $totalSold = 0;
+
+        foreach ($articles as $a) {
+            $id = (string)($a['id'] ?? '');
+            $sold = $salesByProd[$id]['qty'] ?? 0;
+            $rev = round((float)($salesByProd[$id]['revenue'] ?? 0.0), 2);
+            $totalSold += $sold;
+            $lastMove = $lastMoveByProd[$id] ?? null;
+
+            if (!empty($a['unlimited'])) {
+                $health = 'unlimited';
+                $okCount++;
+            } elseif (!empty($a['is_out_of_stock'])) {
+                $health = 'out';
+                $outCount++;
+            } elseif (!empty($a['is_low_stock'])) {
+                $health = 'low';
+                $lowCount++;
+            } else {
+                $health = 'ok';
+                $okCount++;
+            }
+
+            $rows[] = [
+                'article'     => $a,
+                'health'      => $health,
+                'sold_qty'    => $sold,
+                'sold_rev'    => $rev,
+                'last_sale'   => $salesByProd[$id]['last_sale'] ?? '',
+                'last_move'   => $lastMove,
+                'stock_value' => !empty($a['unlimited']) ? 0.0 : round((float)$a['cost_price'] * (int)$a['stock'], 2),
+            ];
+        }
+
+        usort($rows, static function ($a, $b) {
+            $order = ['out' => 0, 'low' => 1, 'ok' => 2, 'unlimited' => 3];
+            $cmp = ($order[$a['health']] ?? 9) <=> ($order[$b['health']] ?? 9);
+            return $cmp !== 0 ? $cmp : strcmp((string)$a['article']['title'], (string)$b['article']['title']);
+        });
+
+        return [
+            'rows'             => $rows,
+            'out_count'        => $outCount,
+            'low_count'        => $lowCount,
+            'ok_count'         => $okCount,
+            'total_sold_units' => $totalSold,
+            'stocktake_diffs'  => $stocktakeDiffs,
+        ];
+    }
+
+    /**
      * Validiert einen eingehenden API-Token gegen die Lager-Konfiguration.
      */
     public static function verifyApiKey(?string $token, ?array $config = null): bool {

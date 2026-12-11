@@ -91,6 +91,7 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
     $shopSubTabs = [
         'products'   => ['title' => 'Produkte (' . count($products) . ')', 'icon' => 'inventory_2'],
         'orders'     => ['title' => 'Bestellungen (' . count($orders) . ')', 'icon' => 'receipt_long'],
+        'sales_log'  => ['title' => 'Verkaufsprotokoll', 'icon' => 'point_of_sale'],
         'invoices'   => ['title' => 'Rechnungen & Archiv (' . count(InvoiceManager::getInvoices()) . ')', 'icon' => 'description'],
         'payments'   => ['title' => 'Zahlungsarten (Vorkasse, CC, PayPal, WERO)', 'icon' => 'payments'],
         'settings'   => ['title' => 'Shop-Einstellungen', 'icon' => 'tune'],
@@ -300,6 +301,86 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
                                         </button>
                                     </div>
                                 </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+
+    <!-- ===================================================================== -->
+    <!-- SUBTAB 2b: EINZELVERKAUFS-PROTOKOLL                                   -->
+    <!-- ===================================================================== -->
+    <?php elseif ($activeSubTab === 'sales_log'): ?>
+        <?php
+        $salesQ = trim((string)($_GET['sales_q'] ?? ''));
+        $salesStatus = trim((string)($_GET['sales_status'] ?? ''));
+        $salesRows = ShopManager::getSalesLog($salesQ, $salesStatus);
+        $salesQtySum = array_sum(array_column($salesRows, 'qty'));
+        $salesRevSum = array_sum(array_column($salesRows, 'line_total'));
+        ?>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:1rem;">
+            <div>
+                <h4 style="margin:0; font-size:1.15rem; font-weight:700;">Einzelverkaufs-Protokoll (<?php echo count($salesRows); ?> Positionen)</h4>
+                <div style="font-size:0.84rem; color:var(--text-secondary);">
+                    Verkaufte Stückzahl: <strong><?php echo (int)$salesQtySum; ?></strong> &bull;
+                    Summe Positionen: <strong><?php echo number_format($salesRevSum, 2, ',', '.'); ?> €</strong>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <form method="GET" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                    <input type="hidden" name="tab" value="tab-plugins">
+                    <input type="hidden" name="plugin_settings" value="weave-shop">
+                    <input type="hidden" name="shop_subtab" value="sales_log">
+                    <input type="text" name="sales_q" value="<?php echo htmlspecialchars($salesQ); ?>" placeholder="Artikel, SKU, Bestell-Nr..." class="form-control" style="width:190px; padding:5px 10px; font-size:0.84rem;">
+                    <select name="sales_status" class="form-control" style="width:140px; padding:5px 8px; font-size:0.84rem;">
+                        <option value="">Alle Status</option>
+                        <option value="pending" <?php echo $salesStatus === 'pending' ? 'selected' : ''; ?>>Ausstehend</option>
+                        <option value="paid" <?php echo $salesStatus === 'paid' ? 'selected' : ''; ?>>Bezahlt</option>
+                        <option value="shipped" <?php echo $salesStatus === 'shipped' ? 'selected' : ''; ?>>Versendet</option>
+                        <option value="completed" <?php echo $salesStatus === 'completed' ? 'selected' : ''; ?>>Abgeschlossen</option>
+                        <option value="cancelled" <?php echo $salesStatus === 'cancelled' ? 'selected' : ''; ?>>Storniert</option>
+                    </select>
+                    <button type="submit" class="btn btn-outline" style="padding:5px 12px; font-size:0.84rem;">Filtern</button>
+                </form>
+                <a href="?action=shop_export_sales_csv&sales_q=<?php echo urlencode($salesQ); ?>&sales_status=<?php echo urlencode($salesStatus); ?>" class="btn btn-primary" style="padding:6px 14px; font-size:0.84rem; display:inline-flex; align-items:center; gap:6px;">
+                    <span class="material-icons" style="font-size:16px;">download</span> CSV-Export
+                </a>
+            </div>
+        </div>
+
+        <div style="background: var(--card-bg, #fff); border: 1px solid var(--border-color); border-radius: 14px; overflow-x: auto;">
+            <table class="table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem;">
+                <thead style="background: rgba(0,0,0,0.02); border-bottom: 1px solid var(--border-color); color: var(--text-secondary);">
+                    <tr>
+                        <th style="padding: 10px 14px;">Datum / Bestell-Nr.</th>
+                        <th style="padding: 10px 14px;">Artikel &amp; SKU</th>
+                        <th style="padding: 10px 14px;">Menge</th>
+                        <th style="padding: 10px 14px;">Einzelpreis</th>
+                        <th style="padding: 10px 14px;">Gesamt</th>
+                        <th style="padding: 10px 14px;">Kunde</th>
+                        <th style="padding: 10px 14px;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($salesRows)): ?>
+                        <tr><td colspan="7" style="padding:2rem; text-align:center; color:var(--text-secondary);">Keine Verkaufspositionen gefunden.</td></tr>
+                    <?php else: ?>
+                        <?php foreach ($salesRows as $sr): ?>
+                            <tr style="border-bottom: 1px solid var(--border-color);">
+                                <td style="padding: 10px 14px;">
+                                    <strong><?php echo htmlspecialchars($sr['order_id']); ?></strong>
+                                    <div style="font-size:0.75rem; color:var(--text-secondary);"><?php echo htmlspecialchars($sr['created_at']); ?></div>
+                                </td>
+                                <td style="padding: 10px 14px;">
+                                    <strong><?php echo htmlspecialchars($sr['title']); ?></strong>
+                                    <div style="font-size:0.75rem; color:var(--text-secondary);">SKU: <?php echo htmlspecialchars($sr['sku']); ?></div>
+                                </td>
+                                <td style="padding: 10px 14px; font-weight:700;"><?php echo (int)$sr['qty']; ?>×</td>
+                                <td style="padding: 10px 14px;"><?php echo number_format($sr['unit_price'], 2, ',', '.'); ?> €</td>
+                                <td style="padding: 10px 14px; font-weight:800; color:var(--primary);"><?php echo number_format($sr['line_total'], 2, ',', '.'); ?> €</td>
+                                <td style="padding: 10px 14px;"><?php echo htmlspecialchars($sr['customer_name']); ?></td>
+                                <td style="padding: 10px 14px;"><span style="background:rgba(0,0,0,0.05); padding:3px 8px; border-radius:6px; font-size:0.78rem; font-weight:700;"><?php echo htmlspecialchars($sr['status']); ?></span></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>

@@ -81,6 +81,14 @@ if (!empty($_SESSION['admin_logged_in'])) {
         exit;
     }
 
+    if (isset($_GET['action']) && $_GET['action'] === 'shop_export_sales_csv') {
+        $csv = ShopManager::exportSalesLogCsv((string)($_GET['sales_q'] ?? ''), (string)($_GET['sales_status'] ?? ''));
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="weavecms_verkaufsprotokoll_' . date('Y-m-d') . '.csv"');
+        echo "\xEF\xBB\xBF" . $csv;
+        exit;
+    }
+
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !(class_exists('SandboxManager') && SandboxManager::isDemoActive())) {
         $action = $_POST['action'] ?? '';
 

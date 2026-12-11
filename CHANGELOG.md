@@ -18,6 +18,9 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 - 🛒 **Shop-Standalone (unabhängig von der Galerie), Themes & Optionen (`plugins/weave-shop/plugin.php`, `admin/settings.php`, `views/shop_section.php`):**
   - Neuer optionaler **Standalone-Modus** (`standalone_mode`): Rendert `?page=shop` eigenständig ohne CMS-Hauptmenü (funktioniert auch, wenn die Shop-Sektion auf der Startseite deaktiviert ist).
   - **5 Farb-Themes** (`cms`, `forest`, `ocean`, `amber`, `midnight`), **3 Darstellungs-Stile** (`classic`, `compact`, `cards`) sowie optionale Toggles für Bezahlmethoden-Badges (`show_payment_badges`) und Kategorie-Filterleiste (`show_category_filter`).
+  - **Einzelverkaufs-Protokoll (`ShopManager::getSalesLog`, `exportSalesLogCsv`):** Neuer Admin-Subtab *Verkaufsprotokoll* mit Suche/Statusfilter und CSV-Export pro einzelner verkaufter Artikelposition.
+- 📦 **Inventurmonitor (`plugins/weave-inventory/InventoryManager.php`, `admin/settings.php`):**
+  - Neuer Admin-Subtab *Inventurmonitor* (`getMonitorSnapshot()`) mit Bestandsampel (*Ausverkauft*, *Unter Meldebestand*, *OK*, *Unbegrenzt*), EK-Lagerwert, verkauften Stückzahlen aus dem Shop, letzter Lagerbewegung und Inventur-Abweichungen.
 - 🧭 **Zentrale Standalone-Sektionsauflösung (`libs/php/FrontendController.php`):**
   - Gemeinsamer Standalone-Renderer für `forum` und `shop` inklusive Fallback, falls die Sektion nicht auf `single_page` oder in der Startseiten-Sektionsliste steht.
 

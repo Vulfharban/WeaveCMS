@@ -80,6 +80,10 @@ $notifyEmail = $config['notify_email'] ?? '';
            style="padding: 10px 18px; text-decoration: none; font-weight: 700; font-size: 0.92rem; border-bottom: 3px solid <?php echo $activeInvTab === 'stocktaking' ? '#1e3a8a' : 'transparent'; ?>; color: <?php echo $activeInvTab === 'stocktaking' ? '#1e3a8a' : 'var(--text-secondary)'; ?>; display: inline-flex; align-items: center; gap: 6px;">
             <span class="material-icons" style="font-size: 18px;">checklist</span> Inventur-Abgleich
         </a>
+        <a href="?tab=tab-plugins&plugin_settings=weave-inventory&inv_subtab=monitor#tab-plugins" 
+           style="padding: 10px 18px; text-decoration: none; font-weight: 700; font-size: 0.92rem; border-bottom: 3px solid <?php echo $activeInvTab === 'monitor' ? '#1e3a8a' : 'transparent'; ?>; color: <?php echo $activeInvTab === 'monitor' ? '#1e3a8a' : 'var(--text-secondary)'; ?>; display: inline-flex; align-items: center; gap: 6px;">
+            <span class="material-icons" style="font-size: 18px;">monitoring</span> Inventurmonitor
+        </a>
         <a href="?tab=tab-plugins&plugin_settings=weave-inventory&inv_subtab=settings#tab-plugins" 
            style="padding: 10px 18px; text-decoration: none; font-weight: 700; font-size: 0.92rem; border-bottom: 3px solid <?php echo $activeInvTab === 'settings' ? '#1e3a8a' : 'transparent'; ?>; color: <?php echo $activeInvTab === 'settings' ? '#1e3a8a' : 'var(--text-secondary)'; ?>; display: inline-flex; align-items: center; gap: 6px;">
             <span class="material-icons" style="font-size: 18px;">tune</span> Einstellungen &amp; Export
@@ -436,6 +440,85 @@ $notifyEmail = $config['notify_email'] ?? '';
                     <span>Inventur-Ergebnis jetzt verbuchen &amp; Bestände anpassen</span>
                 </button>
             </form>
+        </div>
+
+    <!-- ===================================================================== -->
+    <!-- SUBTAB 4b: INVENTURMONITOR (LIVE-BESTANDSAMPEL & VERKÄUFE)            -->
+    <!-- ===================================================================== -->
+    <?php elseif ($activeInvTab === 'monitor'): ?>
+        <?php $mon = InventoryManager::getMonitorSnapshot(); ?>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:1.25rem;">
+            <div style="background:var(--card-bg,#fff); border:1px solid rgba(220,38,38,0.35); border-radius:12px; padding:12px 14px;">
+                <div style="font-size:0.75rem; color:#dc2626; font-weight:700; text-transform:uppercase;">Ausverkauft</div>
+                <div style="font-size:1.5rem; font-weight:800; color:#dc2626;"><?php echo (int)$mon['out_count']; ?></div>
+            </div>
+            <div style="background:var(--card-bg,#fff); border:1px solid rgba(245,158,11,0.4); border-radius:12px; padding:12px 14px;">
+                <div style="font-size:0.75rem; color:#b45309; font-weight:700; text-transform:uppercase;">Unter Meldebestand</div>
+                <div style="font-size:1.5rem; font-weight:800; color:#b45309;"><?php echo (int)$mon['low_count']; ?></div>
+            </div>
+            <div style="background:var(--card-bg,#fff); border:1px solid rgba(16,185,129,0.35); border-radius:12px; padding:12px 14px;">
+                <div style="font-size:0.75rem; color:#059669; font-weight:700; text-transform:uppercase;">Bestand OK</div>
+                <div style="font-size:1.5rem; font-weight:800; color:#059669;"><?php echo (int)$mon['ok_count']; ?></div>
+            </div>
+            <div style="background:var(--card-bg,#fff); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
+                <div style="font-size:0.75rem; color:var(--text-secondary); font-weight:700; text-transform:uppercase;">Verkaufte Stück (Shop)</div>
+                <div style="font-size:1.5rem; font-weight:800; color:#1e3a8a;"><?php echo (int)$mon['total_sold_units']; ?></div>
+            </div>
+            <div style="background:var(--card-bg,#fff); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
+                <div style="font-size:0.75rem; color:var(--text-secondary); font-weight:700; text-transform:uppercase;">Inventur-Abweichungen</div>
+                <div style="font-size:1.5rem; font-weight:800;"><?php echo (int)$mon['stocktake_diffs']; ?></div>
+            </div>
+        </div>
+
+        <div style="background: var(--card-bg, #fff); border: 1px solid var(--border-color); border-radius: 14px; overflow-x: auto;">
+            <table class="table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem;">
+                <thead style="background: rgba(0,0,0,0.02); border-bottom: 1px solid var(--border-color); color: var(--text-secondary);">
+                    <tr>
+                        <th style="padding: 10px 14px;">Status</th>
+                        <th style="padding: 10px 14px;">Artikel &amp; Lagerort</th>
+                        <th style="padding: 10px 14px;">Bestand / Min</th>
+                        <th style="padding: 10px 14px;">EK-Wert</th>
+                        <th style="padding: 10px 14px;">Verkauft (Shop)</th>
+                        <th style="padding: 10px 14px;">Letzte Bewegung</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($mon['rows'] as $mr):
+                        $a = $mr['article'];
+                        $h = $mr['health'];
+                        $badge = match($h) {
+                            'out' => '<span style="background:rgba(220,38,38,0.14); color:#dc2626; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800;">● Ausverkauft</span>',
+                            'low' => '<span style="background:rgba(245,158,11,0.16); color:#b45309; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800;">▲ Nachbestellen</span>',
+                            'unlimited' => '<span style="background:rgba(59,130,246,0.14); color:#1d4ed8; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800;">∞ Unbegrenzt</span>',
+                            default => '<span style="background:rgba(16,185,129,0.14); color:#059669; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800;">✓ OK</span>',
+                        };
+                        $lm = $mr['last_move'];
+                    ?>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 10px 14px;"><?php echo $badge; ?></td>
+                            <td style="padding: 10px 14px;">
+                                <strong><?php echo htmlspecialchars((string)$a['title']); ?></strong>
+                                <div style="font-size:0.75rem; color:var(--text-secondary);">SKU: <?php echo htmlspecialchars((string)$a['sku']); ?> &bull; <?php echo htmlspecialchars((string)$a['location']); ?></div>
+                            </td>
+                            <td style="padding: 10px 14px; font-weight:700;">
+                                <?php echo !empty($a['unlimited']) ? '∞' : ((int)$a['stock'] . ' / ' . (int)$a['min_stock'] . ' ' . htmlspecialchars((string)$a['unit'])); ?>
+                            </td>
+                            <td style="padding: 10px 14px;"><?php echo number_format($mr['stock_value'], 2, ',', '.'); ?> €</td>
+                            <td style="padding: 10px 14px;">
+                                <strong><?php echo (int)$mr['sold_qty']; ?>×</strong>
+                                <span style="font-size:0.78rem; color:var(--text-secondary);">(<?php echo number_format($mr['sold_rev'], 2, ',', '.'); ?> €)</span>
+                            </td>
+                            <td style="padding: 10px 14px; font-size:0.8rem; color:var(--text-secondary);">
+                                <?php if ($lm): ?>
+                                    <?php echo htmlspecialchars((string)($lm['type'] ?? '')); ?> (<?php echo ((int)($lm['delta'] ?? 0) >= 0 ? '+' : '') . (int)($lm['delta'] ?? 0); ?>) &bull; <?php echo htmlspecialchars((string)($lm['timestamp'] ?? '')); ?>
+                                <?php else: ?>
+                                    —
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
 
     <!-- ===================================================================== -->
