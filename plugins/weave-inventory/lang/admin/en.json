@@ -2,5 +2,21 @@
     "admin.inventory.title": "Inventory & Stock Management",
     "admin.inventory.tab_articles": "Articles & Stock",
     "admin.inventory.tab_movements": "Stock Movements (Audit)",
-    "admin.inventory.tab_settings": "Import/Export & API"
+    "admin.inventory.tab_settings": "Import/Export & API",
+    "admin.inventory.tab_monitor": "Inventory Monitor",
+    "admin.inventory.kpi_out": "Out of Stock",
+    "admin.inventory.kpi_low": "Below Reorder Level",
+    "admin.inventory.kpi_ok": "Stock OK",
+    "admin.inventory.kpi_sold_shop": "Units Sold (Shop)",
+    "admin.inventory.kpi_diffs": "Stocktake Variances",
+    "admin.inventory.col_status": "Status",
+    "admin.inventory.col_article_loc": "Article & Location",
+    "admin.inventory.col_stock_min": "Stock / Min",
+    "admin.inventory.col_cost_value": "Cost Value",
+    "admin.inventory.col_sold_shop": "Sold (Shop)",
+    "admin.inventory.col_last_move": "Last Movement",
+    "admin.inventory.badge_out": "Out of Stock",
+    "admin.inventory.badge_low": "Reorder",
+    "admin.inventory.badge_unlimited": "Unlimited",
+    "admin.inventory.badge_ok": "OK"
 }

@@ -439,6 +439,13 @@ class MarkdownParser {
     }
 
     /**
+     * Übersetzungshelfer für Shortcodes (funktioniert mit und ohne LanguageManager).
+     */
+    private static function tr(string $key, string $fallback): string {
+        return function_exists('__') ? (string)__($key, $fallback) : $fallback;
+    }
+
+    /**
      * Wandelt [map ...]-Shortcodes (OpenStreetMap / Google Maps) in eine DSGVO-2-Klick-Anfahrtskarte um.
      */
     private static function parseMapShortcodes(string $text): string {
@@ -453,8 +460,9 @@ class MarkdownParser {
             $lon = (isset($a['lon']) && $a['lon'] !== '' && is_numeric($a['lon'])) ? (float)$a['lon'] : null;
             $zoom = max(3, min(19, (int)($a['zoom'] ?? 15)));
             $height = max(240, min(700, (int)($a['height'] ?? 360)));
-            $title = trim($a['title'] ?? ($query !== '' ? $query : 'Anfahrtskarte'));
+            $title = trim($a['title'] ?? ($query !== '' ? $query : self::tr('embed.map_default_title', 'Anfahrtskarte')));
             $apiKey = trim($a['api_key'] ?? '');
+            $btnLabel = '🗺️ ' . self::tr('embed.map_load_btn', 'Karte laden');
 
             if ($provider === 'google') {
                 $qParam = $query !== '' ? $query : (($lat !== null && $lon !== null) ? ($lat . ',' . $lon) : 'Deutschland');
@@ -462,7 +470,7 @@ class MarkdownParser {
                     ? 'https://www.google.com/maps/embed/v1/place?key=' . rawurlencode($apiKey) . '&q=' . rawurlencode($qParam) . '&zoom=' . $zoom
                     : 'https://maps.google.com/maps?q=' . rawurlencode($qParam) . '&z=' . $zoom . '&output=embed';
                 $label = 'Google Maps';
-                $hint = 'Mit Klick auf „Karte laden“ wird eine Verbindung zu Google Maps aufgebaut (DSGVO-Hinweis).';
+                $hint = self::tr('embed.map_google_hint', 'Mit Klick auf „Karte laden“ wird eine Verbindung zu Google Maps aufgebaut (DSGVO-Hinweis).');
             } else {
                 if ($lat !== null && $lon !== null) {
                     $delta = 0.008 * pow(2, max(0, 15 - $zoom));
@@ -475,17 +483,17 @@ class MarkdownParser {
                     $embedUrl = 'https://www.openstreetmap.org/export/embed.html?bbox=' . rawurlencode($bbox) . '&layer=mapnik&marker=' . rawurlencode($lat . ',' . $lon);
                 } elseif ($query !== '') {
                     $embedUrl = 'https://maps.google.com/maps?q=' . rawurlencode($query) . '&z=' . $zoom . '&output=embed';
-                    $label = 'Anfahrtskarte (Adresse)';
-                    $hint = 'Mit Klick auf „Karte laden“ wird die Adresskarte über einen externen Kartendienst geladen.';
-                    return self::renderTwoClickEmbedCard($embedUrl, $label, $title, '🗺️ Karte laden', $hint, $height);
+                    $label = self::tr('embed.map_address_label', 'Anfahrtskarte (Adresse)');
+                    $hint = self::tr('embed.map_address_hint', 'Mit Klick auf „Karte laden“ wird die Adresskarte über einen externen Kartendienst geladen.');
+                    return self::renderTwoClickEmbedCard($embedUrl, $label, $title, $btnLabel, $hint, $height);
                 } else {
                     $embedUrl = 'https://www.openstreetmap.org/export/embed.html?bbox=10.35,51.10,10.55,51.23&layer=mapnik';
                 }
                 $label = 'OpenStreetMap';
-                $hint = 'Mit Klick auf „Karte laden“ werden Kartenkacheln von OpenStreetMap (openstreetmap.org) geladen.';
+                $hint = self::tr('embed.map_osm_hint', 'Mit Klick auf „Karte laden“ werden Kartenkacheln von OpenStreetMap (openstreetmap.org) geladen.');
             }
 
-            return self::renderTwoClickEmbedCard($embedUrl, $label, $title, '🗺️ Karte laden', $hint, $height);
+            return self::renderTwoClickEmbedCard($embedUrl, $label, $title, $btnLabel, $hint, $height);
         }, $text);
     }
 
@@ -504,16 +512,18 @@ class MarkdownParser {
             }
             $title = trim($a['title'] ?? '');
             $height = max(240, min(720, (int)($a['height'] ?? 400)));
+            $btnVideo = '🎬 ' . self::tr('embed.video_load_btn', 'Video laden');
+            $fallbackTitle = self::tr('embed.video_default_title', 'Externes Video');
 
             // YouTube erkennen
             if (preg_match('~(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtube-nocookie\.com/embed/|youtu\.be/)([a-zA-Z0-9_-]{11})~i', $src, $ym)) {
                 $embedUrl = 'https://www.youtube-nocookie.com/embed/' . $ym[1] . '?rel=0';
                 return self::renderTwoClickEmbedCard(
                     $embedUrl,
-                    'YouTube Video (Datenschutz-Modus)',
-                    $title !== '' ? $title : 'Externes Video',
-                    '🎬 Video laden',
-                    'Mit Klick auf „Video laden“ wird das Video von youtube-nocookie.com geladen.',
+                    self::tr('embed.video_youtube_label', 'YouTube Video (Datenschutz-Modus)'),
+                    $title !== '' ? $title : $fallbackTitle,
+                    $btnVideo,
+                    self::tr('embed.video_youtube_hint', 'Mit Klick auf „Video laden“ wird das Video von youtube-nocookie.com geladen.'),
                     $height
                 );
             }
@@ -524,9 +534,9 @@ class MarkdownParser {
                 return self::renderTwoClickEmbedCard(
                     $embedUrl,
                     'Vimeo Video',
-                    $title !== '' ? $title : 'Externes Video',
-                    '🎬 Video laden',
-                    'Mit Klick auf „Video laden“ wird das Video von player.vimeo.com geladen.',
+                    $title !== '' ? $title : $fallbackTitle,
+                    $btnVideo,
+                    self::tr('embed.video_vimeo_hint', 'Mit Klick auf „Video laden“ wird das Video von player.vimeo.com geladen.'),
                     $height
                 );
             }

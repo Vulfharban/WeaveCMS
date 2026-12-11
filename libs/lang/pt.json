@@ -91,5 +91,16 @@
     "nav.helpdesk": "Suporte",
     "nav.games": "Jogos",
     "btn.play_now": "Jogar agora",
-    "btn.download_client": "Baixar cliente"
+    "btn.download_client": "Baixar cliente",
+    "embed.map_default_title": "Mapa de localização",
+    "embed.map_load_btn": "Carregar mapa",
+    "embed.map_google_hint": "Ao clicar em \"Carregar mapa\", é estabelecida ligação ao Google Maps.",
+    "embed.map_address_label": "Mapa (Endereço)",
+    "embed.map_address_hint": "Ao clicar em \"Carregar mapa\", o mapa será carregado a partir de um serviço externo.",
+    "embed.map_osm_hint": "Ao clicar em \"Carregar mapa\", os mapas do OpenStreetMap serão carregados.",
+    "embed.video_load_btn": "Carregar vídeo",
+    "embed.video_default_title": "Vídeo externo",
+    "embed.video_youtube_label": "Vídeo YouTube (Modo privacidade)",
+    "embed.video_youtube_hint": "Ao clicar em \"Carregar vídeo\", o vídeo será carregado de youtube-nocookie.com.",
+    "embed.video_vimeo_hint": "Ao clicar em \"Carregar vídeo\", o vídeo será carregado de player.vimeo.com."
 }

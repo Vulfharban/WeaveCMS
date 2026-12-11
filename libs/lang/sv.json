@@ -35,7 +35,7 @@
     "legal.tmg_notice": "Lagstadgad information",
     "legal.contact_headline": "Kontakt",
     "legal.supervisory": "Tillsynsmyndighet",
-    "legal.vat_id": "Organisationsnummer / Moms",
+    "legal.vat_id": "Organisationsnummer \/ Moms",
     "legal.disclaimer": "Ansvarsfriskrivning",
     "toast.link_copied": "Länk kopierad!",
     "toast.course_link_copied": "Kurslänk kopierad till urklipp!",
@@ -91,5 +91,16 @@
     "nav.helpdesk": "Support",
     "nav.games": "Spel",
     "btn.play_now": "Spela nu",
-    "btn.download_client": "Ladda ner klient"
+    "btn.download_client": "Ladda ner klient",
+    "embed.map_default_title": "Vägkarta",
+    "embed.map_load_btn": "Ladda karta",
+    "embed.map_google_hint": "Klicka på \"Ladda karta\" för att ansluta till Google Maps.",
+    "embed.map_address_label": "Karta (Adress)",
+    "embed.map_address_hint": "Klicka på \"Ladda karta\" för att ladda kartan från en extern tjänst.",
+    "embed.map_osm_hint": "Klicka på \"Ladda karta\" för att ladda kartrutor från OpenStreetMap.",
+    "embed.video_load_btn": "Ladda video",
+    "embed.video_default_title": "Extern video",
+    "embed.video_youtube_label": "YouTube Video (Integritetsläge)",
+    "embed.video_youtube_hint": "Klicka på \"Ladda video\" för att ladda videon från youtube-nocookie.com.",
+    "embed.video_vimeo_hint": "Klicka på \"Ladda video\" för att ladda videon från player.vimeo.com."
 }

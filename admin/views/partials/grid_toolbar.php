@@ -90,11 +90,11 @@ $grid_icon_layouts = [
     </button>
 
     <!-- Anfahrtskarte ([map]) & Video ([video]) Shortcodes -->
-    <button type="button" onclick="insertUniversalSnippet(this, 'map', '<?php echo $tb_id; ?>')" class="btn btn-secondary" title="Anfahrtskarte (OpenStreetMap / Google Maps) einfügen" style="padding:4px 9px; font-size:0.8rem; border-radius:8px; display:inline-flex; align-items:center; gap:4px;">
-        <span class="material-icons" style="font-size:16px;">map</span> Karte
+    <button type="button" onclick="insertUniversalSnippet(this, 'map', '<?php echo $tb_id; ?>')" class="btn btn-secondary" title="<?php echo htmlspecialchars(__a('admin.pages.toolbar_map_title', 'Anfahrtskarte (OpenStreetMap / Google Maps) einfügen')); ?>" style="padding:4px 9px; font-size:0.8rem; border-radius:8px; display:inline-flex; align-items:center; gap:4px;">
+        <span class="material-icons" style="font-size:16px;">map</span> <?php echo htmlspecialchars(__a('admin.pages.toolbar_map', 'Karte')); ?>
     </button>
-    <button type="button" onclick="insertUniversalSnippet(this, 'video', '<?php echo $tb_id; ?>')" class="btn btn-secondary" title="Video (MP4, YouTube oder Vimeo) einfügen" style="padding:4px 9px; font-size:0.8rem; border-radius:8px; display:inline-flex; align-items:center; gap:4px;">
-        <span class="material-icons" style="font-size:16px;">smart_display</span> Video
+    <button type="button" onclick="insertUniversalSnippet(this, 'video', '<?php echo $tb_id; ?>')" class="btn btn-secondary" title="<?php echo htmlspecialchars(__a('admin.pages.toolbar_video_title', 'Video (MP4, YouTube oder Vimeo) einfügen')); ?>" style="padding:4px 9px; font-size:0.8rem; border-radius:8px; display:inline-flex; align-items:center; gap:4px;">
+        <span class="material-icons" style="font-size:16px;">smart_display</span> <?php echo htmlspecialchars(__a('admin.pages.toolbar_video', 'Video')); ?>
     </button>
 
     <!-- Block-Vorlagen -->

@@ -91,5 +91,16 @@
     "nav.helpdesk": "Υποστήριξη",
     "nav.games": "Παιχνίδια",
     "btn.play_now": "Παίξτε τώρα",
-    "btn.download_client": "Λήψη προγράμματος-πελάτη"
+    "btn.download_client": "Λήψη προγράμματος-πελάτη",
+    "embed.map_default_title": "Χάρτης πρόσβασης",
+    "embed.map_load_btn": "Φόρτωση χάρτη",
+    "embed.map_google_hint": "Πατώντας «Φόρτωση χάρτη» γίνεται σύνδεση με το Google Maps.",
+    "embed.map_address_label": "Χάρτης (Διεύθυνση)",
+    "embed.map_address_hint": "Πατώντας «Φόρτωση χάρτη» ο χάρτης φορτώνεται από εξωτερική υπηρεσία.",
+    "embed.map_osm_hint": "Πατώντας «Φόρτωση χάρτη» φορτώνονται χάρτες από το OpenStreetMap.",
+    "embed.video_load_btn": "Φόρτωση βίντεο",
+    "embed.video_default_title": "Εξωτερικό βίντεο",
+    "embed.video_youtube_label": "Βίντεο YouTube (Λειτουργία απορρήτου)",
+    "embed.video_youtube_hint": "Πατώντας «Φόρτωση βίντεο» το βίντεο φορτώνεται από το youtube-nocookie.com.",
+    "embed.video_vimeo_hint": "Πατώντας «Φόρτωση βίντεο» το βίντεο φορτώνεται από το player.vimeo.com."
 }

@@ -35,7 +35,7 @@
     "legal.tmg_notice": "Informations légales",
     "legal.contact_headline": "Contact",
     "legal.supervisory": "Autorité de surveillance",
-    "legal.vat_id": "TVA / Numéro fiscal",
+    "legal.vat_id": "TVA \/ Numéro fiscal",
     "legal.disclaimer": "Clause de non-responsabilité",
     "toast.link_copied": "Lien copié !",
     "toast.course_link_copied": "Lien d'invitation copié !",
@@ -91,5 +91,16 @@
     "nav.helpdesk": "Assistance",
     "nav.games": "Jeux",
     "btn.play_now": "Jouer maintenant",
-    "btn.download_client": "Télécharger le client"
+    "btn.download_client": "Télécharger le client",
+    "embed.map_default_title": "Plan d’accès",
+    "embed.map_load_btn": "Charger la carte",
+    "embed.map_google_hint": "En cliquant sur « Charger la carte », une connexion à Google Maps est établie.",
+    "embed.map_address_label": "Plan d’accès (Adresse)",
+    "embed.map_address_hint": "En cliquant sur « Charger la carte », la carte est chargée via un service externe.",
+    "embed.map_osm_hint": "En cliquant sur « Charger la carte », les tuiles d’OpenStreetMap sont chargées.",
+    "embed.video_load_btn": "Charger la vidéo",
+    "embed.video_default_title": "Vidéo externe",
+    "embed.video_youtube_label": "Vidéo YouTube (Mode confidentialité)",
+    "embed.video_youtube_hint": "En cliquant sur « Charger la vidéo », la vidéo est chargée depuis youtube-nocookie.com.",
+    "embed.video_vimeo_hint": "En cliquant sur « Charger la vidéo », la vidéo est chargée depuis player.vimeo.com."
 }

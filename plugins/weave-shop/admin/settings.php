@@ -91,7 +91,7 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
     $shopSubTabs = [
         'products'   => ['title' => 'Produkte (' . count($products) . ')', 'icon' => 'inventory_2'],
         'orders'     => ['title' => 'Bestellungen (' . count($orders) . ')', 'icon' => 'receipt_long'],
-        'sales_log'  => ['title' => 'Verkaufsprotokoll', 'icon' => 'point_of_sale'],
+        'sales_log'  => ['title' => (function_exists('__a') ? __a('admin.shop.tab_sales_log', 'Verkaufsprotokoll') : 'Verkaufsprotokoll'), 'icon' => 'point_of_sale'],
         'invoices'   => ['title' => 'Rechnungen & Archiv (' . count(InvoiceManager::getInvoices()) . ')', 'icon' => 'description'],
         'payments'   => ['title' => 'Zahlungsarten (Vorkasse, CC, PayPal, WERO)', 'icon' => 'payments'],
         'settings'   => ['title' => 'Shop-Einstellungen', 'icon' => 'tune'],
@@ -313,6 +313,7 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
     <!-- ===================================================================== -->
     <?php elseif ($activeSubTab === 'sales_log'): ?>
         <?php
+        $tShop = static fn(string $k, string $fb): string => function_exists('__a') ? __a($k, $fb) : $fb;
         $salesQ = trim((string)($_GET['sales_q'] ?? ''));
         $salesStatus = trim((string)($_GET['sales_status'] ?? ''));
         $salesRows = ShopManager::getSalesLog($salesQ, $salesStatus);
@@ -321,10 +322,10 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
         ?>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:1rem;">
             <div>
-                <h4 style="margin:0; font-size:1.15rem; font-weight:700;">Einzelverkaufs-Protokoll (<?php echo count($salesRows); ?> Positionen)</h4>
+                <h4 style="margin:0; font-size:1.15rem; font-weight:700;"><?php echo htmlspecialchars($tShop('admin.shop.sales_log_title', 'Einzelverkaufs-Protokoll')); ?> (<?php echo count($salesRows); ?> <?php echo htmlspecialchars($tShop('admin.shop.sales_log_items', 'Positionen')); ?>)</h4>
                 <div style="font-size:0.84rem; color:var(--text-secondary);">
-                    Verkaufte Stückzahl: <strong><?php echo (int)$salesQtySum; ?></strong> &bull;
-                    Summe Positionen: <strong><?php echo number_format($salesRevSum, 2, ',', '.'); ?> €</strong>
+                    <?php echo htmlspecialchars($tShop('admin.shop.sales_log_qty_sum', 'Verkaufte Stückzahl:')); ?> <strong><?php echo (int)$salesQtySum; ?></strong> &bull;
+                    <?php echo htmlspecialchars($tShop('admin.shop.sales_log_rev_sum', 'Summe Positionen:')); ?> <strong><?php echo number_format($salesRevSum, 2, ',', '.'); ?> €</strong>
                 </div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -332,19 +333,19 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
                     <input type="hidden" name="tab" value="tab-plugins">
                     <input type="hidden" name="plugin_settings" value="weave-shop">
                     <input type="hidden" name="shop_subtab" value="sales_log">
-                    <input type="text" name="sales_q" value="<?php echo htmlspecialchars($salesQ); ?>" placeholder="Artikel, SKU, Bestell-Nr..." class="form-control" style="width:190px; padding:5px 10px; font-size:0.84rem;">
+                    <input type="text" name="sales_q" value="<?php echo htmlspecialchars($salesQ); ?>" placeholder="<?php echo htmlspecialchars($tShop('admin.shop.sales_log_search_ph', 'Artikel, SKU, Bestell-Nr...')); ?>" class="form-control" style="width:190px; padding:5px 10px; font-size:0.84rem;">
                     <select name="sales_status" class="form-control" style="width:140px; padding:5px 8px; font-size:0.84rem;">
-                        <option value="">Alle Status</option>
-                        <option value="pending" <?php echo $salesStatus === 'pending' ? 'selected' : ''; ?>>Ausstehend</option>
-                        <option value="paid" <?php echo $salesStatus === 'paid' ? 'selected' : ''; ?>>Bezahlt</option>
-                        <option value="shipped" <?php echo $salesStatus === 'shipped' ? 'selected' : ''; ?>>Versendet</option>
-                        <option value="completed" <?php echo $salesStatus === 'completed' ? 'selected' : ''; ?>>Abgeschlossen</option>
-                        <option value="cancelled" <?php echo $salesStatus === 'cancelled' ? 'selected' : ''; ?>>Storniert</option>
+                        <option value=""><?php echo htmlspecialchars($tShop('admin.shop.sales_log_all_status', 'Alle Status')); ?></option>
+                        <option value="pending" <?php echo $salesStatus === 'pending' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tShop('admin.shop.status_pending', 'Ausstehend')); ?></option>
+                        <option value="paid" <?php echo $salesStatus === 'paid' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tShop('admin.shop.status_paid', 'Bezahlt')); ?></option>
+                        <option value="shipped" <?php echo $salesStatus === 'shipped' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tShop('admin.shop.status_shipped', 'Versendet')); ?></option>
+                        <option value="completed" <?php echo $salesStatus === 'completed' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tShop('admin.shop.status_completed', 'Abgeschlossen')); ?></option>
+                        <option value="cancelled" <?php echo $salesStatus === 'cancelled' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tShop('admin.shop.status_cancelled', 'Storniert')); ?></option>
                     </select>
-                    <button type="submit" class="btn btn-outline" style="padding:5px 12px; font-size:0.84rem;">Filtern</button>
+                    <button type="submit" class="btn btn-outline" style="padding:5px 12px; font-size:0.84rem;"><?php echo htmlspecialchars($tShop('admin.shop.filter_btn', 'Filtern')); ?></button>
                 </form>
                 <a href="?action=shop_export_sales_csv&sales_q=<?php echo urlencode($salesQ); ?>&sales_status=<?php echo urlencode($salesStatus); ?>" class="btn btn-primary" style="padding:6px 14px; font-size:0.84rem; display:inline-flex; align-items:center; gap:6px;">
-                    <span class="material-icons" style="font-size:16px;">download</span> CSV-Export
+                    <span class="material-icons" style="font-size:16px;">download</span> <?php echo htmlspecialchars($tShop('admin.shop.csv_export', 'CSV-Export')); ?>
                 </a>
             </div>
         </div>
@@ -353,18 +354,18 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
             <table class="table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem;">
                 <thead style="background: rgba(0,0,0,0.02); border-bottom: 1px solid var(--border-color); color: var(--text-secondary);">
                     <tr>
-                        <th style="padding: 10px 14px;">Datum / Bestell-Nr.</th>
-                        <th style="padding: 10px 14px;">Artikel &amp; SKU</th>
-                        <th style="padding: 10px 14px;">Menge</th>
-                        <th style="padding: 10px 14px;">Einzelpreis</th>
-                        <th style="padding: 10px 14px;">Gesamt</th>
-                        <th style="padding: 10px 14px;">Kunde</th>
-                        <th style="padding: 10px 14px;">Status</th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_date_order', 'Datum / Bestell-Nr.')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_article_sku', 'Artikel & SKU')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_qty', 'Menge')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_unit_price', 'Einzelpreis')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_total', 'Gesamt')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_customer', 'Kunde')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_status', 'Status')); ?></th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($salesRows)): ?>
-                        <tr><td colspan="7" style="padding:2rem; text-align:center; color:var(--text-secondary);">Keine Verkaufspositionen gefunden.</td></tr>
+                        <tr><td colspan="7" style="padding:2rem; text-align:center; color:var(--text-secondary);"><?php echo htmlspecialchars($tShop('admin.shop.sales_log_empty', 'Keine Verkaufspositionen gefunden.')); ?></td></tr>
                     <?php else: ?>
                         <?php foreach ($salesRows as $sr): ?>
                             <tr style="border-bottom: 1px solid var(--border-color);">

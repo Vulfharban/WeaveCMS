@@ -2,5 +2,21 @@
     "admin.inventory.title": "Lager- & Artikelverwaltung",
     "admin.inventory.tab_articles": "Artikel & Bestände",
     "admin.inventory.tab_movements": "Lagerbewegungen (Audit)",
-    "admin.inventory.tab_settings": "Import/Export & API"
+    "admin.inventory.tab_settings": "Import/Export & API",
+    "admin.inventory.tab_monitor": "Inventurmonitor",
+    "admin.inventory.kpi_out": "Ausverkauft",
+    "admin.inventory.kpi_low": "Unter Meldebestand",
+    "admin.inventory.kpi_ok": "Bestand OK",
+    "admin.inventory.kpi_sold_shop": "Verkaufte Stück (Shop)",
+    "admin.inventory.kpi_diffs": "Inventur-Abweichungen",
+    "admin.inventory.col_status": "Status",
+    "admin.inventory.col_article_loc": "Artikel & Lagerort",
+    "admin.inventory.col_stock_min": "Bestand / Min",
+    "admin.inventory.col_cost_value": "EK-Wert",
+    "admin.inventory.col_sold_shop": "Verkauft (Shop)",
+    "admin.inventory.col_last_move": "Letzte Bewegung",
+    "admin.inventory.badge_out": "Ausverkauft",
+    "admin.inventory.badge_low": "Nachbestellen",
+    "admin.inventory.badge_unlimited": "Unbegrenzt",
+    "admin.inventory.badge_ok": "OK"
 }

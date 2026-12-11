@@ -34,8 +34,8 @@
     "legal.privacy_tab": "Datenschutz (DSGVO)",
     "legal.tmg_notice": "Angaben gemäß § 5 TMG",
     "legal.contact_headline": "Kontakt",
-    "legal.supervisory": "Zuständige Aufsichtsbehörde / Kammer",
-    "legal.vat_id": "Umsatzsteuer / Steuerhinweis",
+    "legal.supervisory": "Zuständige Aufsichtsbehörde \/ Kammer",
+    "legal.vat_id": "Umsatzsteuer \/ Steuerhinweis",
     "legal.disclaimer": "Haftungsausschluss",
     "toast.link_copied": "Link kopiert!",
     "toast.course_link_copied": "Kurs-Einladungslink in Zwischenablage kopiert!",
@@ -103,5 +103,16 @@
     "nav.helpdesk": "Helpdesk",
     "nav.games": "Gaming",
     "btn.play_now": "Jetzt spielen",
-    "btn.download_client": "Client herunterladen"
+    "btn.download_client": "Client herunterladen",
+    "embed.map_default_title": "Anfahrtskarte",
+    "embed.map_load_btn": "Karte laden",
+    "embed.map_google_hint": "Mit Klick auf „Karte laden“ wird eine Verbindung zu Google Maps aufgebaut (DSGVO-Hinweis).",
+    "embed.map_address_label": "Anfahrtskarte (Adresse)",
+    "embed.map_address_hint": "Mit Klick auf „Karte laden“ wird die Adresskarte über einen externen Kartendienst geladen.",
+    "embed.map_osm_hint": "Mit Klick auf „Karte laden“ werden Kartenkacheln von OpenStreetMap (openstreetmap.org) geladen.",
+    "embed.video_load_btn": "Video laden",
+    "embed.video_default_title": "Externes Video",
+    "embed.video_youtube_label": "YouTube Video (Datenschutz-Modus)",
+    "embed.video_youtube_hint": "Mit Klick auf „Video laden“ wird das Video von youtube-nocookie.com geladen.",
+    "embed.video_vimeo_hint": "Mit Klick auf „Video laden“ wird das Video von player.vimeo.com geladen."
 }

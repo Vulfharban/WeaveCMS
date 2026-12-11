@@ -91,5 +91,16 @@
     "nav.helpdesk": "Kundestøtte",
     "nav.games": "Spill",
     "btn.play_now": "Spill nå",
-    "btn.download_client": "Last ned klient"
+    "btn.download_client": "Last ned klient",
+    "embed.map_default_title": "Veikart",
+    "embed.map_load_btn": "Last inn kart",
+    "embed.map_google_hint": "Ved å klikke «Last inn kart» opprettes det forbindelse til Google Maps.",
+    "embed.map_address_label": "Kart (Adresse)",
+    "embed.map_address_hint": "Ved å klikke «Last inn kart» lastes kartet fra en ekstern tjeneste.",
+    "embed.map_osm_hint": "Ved å klikke «Last inn kart» lastes kartfliser fra OpenStreetMap.",
+    "embed.video_load_btn": "Last inn video",
+    "embed.video_default_title": "Ekstern video",
+    "embed.video_youtube_label": "YouTube Video (Personvernmodus)",
+    "embed.video_youtube_hint": "Ved å klikke «Last inn video» lastes videoen fra youtube-nocookie.com.",
+    "embed.video_vimeo_hint": "Ved å klikke «Last inn video» lastes videoen fra player.vimeo.com."
 }

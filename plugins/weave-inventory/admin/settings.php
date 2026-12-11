@@ -82,7 +82,7 @@ $notifyEmail = $config['notify_email'] ?? '';
         </a>
         <a href="?tab=tab-plugins&plugin_settings=weave-inventory&inv_subtab=monitor#tab-plugins" 
            style="padding: 10px 18px; text-decoration: none; font-weight: 700; font-size: 0.92rem; border-bottom: 3px solid <?php echo $activeInvTab === 'monitor' ? '#1e3a8a' : 'transparent'; ?>; color: <?php echo $activeInvTab === 'monitor' ? '#1e3a8a' : 'var(--text-secondary)'; ?>; display: inline-flex; align-items: center; gap: 6px;">
-            <span class="material-icons" style="font-size: 18px;">monitoring</span> Inventurmonitor
+            <span class="material-icons" style="font-size: 18px;">monitoring</span> <?php echo htmlspecialchars(function_exists('__a') ? __a('admin.inventory.tab_monitor', 'Inventurmonitor') : 'Inventurmonitor'); ?>
         </a>
         <a href="?tab=tab-plugins&plugin_settings=weave-inventory&inv_subtab=settings#tab-plugins" 
            style="padding: 10px 18px; text-decoration: none; font-weight: 700; font-size: 0.92rem; border-bottom: 3px solid <?php echo $activeInvTab === 'settings' ? '#1e3a8a' : 'transparent'; ?>; color: <?php echo $activeInvTab === 'settings' ? '#1e3a8a' : 'var(--text-secondary)'; ?>; display: inline-flex; align-items: center; gap: 6px;">
@@ -446,26 +446,29 @@ $notifyEmail = $config['notify_email'] ?? '';
     <!-- SUBTAB 4b: INVENTURMONITOR (LIVE-BESTANDSAMPEL & VERKÄUFE)            -->
     <!-- ===================================================================== -->
     <?php elseif ($activeInvTab === 'monitor'): ?>
-        <?php $mon = InventoryManager::getMonitorSnapshot(); ?>
+        <?php
+        $tInv = static fn(string $k, string $fb): string => function_exists('__a') ? __a($k, $fb) : $fb;
+        $mon = InventoryManager::getMonitorSnapshot();
+        ?>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:1.25rem;">
             <div style="background:var(--card-bg,#fff); border:1px solid rgba(220,38,38,0.35); border-radius:12px; padding:12px 14px;">
-                <div style="font-size:0.75rem; color:#dc2626; font-weight:700; text-transform:uppercase;">Ausverkauft</div>
+                <div style="font-size:0.75rem; color:#dc2626; font-weight:700; text-transform:uppercase;"><?php echo htmlspecialchars($tInv('admin.inventory.kpi_out', 'Ausverkauft')); ?></div>
                 <div style="font-size:1.5rem; font-weight:800; color:#dc2626;"><?php echo (int)$mon['out_count']; ?></div>
             </div>
             <div style="background:var(--card-bg,#fff); border:1px solid rgba(245,158,11,0.4); border-radius:12px; padding:12px 14px;">
-                <div style="font-size:0.75rem; color:#b45309; font-weight:700; text-transform:uppercase;">Unter Meldebestand</div>
+                <div style="font-size:0.75rem; color:#b45309; font-weight:700; text-transform:uppercase;"><?php echo htmlspecialchars($tInv('admin.inventory.kpi_low', 'Unter Meldebestand')); ?></div>
                 <div style="font-size:1.5rem; font-weight:800; color:#b45309;"><?php echo (int)$mon['low_count']; ?></div>
             </div>
             <div style="background:var(--card-bg,#fff); border:1px solid rgba(16,185,129,0.35); border-radius:12px; padding:12px 14px;">
-                <div style="font-size:0.75rem; color:#059669; font-weight:700; text-transform:uppercase;">Bestand OK</div>
+                <div style="font-size:0.75rem; color:#059669; font-weight:700; text-transform:uppercase;"><?php echo htmlspecialchars($tInv('admin.inventory.kpi_ok', 'Bestand OK')); ?></div>
                 <div style="font-size:1.5rem; font-weight:800; color:#059669;"><?php echo (int)$mon['ok_count']; ?></div>
             </div>
             <div style="background:var(--card-bg,#fff); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
-                <div style="font-size:0.75rem; color:var(--text-secondary); font-weight:700; text-transform:uppercase;">Verkaufte Stück (Shop)</div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); font-weight:700; text-transform:uppercase;"><?php echo htmlspecialchars($tInv('admin.inventory.kpi_sold_shop', 'Verkaufte Stück (Shop)')); ?></div>
                 <div style="font-size:1.5rem; font-weight:800; color:#1e3a8a;"><?php echo (int)$mon['total_sold_units']; ?></div>
             </div>
             <div style="background:var(--card-bg,#fff); border:1px solid var(--border-color); border-radius:12px; padding:12px 14px;">
-                <div style="font-size:0.75rem; color:var(--text-secondary); font-weight:700; text-transform:uppercase;">Inventur-Abweichungen</div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); font-weight:700; text-transform:uppercase;"><?php echo htmlspecialchars($tInv('admin.inventory.kpi_diffs', 'Inventur-Abweichungen')); ?></div>
                 <div style="font-size:1.5rem; font-weight:800;"><?php echo (int)$mon['stocktake_diffs']; ?></div>
             </div>
         </div>
@@ -474,12 +477,12 @@ $notifyEmail = $config['notify_email'] ?? '';
             <table class="table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem;">
                 <thead style="background: rgba(0,0,0,0.02); border-bottom: 1px solid var(--border-color); color: var(--text-secondary);">
                     <tr>
-                        <th style="padding: 10px 14px;">Status</th>
-                        <th style="padding: 10px 14px;">Artikel &amp; Lagerort</th>
-                        <th style="padding: 10px 14px;">Bestand / Min</th>
-                        <th style="padding: 10px 14px;">EK-Wert</th>
-                        <th style="padding: 10px 14px;">Verkauft (Shop)</th>
-                        <th style="padding: 10px 14px;">Letzte Bewegung</th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tInv('admin.inventory.col_status', 'Status')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tInv('admin.inventory.col_article_loc', 'Artikel & Lagerort')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tInv('admin.inventory.col_stock_min', 'Bestand / Min')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tInv('admin.inventory.col_cost_value', 'EK-Wert')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tInv('admin.inventory.col_sold_shop', 'Verkauft (Shop)')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tInv('admin.inventory.col_last_move', 'Letzte Bewegung')); ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -487,10 +490,10 @@ $notifyEmail = $config['notify_email'] ?? '';
                         $a = $mr['article'];
                         $h = $mr['health'];
                         $badge = match($h) {
-                            'out' => '<span style="background:rgba(220,38,38,0.14); color:#dc2626; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800;">● Ausverkauft</span>',
-                            'low' => '<span style="background:rgba(245,158,11,0.16); color:#b45309; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800;">▲ Nachbestellen</span>',
-                            'unlimited' => '<span style="background:rgba(59,130,246,0.14); color:#1d4ed8; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800;">∞ Unbegrenzt</span>',
-                            default => '<span style="background:rgba(16,185,129,0.14); color:#059669; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800;">✓ OK</span>',
+                            'out' => '<span style="background:rgba(220,38,38,0.14); color:#dc2626; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800;">● ' . htmlspecialchars($tInv('admin.inventory.badge_out', 'Ausverkauft')) . '</span>',
+                            'low' => '<span style="background:rgba(245,158,11,0.16); color:#b45309; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800;">▲ ' . htmlspecialchars($tInv('admin.inventory.badge_low', 'Nachbestellen')) . '</span>',
+                            'unlimited' => '<span style="background:rgba(59,130,246,0.14); color:#1d4ed8; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800;">∞ ' . htmlspecialchars($tInv('admin.inventory.badge_unlimited', 'Unbegrenzt')) . '</span>',
+                            default => '<span style="background:rgba(16,185,129,0.14); color:#059669; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800;">✓ ' . htmlspecialchars($tInv('admin.inventory.badge_ok', 'OK')) . '</span>',
                         };
                         $lm = $mr['last_move'];
                     ?>
