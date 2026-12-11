@@ -6,6 +6,18 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
+## [Unreleased] - 10. Dezember 2026
+
+### 🛡️ Admin-WAF-Schutz & Browser-Übersetzungsschutz (`AdminController`, `admin.js`, `header.php`)
+
+- 🔒 **Globaler Base64-WAF-Schutz für Inhaltsformulare (`libs/php/AdminController.php`, `libs/js/admin.js`, `admin/views/tab_texts.php`):**
+  - `AdminController::handlePost()` dekodiert automatisch alle mit `waf_encoded=1` gesendeten `*_b64`-Felder zurück nach `$_POST`.
+  - Die Formulare `texts-update-form` (Startseite & Über-mich-Texte), `section-editor-form`, `page-form` und `blog-form` kodieren Text- und Textarea-Felder beim Absenden UTF-8-Base64-kodiert (inkl. `pageshow`-Wiederherstellung), sodass Hoster-WAFs (`WS-403-WAF`) bei technischen Begriffen wie `MySQL`, `MariaDB`, `SQLite` oder `PHP` nicht mehr blockieren.
+- 🌐 **Schutz vor Browser-Auto-Übersetzung im Admin (`admin/views/header.php`, `libs/js/admin.js`):**
+  - `class="notranslate" translate="no"` am `<html>`-Tag und `<meta name="google" content="notranslate">` im Admin-Header sowie `notranslate` + `translate="no"` auf allen `.material-icons`-Elementen verhindern, dass Chrome beim Wechsel auf `EN` die Oberfläche zurückübersetzt und Material-Icon-Ligaturen zerschießt.
+
+---
+
 ## [v1.3.6.1] - 10. Dezember 2026
 
 ### 🧩 Vollbild-Admin-Seiten für Plugins (`admin/index.php`, `tab_plugins.php`, `admin.js`)

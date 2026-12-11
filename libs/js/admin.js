@@ -26,7 +26,7 @@ function switchTab(tabId, scrollToTop = true) {
     document.querySelectorAll('.admin-section').forEach(sec => {
         sec.classList.remove('active');
     });
-    
+
     // Alle Menü-Buttons deaktivieren
     document.querySelectorAll('.admin-nav-link').forEach(btn => {
         btn.classList.remove('active');
@@ -38,7 +38,7 @@ function switchTab(tabId, scrollToTop = true) {
     // Gewünschten Abschnitt einblenden
     const sec = document.getElementById(tabId);
     if (sec) sec.classList.add('active');
-    
+
     const isContent = CONTENT_TABS.includes(tabId);
     const subnav = document.getElementById('admin-content-subnav');
     const contentMainBtn = document.getElementById('main-nav-content');
@@ -60,7 +60,7 @@ function switchTab(tabId, scrollToTop = true) {
         });
         if (targetBtn) targetBtn.classList.add('active');
     }
-    
+
     // URL ohne veraltete Query-Parameter aktualisieren (relevante Parameter wie edit_lang oder Plugin-Tab beibehalten)
     if (window.history && window.history.replaceState) {
         const urlParams = new URLSearchParams(window.location.search);
@@ -90,7 +90,7 @@ function switchTab(tabId, scrollToTop = true) {
 function toggleVisibility(fieldId) {
     const field = document.getElementById(fieldId);
     if (!field) return;
-    
+
     const icon = field.nextElementSibling;
     if (field.type === 'password') {
         field.type = 'text';
@@ -246,11 +246,11 @@ function selectDesignTheme(cardEl, themeVal) {
 
     if (DESIGN_THEME_PALETTES[themeVal]) {
         const pal = DESIGN_THEME_PALETTES[themeVal];
-        
+
         const priInput = document.getElementById('primary_color');
         const accInput = document.getElementById('accent_color');
         const bgInput = document.getElementById('bg_color');
-        
+
         if (priInput) {
             priInput.value = pal.primary;
             const priDisp = document.getElementById('display_primary_color');
@@ -321,8 +321,8 @@ function confirmCategoryDelete(catName, count) {
     let msg = '';
     if (count > 0) {
         msg = '⚠️ Achtung: Der Kategorie "' + catName + '" sind aktuell ' + count + ' Galerie-Elemente zugeordnet!\n\n' +
-              'Wenn du diese Kategorie löschst, werden die zugeordneten Elemente NICHT gelöscht, aber auf der Website im Galerie-Filter nicht mehr angezeigt.\n\n' +
-              'Möchtest du die Kategorie "' + catName + '" wirklich löschen?';
+            'Wenn du diese Kategorie löschst, werden die zugeordneten Elemente NICHT gelöscht, aber auf der Website im Galerie-Filter nicht mehr angezeigt.\n\n' +
+            'Möchtest du die Kategorie "' + catName + '" wirklich löschen?';
     } else {
         msg = 'Möchtest du die Kategorie "' + catName + '" wirklich löschen?';
     }
@@ -372,7 +372,7 @@ function validateCredentialsForm(form) {
     const curPin = form.querySelector('#current_pin');
     const newPw = form.querySelector('#new_password');
     const newPin = form.querySelector('#new_pin');
-    
+
     const hasNewPw = newPw && newPw.value.trim() !== '';
     const hasNewPin = newPin && newPin.value.trim() !== '';
 
@@ -409,7 +409,7 @@ function validateSecurityForm(form) {
 function updateCaptchaSelection(changedCheckbox) {
     const checkboxes = document.querySelectorAll('input[name="captcha_icons[]"]');
     const checked = Array.from(checkboxes).filter(cb => cb.checked);
-    
+
     if (checked.length > 4) {
         if (changedCheckbox) {
             changedCheckbox.checked = false;
@@ -417,7 +417,7 @@ function updateCaptchaSelection(changedCheckbox) {
         alert((window.WeaveI18n && window.WeaveI18n.alert_captcha_max) || '⚠️ Maximal 4 Symbole:\n\nEs können genau 4 Symbole für das Kontaktformular ausgewählt werden. Bitte deaktiviere zuerst ein anderes Symbol, bevor du ein neues auswählst.');
         return;
     }
-    
+
     checkboxes.forEach(cb => {
         const card = cb.closest('.captcha-card');
         if (card) {
@@ -430,7 +430,7 @@ function updateCaptchaSelection(changedCheckbox) {
             }
         }
     });
-    
+
     const countSpan = document.getElementById('captcha-count');
     const badge = document.getElementById('captcha-counter-badge');
     const currentCount = Array.from(checkboxes).filter(cb => cb.checked).length;
@@ -503,10 +503,10 @@ function previewLogoFile(input) {
     const file = input.files[0];
     const reader = new FileReader();
 
-    reader.onload = function(e) {
+    reader.onload = function (e) {
         const hRange = document.getElementById('logo_max_height_range');
         const hVal = hRange ? hRange.value : 44;
-        
+
         ['light', 'dark'].forEach(theme => {
             const container = document.getElementById('preview-logo-container-' + theme);
             if (!container) return;
@@ -760,18 +760,18 @@ function syncAndSavePool() {
         method: 'POST',
         body: formData
     })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success && data.active_types) {
-            updateAdminSubnav(data.active_types);
-            if (typeof showToast === 'function') {
-                showToast(data.message || 'Seiten-Aufbau erfolgreich gespeichert!');
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.active_types) {
+                updateAdminSubnav(data.active_types);
+                if (typeof showToast === 'function') {
+                    showToast(data.message || 'Seiten-Aufbau erfolgreich gespeichert!');
+                }
             }
-        }
-    })
-    .catch(err => {
-        console.warn('Fehler beim AJAX-Speichern des Pools:', err);
-    });
+        })
+        .catch(err => {
+            console.warn('Fehler beim AJAX-Speichern des Pools:', err);
+        });
 }
 
 /**
@@ -826,7 +826,7 @@ function initAdminListeners() {
                 }
             });
         }
-    } catch (e) {}
+    } catch (e) { }
 
     document.addEventListener('submit', (ev) => {
         const form = ev.target;
@@ -841,7 +841,7 @@ function initAdminListeners() {
             else if (act === 'edit_past_course_image' && itemId) anchor = 'past-item-' + itemId;
             try {
                 sessionStorage.setItem('weave_admin_restore_scroll', JSON.stringify({ anchor, y: window.scrollY }));
-            } catch (e) {}
+            } catch (e) { }
         }
     });
 
@@ -909,7 +909,7 @@ function insertUniversalSnippet(selectElem, type, targetId) {
     const chosenColor = colorPicker ? colorPicker.value : '#e0f2fe';
 
     // Verschachtelungsschutz für [grid]
-    const isCursorInsideGrid = function(t) {
+    const isCursorInsideGrid = function (t) {
         if (!t) return false;
         const beforeCursor = t.value.substring(0, t.selectionStart || t.value.length);
         const opened = (beforeCursor.match(/\[grid[\s\]]/gi) || []).length;
@@ -985,3 +985,74 @@ function insertUniversalSnippet(selectElem, type, targetId) {
         selectElem.selectedIndex = 0;
     }
 }
+
+/**
+ * WAF-Schutz: Kodiert Textfelder beim Absenden als UTF-8-Base64 (*_b64),
+ * damit Hoster-WAFs (z. B. WS-403-WAF) bei Begriffen wie MySQL/SQLite/PHP nicht blockieren.
+ * @param {HTMLFormElement|null} form
+ */
+function attachWafBase64Encoder(form) {
+    if (!form || form.dataset.wafBound === '1') return;
+    form.dataset.wafBound = '1';
+
+    const toBase64Utf8 = (str) => {
+        const bytes = new TextEncoder().encode(str || '');
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+    };
+
+    form.addEventListener('submit', function () {
+        try {
+            const fields = form.querySelectorAll('input[type="text"][name], textarea[name]');
+            fields.forEach(el => {
+                const fieldName = el.getAttribute('name');
+                if (!fieldName || fieldName.endsWith('_b64')) return;
+                let hid = form.querySelector('input[type="hidden"][name="' + fieldName + '_b64"]');
+                if (!hid) {
+                    hid = document.createElement('input');
+                    hid.type = 'hidden';
+                    hid.name = fieldName + '_b64';
+                    hid.setAttribute('data-waf-generated', '1');
+                    form.appendChild(hid);
+                }
+                hid.value = toBase64Utf8(el.value || '');
+                el.dataset.wafOrigName = fieldName;
+                el.removeAttribute('name');
+            });
+
+            let flag = form.querySelector('input[type="hidden"][name="waf_encoded"]');
+            if (!flag) {
+                flag = document.createElement('input');
+                flag.type = 'hidden';
+                flag.name = 'waf_encoded';
+                flag.value = '1';
+                flag.setAttribute('data-waf-generated', '1');
+                form.appendChild(flag);
+            }
+        } catch (e) {
+            form.querySelectorAll('[data-waf-orig-name]').forEach(el => {
+                el.setAttribute('name', el.dataset.wafOrigName);
+                delete el.dataset.wafOrigName;
+            });
+        }
+    });
+
+    window.addEventListener('pageshow', function () {
+        form.querySelectorAll('[data-waf-orig-name]').forEach(el => {
+            if (!el.getAttribute('name')) el.setAttribute('name', el.dataset.wafOrigName);
+            delete el.dataset.wafOrigName;
+        });
+        form.querySelectorAll('input[data-waf-generated="1"]').forEach(el => el.remove());
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.material-icons').forEach(el => {
+        el.classList.add('notranslate');
+        el.setAttribute('translate', 'no');
+    });
+    ['texts-update-form', 'section-editor-form', 'page-form', 'blog-form'].forEach(id => {
+        attachWafBase64Encoder(document.getElementById(id));
+    });
+});

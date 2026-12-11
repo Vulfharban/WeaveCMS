@@ -7,10 +7,11 @@
  */
 ?>
 <!DOCTYPE html>
-<html lang="<?php echo htmlspecialchars($admin_lang ?? LanguageManager::detectAdminLanguage()); ?>">
+<html lang="<?php echo htmlspecialchars($admin_lang ?? LanguageManager::detectAdminLanguage()); ?>" class="notranslate" translate="no">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
     <title><?php echo htmlspecialchars(__a('admin.header.title_tag', 'Administration | WeaveCMS')); ?></title>
     <meta name="robots" content="noindex, nofollow">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">

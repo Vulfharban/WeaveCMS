@@ -60,6 +60,21 @@ class AdminController {
             ];
         }
 
+        // WAF-Schutz: UTF-8-Base64-kodierte Formularfelder global wiederherstellen
+        if (!empty($_POST['waf_encoded'])) {
+            foreach ($_POST as $k => $v) {
+                if (is_string($k) && str_ends_with($k, '_b64') && is_string($v)) {
+                    $origKey = substr($k, 0, -4);
+                    $decoded = base64_decode($v, true);
+                    if ($origKey !== '' && $decoded !== false) {
+                        $_POST[$origKey] = $decoded;
+                    }
+                    unset($_POST[$k]);
+                }
+            }
+            unset($_POST['waf_encoded']);
+        }
+
         $action = $_POST['action'] ?? '';
 
         // CSRF-Schutz: Token validieren
