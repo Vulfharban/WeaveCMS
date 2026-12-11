@@ -843,6 +843,12 @@ class InventoryManager {
         $articles = self::getArticles();
         $logs = self::getLog(500);
         $salesByProd = [];
+        if (!class_exists('ShopManager')) {
+            $shopMgrFile = dirname(__DIR__) . '/weave-shop/ShopManager.php';
+            if (file_exists($shopMgrFile)) {
+                require_once $shopMgrFile;
+            }
+        }
         if (class_exists('ShopManager')) {
             foreach (ShopManager::getSalesLog() as $sr) {
                 if (($sr['status'] ?? '') === 'cancelled') continue;
