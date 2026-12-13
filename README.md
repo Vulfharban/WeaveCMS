@@ -31,10 +31,10 @@ WeaveCMS is a fast, modern and dependency-free content management system (PHP 8.
 - **31-phase development roadmap:** [`libs/docs/roadmap.md`](libs/docs/roadmap.md)
 - **Complete Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
 
-## Releases & Downloads (v1.3.6.1)
+## Releases & Downloads (v1.3.6.2)
 
-- 📦 **[WeaveCMS v1.3.6.1 Full Package](releases/weavecms-v1.3.6.1.zip)** (`releases/weavecms-v1.3.6.1.zip`, 12.94 MB) – Complete installation archive for new websites.
-- 🔄 **[WeaveCMS v1.3.6.1 Update Package](releases/update-v1.3.6.1.zip)** (`releases/update-v1.3.6.1.zip`, 1.44 MB) – Core system files for upgrading existing installations.
+- 📦 **[WeaveCMS v1.3.6.2 Full Package](releases/weavecms-v1.3.6.2.zip)** (`releases/weavecms-v1.3.6.2.zip`, 12.98 MB) – Complete installation archive for new websites.
+- 🔄 **[WeaveCMS v1.3.6.2 Update Package](releases/update-v1.3.6.2.zip)** (`releases/update-v1.3.6.2.zip`, 1.48 MB) – Core system files for upgrading existing installations.
 
 ## Changelog & Recent Updates
 
@@ -310,7 +310,7 @@ WeaveCMS is a fast, modern and dependency-free content management system (PHP 8.
 
 ## Installation
 
-1. Download **[weavecms-v1.3.6.1.zip](releases/weavecms-v1.3.6.1.zip)** or copy the repository files to your web server (PHP 8.0+).
+1. Download **[weavecms-v1.3.6.2.zip](releases/weavecms-v1.3.6.2.zip)** or copy the repository files to your web server (PHP 8.0+).
 2. Open `install.php` in your browser and follow the guided setup wizard.
 
 ## License

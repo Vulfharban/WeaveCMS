@@ -6,7 +6,7 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
-## [Unreleased] - 11. Dezember 2026
+## [v1.3.6.2] - 12. Dezember 2026
 
 ### 💬🛒 Optionaler Standalone-Modus, Farb-Themes & Feature-Toggles (`weave-forum`, `weave-shop`, `FrontendController`)
 
@@ -40,8 +40,6 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
   - `forum.mod.*` (40 Schlüssel) auf alle 12 Frontend-Sprachen vervollständigt; `sales_log` (`weave-shop`), `monitor` (`weave-inventory`) und `[map]`/`[video]` (`grid_toolbar.php`, `MarkdownParser.php`) in allen 2 Admin- und 12 Frontend-Sprachen ergänzt.
 
 ---
-
-## [Unreleased] - 10. Dezember 2026
 
 ### 🛡️ Admin-WAF-Schutz & Browser-Übersetzungsschutz (`AdminController`, `admin.js`, `header.php`)
 
@@ -83,6 +81,7 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
   - Vollständig in alle **12 Frontend-/Plugin-Sprachen** (`plugins/weave-shop/lang/*.json`, 31 neue `shop.*`-Schlüssel) übersetzt und mit `tests/test_shop_customer_and_payments.php` verifiziert.
 
 ### 🔄 Update-System (`libs/php/UpdateManager.php`)
+
 - **GitHub-Update-Abfrage bei vorhandener `version.json` korrigiert:** `checkCoreUpdate()` verwendet die lokale `version.json` nur noch dann vorrangig, wenn darin eine *neuere* Version als die aktuell installierte eingetragen ist; andernfalls wird automatisch die GitHub Releases API abgefragt.
 
 ---
@@ -497,4 +496,3 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
   - Neuer Hauptreiter „Mediathek“, Kachel- und Listenansicht, Detail- und Barrierefreiheits-Modal.
 - ⚡ **Moderne Bild-Pipeline mit WebP & AVIF:**
   - Automatische Next-Gen-Konvertierung, responsive Standardgrößen und HTML5 `<picture>`-Helfer.
-
