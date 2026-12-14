@@ -91,5 +91,16 @@
     "nav.helpdesk": "Helpdesk",
     "nav.games": "Spil",
     "btn.play_now": "Spil nu",
-    "btn.download_client": "Download klient"
+    "btn.download_client": "Download klient",
+    "embed.map_default_title": "Kort \/ Rutevejledning",
+    "embed.map_load_btn": "Indlæs kort",
+    "embed.map_google_hint": "Ved klik på \"Indlæs kort\" oprettes forbindelse til Google Maps.",
+    "embed.map_address_label": "Kort (Adresse)",
+    "embed.map_address_hint": "Ved klik på \"Indlæs kort\" indlæses kortet via en ekstern tjeneste.",
+    "embed.map_osm_hint": "Ved klik på \"Indlæs kort\" indlæses kort fra OpenStreetMap.",
+    "embed.video_load_btn": "Indlæs video",
+    "embed.video_default_title": "Ekstern video",
+    "embed.video_youtube_label": "YouTube Video (Privatlivstilstand)",
+    "embed.video_youtube_hint": "Ved klik på \"Indlæs video\" indlæses videoen fra youtube-nocookie.com.",
+    "embed.video_vimeo_hint": "Ved klik på \"Indlæs video\" indlæses videoen fra player.vimeo.com."
 }

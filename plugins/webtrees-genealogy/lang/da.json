@@ -1,5 +1,16 @@
 {
     "webtrees.nav_label": "Stamtræ",
-    "webtrees.default_title": "Stamtræ og slægtsforskning",
-    "webtrees.open_tree": "Åbn stamtræ i ny fane"
+    "webtrees.default_title": "Familiens stamtræ & slægtsforskning",
+    "webtrees.default_subtitle": "Udforsk vores familiehistorie, forfædre og historiske dokumenter interaktivt via Webtrees.",
+    "webtrees.open_tree": "Åbn stamtræ i ny fane",
+    "webtrees.not_configured": "Webtrees-integrationen er aktiv, men der er endnu ikke angivet en lokal serversti.",
+    "webtrees.configure_now": "Konfigurer Webtrees nu",
+    "webtrees.login_required_title": "Beskyttet familieområde",
+    "webtrees.login_required_desc": "Af hensyn til privatlivets fred er dette stamtræ kun synligt for indloggede medlemmer.",
+    "webtrees.open_interactive": "Åbn interaktivt stamtræ",
+    "webtrees.search_names": "Søg i navneregister",
+    "webtrees.powered_by": "Leveret via Webtrees • Genealogisk database",
+    "webtrees.privacy_hint": "Af privatlivshensyn indlæses det interaktive stamtræ først, når du klikker.",
+    "webtrees.load_tree_btn": "Indlæs stamtræ",
+    "webtrees.open_fullscreen": "Åbn i fuld skærm"
 }

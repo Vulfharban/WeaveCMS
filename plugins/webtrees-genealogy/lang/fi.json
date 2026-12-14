@@ -1,5 +1,16 @@
 {
     "webtrees.nav_label": "Sukupuu",
-    "webtrees.default_title": "Sukupuu ja sukututkimus",
-    "webtrees.open_tree": "Avaa sukupuu uudessa välilehdessä"
+    "webtrees.default_title": "Sukupuu & sukututkimus",
+    "webtrees.default_subtitle": "Tutustu sukumme historiaan, esivanhempiin ja historiallisiin asiakirjoihin interaktiivisesti Webtreesin kautta.",
+    "webtrees.open_tree": "Avaa sukupuu uudessa välilehdessä",
+    "webtrees.not_configured": "Webtrees-integraatio on käytössä, mutta paikallista palvelinpolkua ei ole vielä määritetty.",
+    "webtrees.configure_now": "Määritä Webtrees nyt",
+    "webtrees.login_required_title": "Suojattu perhealue",
+    "webtrees.login_required_desc": "Tietosuojasyistä tämä sukupuu näkyy vain kirjautuneille jäsenille.",
+    "webtrees.open_interactive": "Avaa interaktiivinen sukupuu",
+    "webtrees.search_names": "Hae nimihakemistosta",
+    "webtrees.powered_by": "Palvelun tarjoaa Webtrees • Sukutietokanta",
+    "webtrees.privacy_hint": "Tietosuojasyistä interaktiivinen sukupuu ladataan vasta klikkauksen jälkeen.",
+    "webtrees.load_tree_btn": "Lataa sukupuu",
+    "webtrees.open_fullscreen": "Avaa koko näytössä"
 }

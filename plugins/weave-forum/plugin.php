@@ -95,6 +95,19 @@ if (!empty($_SESSION['admin_logged_in']) && ($_SERVER['REQUEST_METHOD'] ?? '') =
             }
             $cfg['guest_allowed_boards'] = array_values(array_filter(array_map('trim', $allowedBoards)));
 
+            // Standalone-Modus, Design-Theme & optionale Foren-Features
+            $cfg['standalone_mode'] = !empty($_POST['standalone_mode']);
+            $themePreset = trim($_POST['theme_preset'] ?? 'cms');
+            $cfg['theme_preset'] = in_array($themePreset, ['cms', 'forest', 'ocean', 'amber', 'midnight'], true) ? $themePreset : 'cms';
+            $layoutStyle = trim($_POST['layout_style'] ?? 'classic');
+            $cfg['layout_style'] = in_array($layoutStyle, ['classic', 'compact', 'cards'], true) ? $layoutStyle : 'classic';
+            $cfg['show_breadcrumb'] = !empty($_POST['show_breadcrumb']);
+            $cfg['show_recent_tab'] = !empty($_POST['show_recent_tab']);
+            $cfg['show_search_tab'] = !empty($_POST['show_search_tab']);
+            $cfg['show_help_tab'] = !empty($_POST['show_help_tab']);
+            $cfg['allow_polls'] = !empty($_POST['allow_polls']);
+            $cfg['allow_private_messages'] = !empty($_POST['allow_private_messages']);
+
             PluginManager::savePluginConfig('weave-forum', $cfg, $data);
             save_data(dirname(__DIR__, 2) . '/data.json', $data);
             header('Location: ?tab=tab-plugins&plugin_settings=weave-forum&forum_msg=settings_saved#tab-plugins');
@@ -276,7 +289,7 @@ if (!empty($_GET['forum_action']) && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POS
 
             $res = ForumManager::createTopic($boardId, $title, $content, $currentUser);
             if ($res['success']) {
-                if (!empty($_POST['enable_poll']) && class_exists('ForumPollManager')) {
+                if (!empty($_POST['enable_poll']) && class_exists('ForumPollManager') && (!array_key_exists('allow_polls', $cfg) || !empty($cfg['allow_polls']))) {
                     $pollRes = ForumPollManager::createPoll($res['topic_id'], '', $_POST, $currentUser);
                     if (!$pollRes['success']) {
                         $_SESSION['forum_poll_flash']['global'] = ['ok' => false, 'text' => $pollRes['message']];
@@ -310,7 +323,7 @@ if (!empty($_GET['forum_action']) && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POS
 
             $res = ForumManager::addPost($topicId, $content, $currentUser);
             if ($res['success']) {
-                if (!empty($_POST['enable_poll']) && class_exists('ForumPollManager')) {
+                if (!empty($_POST['enable_poll']) && class_exists('ForumPollManager') && (!array_key_exists('allow_polls', $cfg) || !empty($cfg['allow_polls']))) {
                     $pollRes = ForumPollManager::createPoll($topicId, $res['post_id'], $_POST, $currentUser);
                     if (!$pollRes['success']) {
                         $_SESSION['forum_poll_flash']['global'] = ['ok' => false, 'text' => $pollRes['message']];
@@ -465,6 +478,77 @@ if (!empty($_GET['forum_action']) && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POS
             $topicId = trim($_POST['topic_id'] ?? '');
             ForumManager::deletePost($postId, $currentUser);
             header('Location: ?page=forum&view=topic&id=' . urlencode($topicId));
+            exit;
+        }
+
+        // Moderation: Meldung bearbeiten / verwerfen (Frontend-Moderationszentrale)
+        if ($action === 'resolve_report' && $currentUser && ForumUserManager::userCan('moderate', $currentUser)) {
+            $repId = trim($_POST['report_id'] ?? '');
+            $resolution = trim($_POST['resolution'] ?? 'dismissed');
+            if ($repId !== '') {
+                ForumManager::resolveReport($repId, $resolution, $currentUser);
+            }
+            header('Location: ?page=forum&view=moderation&mod_tab=reports&mod_msg=report_resolved');
+            exit;
+        }
+
+        // Moderation: Gemeldeten Beitrag löschen & Meldung abschließen (Frontend-Moderationszentrale)
+        if ($action === 'mod_delete_reported_post' && $currentUser && ForumUserManager::userCan('moderate', $currentUser)) {
+            $repId = trim($_POST['report_id'] ?? '');
+            $postId = trim($_POST['post_id'] ?? '');
+            if ($postId !== '') {
+                ForumManager::deletePost($postId, $currentUser);
+            }
+            if ($repId !== '') {
+                ForumManager::resolveReport($repId, 'resolved_deleted', $currentUser);
+            }
+            header('Location: ?page=forum&view=moderation&mod_tab=reports&mod_msg=report_deleted');
+            exit;
+        }
+
+        // Moderation/Admin: Benutzerverwaltung im Standalone-Forum (Sperren, Verwarnen, Rollen, DSGVO)
+        if ($action === 'mod_user_action' && $currentUser && ForumUserManager::userCan('moderate', $currentUser) && class_exists('ForumUserManager')) {
+            $targetUid = trim($_POST['user_id'] ?? '');
+            $subAction = trim($_POST['sub_action'] ?? '');
+            $reason = trim(weave_forum_read_post_field('reason'));
+            $isForumAdmin = ForumUserManager::userCan('admin', $currentUser);
+            $targetUser = $targetUid !== '' ? ForumUserManager::getUserById($targetUid) : null;
+
+            if ($targetUser && $targetUser['id'] !== ($currentUser['id'] ?? '')) {
+                $targetIsAdmin = ($targetUser['role'] ?? '') === ForumUserManager::ROLE_ADMIN;
+
+                if ($subAction === 'ban' && (!$targetIsAdmin || $isForumAdmin)) {
+                    $targetUser['status'] = ForumUserManager::STATUS_BANNED;
+                    if ($reason !== '') {
+                        $targetUser['ban_reason'] = $reason;
+                    }
+                    ForumUserManager::saveUser($targetUser);
+                    ForumManager::logModeration('user_banned', $currentUser, 'user', $targetUid, $reason !== '' ? $reason : 'Gesperrt');
+                } elseif ($subAction === 'unban' && (!$targetIsAdmin || $isForumAdmin)) {
+                    $targetUser['status'] = ForumUserManager::STATUS_ACTIVE;
+                    $targetUser['ban_reason'] = '';
+                    $targetUser['verification_token'] = '';
+                    ForumUserManager::saveUser($targetUser);
+                    ForumManager::logModeration('user_unbanned', $currentUser, 'user', $targetUid, $reason);
+                } elseif ($subAction === 'warn' && (!$targetIsAdmin || $isForumAdmin)) {
+                    if ($reason !== '') {
+                        $targetUser['ban_reason'] = $reason;
+                        ForumUserManager::saveUser($targetUser);
+                        ForumManager::logModeration('user_warned', $currentUser, 'user', $targetUid, $reason);
+                    }
+                } elseif ($subAction === 'set_role' && $isForumAdmin) {
+                    $newRole = trim($_POST['role'] ?? '');
+                    if (in_array($newRole, [ForumUserManager::ROLE_USER, ForumUserManager::ROLE_MODERATOR, ForumUserManager::ROLE_ADMIN], true)) {
+                        $targetUser['role'] = $newRole;
+                        ForumUserManager::saveUser($targetUser);
+                        ForumManager::logModeration('user_role_changed', $currentUser, 'user', $targetUid, 'Rolle -> ' . $newRole);
+                    }
+                } elseif ($subAction === 'anonymize' && $isForumAdmin) {
+                    ForumUserManager::anonymizeUser($targetUid);
+                    ForumManager::logModeration('user_anonymized', $currentUser, 'user', $targetUid, 'DSGVO-Anonymisierung');
+                }
+            }
+            header('Location: ?page=forum&view=moderation&mod_tab=users&mod_msg=user_updated');
             exit;
         }
 

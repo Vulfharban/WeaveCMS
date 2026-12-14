@@ -91,6 +91,7 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
     $shopSubTabs = [
         'products'   => ['title' => 'Produkte (' . count($products) . ')', 'icon' => 'inventory_2'],
         'orders'     => ['title' => 'Bestellungen (' . count($orders) . ')', 'icon' => 'receipt_long'],
+        'sales_log'  => ['title' => (function_exists('__a') ? __a('admin.shop.tab_sales_log', 'Verkaufsprotokoll') : 'Verkaufsprotokoll'), 'icon' => 'point_of_sale'],
         'invoices'   => ['title' => 'Rechnungen & Archiv (' . count(InvoiceManager::getInvoices()) . ')', 'icon' => 'description'],
         'payments'   => ['title' => 'Zahlungsarten (Vorkasse, CC, PayPal, WERO)', 'icon' => 'payments'],
         'settings'   => ['title' => 'Shop-Einstellungen', 'icon' => 'tune'],
@@ -300,6 +301,87 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
                                         </button>
                                     </div>
                                 </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+
+    <!-- ===================================================================== -->
+    <!-- SUBTAB 2b: EINZELVERKAUFS-PROTOKOLL                                   -->
+    <!-- ===================================================================== -->
+    <?php elseif ($activeSubTab === 'sales_log'): ?>
+        <?php
+        $tShop = static fn(string $k, string $fb): string => function_exists('__a') ? __a($k, $fb) : $fb;
+        $salesQ = trim((string)($_GET['sales_q'] ?? ''));
+        $salesStatus = trim((string)($_GET['sales_status'] ?? ''));
+        $salesRows = ShopManager::getSalesLog($salesQ, $salesStatus);
+        $salesQtySum = array_sum(array_column($salesRows, 'qty'));
+        $salesRevSum = array_sum(array_column($salesRows, 'line_total'));
+        ?>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:1rem;">
+            <div>
+                <h4 style="margin:0; font-size:1.15rem; font-weight:700;"><?php echo htmlspecialchars($tShop('admin.shop.sales_log_title', 'Einzelverkaufs-Protokoll')); ?> (<?php echo count($salesRows); ?> <?php echo htmlspecialchars($tShop('admin.shop.sales_log_items', 'Positionen')); ?>)</h4>
+                <div style="font-size:0.84rem; color:var(--text-secondary);">
+                    <?php echo htmlspecialchars($tShop('admin.shop.sales_log_qty_sum', 'Verkaufte Stückzahl:')); ?> <strong><?php echo (int)$salesQtySum; ?></strong> &bull;
+                    <?php echo htmlspecialchars($tShop('admin.shop.sales_log_rev_sum', 'Summe Positionen:')); ?> <strong><?php echo number_format($salesRevSum, 2, ',', '.'); ?> €</strong>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <form method="GET" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                    <input type="hidden" name="tab" value="tab-plugins">
+                    <input type="hidden" name="plugin_settings" value="weave-shop">
+                    <input type="hidden" name="shop_subtab" value="sales_log">
+                    <input type="text" name="sales_q" value="<?php echo htmlspecialchars($salesQ); ?>" placeholder="<?php echo htmlspecialchars($tShop('admin.shop.sales_log_search_ph', 'Artikel, SKU, Bestell-Nr...')); ?>" class="form-control" style="width:190px; padding:5px 10px; font-size:0.84rem;">
+                    <select name="sales_status" class="form-control" style="width:140px; padding:5px 8px; font-size:0.84rem;">
+                        <option value=""><?php echo htmlspecialchars($tShop('admin.shop.sales_log_all_status', 'Alle Status')); ?></option>
+                        <option value="pending" <?php echo $salesStatus === 'pending' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tShop('admin.shop.status_pending', 'Ausstehend')); ?></option>
+                        <option value="paid" <?php echo $salesStatus === 'paid' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tShop('admin.shop.status_paid', 'Bezahlt')); ?></option>
+                        <option value="shipped" <?php echo $salesStatus === 'shipped' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tShop('admin.shop.status_shipped', 'Versendet')); ?></option>
+                        <option value="completed" <?php echo $salesStatus === 'completed' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tShop('admin.shop.status_completed', 'Abgeschlossen')); ?></option>
+                        <option value="cancelled" <?php echo $salesStatus === 'cancelled' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tShop('admin.shop.status_cancelled', 'Storniert')); ?></option>
+                    </select>
+                    <button type="submit" class="btn btn-outline" style="padding:5px 12px; font-size:0.84rem;"><?php echo htmlspecialchars($tShop('admin.shop.filter_btn', 'Filtern')); ?></button>
+                </form>
+                <a href="?action=shop_export_sales_csv&sales_q=<?php echo urlencode($salesQ); ?>&sales_status=<?php echo urlencode($salesStatus); ?>" class="btn btn-primary" style="padding:6px 14px; font-size:0.84rem; display:inline-flex; align-items:center; gap:6px;">
+                    <span class="material-icons" style="font-size:16px;">download</span> <?php echo htmlspecialchars($tShop('admin.shop.csv_export', 'CSV-Export')); ?>
+                </a>
+            </div>
+        </div>
+
+        <div style="background: var(--card-bg, #fff); border: 1px solid var(--border-color); border-radius: 14px; overflow-x: auto;">
+            <table class="table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem;">
+                <thead style="background: rgba(0,0,0,0.02); border-bottom: 1px solid var(--border-color); color: var(--text-secondary);">
+                    <tr>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_date_order', 'Datum / Bestell-Nr.')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_article_sku', 'Artikel & SKU')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_qty', 'Menge')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_unit_price', 'Einzelpreis')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_total', 'Gesamt')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_customer', 'Kunde')); ?></th>
+                        <th style="padding: 10px 14px;"><?php echo htmlspecialchars($tShop('admin.shop.col_status', 'Status')); ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($salesRows)): ?>
+                        <tr><td colspan="7" style="padding:2rem; text-align:center; color:var(--text-secondary);"><?php echo htmlspecialchars($tShop('admin.shop.sales_log_empty', 'Keine Verkaufspositionen gefunden.')); ?></td></tr>
+                    <?php else: ?>
+                        <?php foreach ($salesRows as $sr): ?>
+                            <tr style="border-bottom: 1px solid var(--border-color);">
+                                <td style="padding: 10px 14px;">
+                                    <strong><?php echo htmlspecialchars($sr['order_id']); ?></strong>
+                                    <div style="font-size:0.75rem; color:var(--text-secondary);"><?php echo htmlspecialchars($sr['created_at']); ?></div>
+                                </td>
+                                <td style="padding: 10px 14px;">
+                                    <strong><?php echo htmlspecialchars($sr['title']); ?></strong>
+                                    <div style="font-size:0.75rem; color:var(--text-secondary);">SKU: <?php echo htmlspecialchars($sr['sku']); ?></div>
+                                </td>
+                                <td style="padding: 10px 14px; font-weight:700;"><?php echo (int)$sr['qty']; ?>×</td>
+                                <td style="padding: 10px 14px;"><?php echo number_format($sr['unit_price'], 2, ',', '.'); ?> €</td>
+                                <td style="padding: 10px 14px; font-weight:800; color:var(--primary);"><?php echo number_format($sr['line_total'], 2, ',', '.'); ?> €</td>
+                                <td style="padding: 10px 14px;"><?php echo htmlspecialchars($sr['customer_name']); ?></td>
+                                <td style="padding: 10px 14px;"><span style="background:rgba(0,0,0,0.05); padding:3px 8px; border-radius:6px; font-size:0.78rem; font-weight:700;"><?php echo htmlspecialchars($sr['status']); ?></span></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -656,6 +738,67 @@ $section_subtitle = $config['section_subtitle'] ?? 'Handgefertigte Unikate, krea
                         <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Sektions-Untertitel</label>
                         <input type="text" name="section_subtitle" class="form-control" value="<?php echo htmlspecialchars($section_subtitle); ?>">
                     </div>
+                </div>
+            </div>
+
+            <!-- Standalone-Modus, Farb-Theme & Darstellung -->
+            <?php
+                $shopStandalone = !empty($config['standalone_mode']);
+                $shopTheme = (string)($config['theme_preset'] ?? 'cms');
+                $shopLayout = (string)($config['layout_style'] ?? 'classic');
+                $shopShowBadges = !array_key_exists('show_payment_badges', $config) || !empty($config['show_payment_badges']);
+                $shopShowCats = !array_key_exists('show_category_filter', $config) || !empty($config['show_category_filter']);
+                $tsa = static fn(string $k, string $fb): string => function_exists('__a') ? __a($k, $fb) : $fb;
+            ?>
+            <div style="background: var(--card-bg, #fff); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                <h4 style="margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 700; display:flex; align-items:center; gap:8px;">
+                    <span class="material-icons" style="color:var(--primary); font-size:20px;">palette</span> <?php echo htmlspecialchars($tsa('admin.shop.appearance_heading', 'Standalone-Modus, Farb-Theme & Darstellung')); ?>
+                </h4>
+                <p style="margin: 0 0 1rem; font-size: 0.85rem; color: var(--text-secondary);">
+                    <?php echo htmlspecialchars($tsa('admin.shop.appearance_desc', 'Betreibe den Shop optional eigenständig ohne restliches CMS-Menü (unabhängig von der Galerie) und wähle Farb-Theme & Layout.')); ?>
+                </p>
+
+                <label style="display:flex; align-items:flex-start; gap: 8px; font-weight: 600; cursor:pointer; margin-bottom: 1rem; padding: 0.85rem; border: 1px solid var(--border-color); border-radius: 10px; background: rgba(0,0,0,0.02);">
+                    <input type="hidden" name="standalone_mode" value="0">
+                    <input type="checkbox" name="standalone_mode" value="1" <?php echo $shopStandalone ? 'checked' : ''; ?> style="margin-top:3px;">
+                    <span>
+                        <span style="display:block;">🛍️ <?php echo htmlspecialchars($tsa('admin.shop.standalone_label', 'Standalone-Modus aktivieren (ohne restliches CMS-Menü)')); ?></span>
+                        <small style="font-weight:400; color:var(--text-secondary);"><?php echo htmlspecialchars($tsa('admin.shop.standalone_hint', 'Rendert ?page=shop ohne Website-Header/Navigation und ohne andere CMS-Sektionen (inkl. kompaktem Impressum/Datenschutz-Link).')); ?></small>
+                    </span>
+                </label>
+
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;"><?php echo htmlspecialchars($tsa('admin.shop.theme_label', 'Farb-Theme')); ?></label>
+                        <select name="theme_preset" class="form-control">
+                            <option value="cms" <?php echo $shopTheme === 'cms' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.theme_cms', 'WeaveCMS Standard (Design erben)')); ?></option>
+                            <option value="forest" <?php echo $shopTheme === 'forest' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.theme_forest', 'Wald & Moos (Grün)')); ?></option>
+                            <option value="ocean" <?php echo $shopTheme === 'ocean' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.theme_ocean', 'Tiefsee & Blau')); ?></option>
+                            <option value="amber" <?php echo $shopTheme === 'amber' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.theme_amber', 'Terrakotta & Bernstein')); ?></option>
+                            <option value="midnight" <?php echo $shopTheme === 'midnight' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.theme_midnight', 'Midnight Slate (Dunkel)')); ?></option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;"><?php echo htmlspecialchars($tsa('admin.shop.layout_label', 'Darstellungs-Stil')); ?></label>
+                        <select name="layout_style" class="form-control">
+                            <option value="classic" <?php echo $shopLayout === 'classic' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.layout_classic', 'Klassisch')); ?></option>
+                            <option value="compact" <?php echo $shopLayout === 'compact' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.layout_compact', 'Kompakt')); ?></option>
+                            <option value="cards" <?php echo $shopLayout === 'cards' ? 'selected' : ''; ?>><?php echo htmlspecialchars($tsa('admin.shop.layout_cards', 'Modern (Abgerundete Karten)')); ?></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap: 1.25rem; flex-wrap:wrap; font-size:0.88rem;">
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                        <input type="hidden" name="show_payment_badges" value="0">
+                        <input type="checkbox" name="show_payment_badges" value="1" <?php echo $shopShowBadges ? 'checked' : ''; ?>>
+                        <span><?php echo htmlspecialchars($tsa('admin.shop.opt_payment_badges', 'Bezahlmethoden-Badges anzeigen')); ?></span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                        <input type="hidden" name="show_category_filter" value="0">
+                        <input type="checkbox" name="show_category_filter" value="1" <?php echo $shopShowCats ? 'checked' : ''; ?>>
+                        <span><?php echo htmlspecialchars($tsa('admin.shop.opt_category_filter', 'Kategorie-Filterleiste anzeigen')); ?></span>
+                    </label>
                 </div>
             </div>
 

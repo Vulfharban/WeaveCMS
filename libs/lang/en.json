@@ -35,7 +35,7 @@
     "legal.tmg_notice": "Information pursuant to legal obligations",
     "legal.contact_headline": "Contact",
     "legal.supervisory": "Supervisory Authority",
-    "legal.vat_id": "VAT ID / Tax Note",
+    "legal.vat_id": "VAT ID \/ Tax Note",
     "legal.disclaimer": "Disclaimer",
     "toast.link_copied": "Link copied!",
     "toast.course_link_copied": "Workshop invitation link copied to clipboard!",
@@ -103,5 +103,16 @@
     "nav.helpdesk": "Helpdesk",
     "nav.games": "Games",
     "btn.play_now": "Play now",
-    "btn.download_client": "Download Client"
+    "btn.download_client": "Download Client",
+    "embed.map_default_title": "Directions Map",
+    "embed.map_load_btn": "Load Map",
+    "embed.map_google_hint": "Clicking \"Load Map\" establishes a connection to Google Maps (privacy notice).",
+    "embed.map_address_label": "Directions Map (Address)",
+    "embed.map_address_hint": "Clicking \"Load Map\" loads the address map via an external map provider.",
+    "embed.map_osm_hint": "Clicking \"Load Map\" loads map tiles from OpenStreetMap (openstreetmap.org).",
+    "embed.video_load_btn": "Load Video",
+    "embed.video_default_title": "External Video",
+    "embed.video_youtube_label": "YouTube Video (Privacy-Enhanced)",
+    "embed.video_youtube_hint": "Clicking \"Load Video\" loads the video from youtube-nocookie.com.",
+    "embed.video_vimeo_hint": "Clicking \"Load Video\" loads the video from player.vimeo.com."
 }

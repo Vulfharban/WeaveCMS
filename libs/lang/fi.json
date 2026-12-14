@@ -35,7 +35,7 @@
     "legal.tmg_notice": "Lakisääteiset tiedot",
     "legal.contact_headline": "Yhteystiedot",
     "legal.supervisory": "Valvontaviranomainen",
-    "legal.vat_id": "Y-tunnus / ALV",
+    "legal.vat_id": "Y-tunnus \/ ALV",
     "legal.disclaimer": "Vastuuvapauslauseke",
     "toast.link_copied": "Linkki kopioitu!",
     "toast.course_link_copied": "Kurssilinkki kopioitu leikepöydälle!",
@@ -91,5 +91,16 @@
     "nav.helpdesk": "Tukikeskus",
     "nav.games": "Pelit",
     "btn.play_now": "Pelaa nyt",
-    "btn.download_client": "Lataa peliohjelma"
+    "btn.download_client": "Lataa peliohjelma",
+    "embed.map_default_title": "Ajo-ohjekartta",
+    "embed.map_load_btn": "Lataa kartta",
+    "embed.map_google_hint": "Klikkaamalla \"Lataa kartta\" muodostetaan yhteys Google Mapsiin.",
+    "embed.map_address_label": "Kartta (Osoite)",
+    "embed.map_address_hint": "Klikkaamalla \"Lataa kartta\" kartta ladataan ulkoisesta palvelusta.",
+    "embed.map_osm_hint": "Klikkaamalla \"Lataa kartta\" karttaruudut ladataan OpenStreetMapista.",
+    "embed.video_load_btn": "Lataa video",
+    "embed.video_default_title": "Ulkoinen video",
+    "embed.video_youtube_label": "YouTube Video (Yksityisyystila)",
+    "embed.video_youtube_hint": "Klikkaamalla \"Lataa video\" video ladataan osoitteesta youtube-nocookie.com.",
+    "embed.video_vimeo_hint": "Klikkaamalla \"Lataa video\" video ladataan osoitteesta player.vimeo.com."
 }

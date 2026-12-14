@@ -1,5 +1,16 @@
 {
     "webtrees.nav_label": "Family Tree",
     "webtrees.default_title": "Family Tree & Genealogy",
-    "webtrees.open_tree": "Open Family Tree in new tab"
+    "webtrees.default_subtitle": "Explore our family history, ancestors, and historical records interactively via Webtrees.",
+    "webtrees.open_tree": "Open family tree in new tab",
+    "webtrees.not_configured": "The Webtrees family tree integration is active, but no local server path has been configured yet.",
+    "webtrees.configure_now": "Configure Webtrees now",
+    "webtrees.login_required_title": "Protected Family Area",
+    "webtrees.login_required_desc": "For privacy reasons, this family tree is only visible to logged-in members.",
+    "webtrees.open_interactive": "Open interactive family tree",
+    "webtrees.search_names": "Search name index",
+    "webtrees.powered_by": "Powered by Webtrees • Genealogical Database",
+    "webtrees.privacy_hint": "For privacy reasons, the interactive family tree is only loaded after you click.",
+    "webtrees.load_tree_btn": "Load family tree",
+    "webtrees.open_fullscreen": "Open fullscreen"
 }

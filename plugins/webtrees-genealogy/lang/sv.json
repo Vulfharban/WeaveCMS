@@ -1,5 +1,16 @@
 {
     "webtrees.nav_label": "Släktträd",
-    "webtrees.default_title": "Släktträd och släktforskning",
-    "webtrees.open_tree": "Öppna släktträd i ny flik"
+    "webtrees.default_title": "Släktträd & släktforskning",
+    "webtrees.default_subtitle": "Utforska vår familjehistoria, förfäder och historiska dokument interaktivt via Webtrees.",
+    "webtrees.open_tree": "Öppna släktträd i ny flik",
+    "webtrees.not_configured": "Webtrees-integrationen är aktiv, men ingen lokal serversökväg har angetts ännu.",
+    "webtrees.configure_now": "Konfigurera Webtrees nu",
+    "webtrees.login_required_title": "Skyddat familjeområde",
+    "webtrees.login_required_desc": "Av integritetsskäl är detta släktträd endast synligt för inloggade medlemmar.",
+    "webtrees.open_interactive": "Öppna interaktivt släktträd",
+    "webtrees.search_names": "Sök i namnregister",
+    "webtrees.powered_by": "Drivs via Webtrees • Genealogisk databas",
+    "webtrees.privacy_hint": "Av integritetsskäl laddas det interaktiva släktträdet först efter att du klickat.",
+    "webtrees.load_tree_btn": "Ladda släktträd",
+    "webtrees.open_fullscreen": "Öppna i helskärm"
 }

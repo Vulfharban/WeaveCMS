@@ -6,7 +6,40 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
-## [Unreleased] - 10. Dezember 2026
+## [v1.3.6.2] - 12. Dezember 2026
+
+### 💬🛒 Optionaler Standalone-Modus, Farb-Themes & Feature-Toggles (`weave-forum`, `weave-shop`, `FrontendController`)
+
+- 💬 **Forum-Standalone, Themes & modulare Features (`plugins/weave-forum/plugin.php`, `admin/settings.php`, `views/forum_main.php`):**
+  - Neuer optionaler **Standalone-Modus** (`standalone_mode`): Rendert `?page=forum` ohne CMS-Header/Hauptnavigation und ohne übrige CMS-Sektionen (inkl. kompaktem *Impressum & Datenschutz*-Link).
+  - **5 wählbare Farb-Themes** (`theme_preset`: `cms`, `forest`, `ocean`, `amber`, `midnight`) sowie **3 Darstellungs-Stile** (`layout_style`: `classic`, `compact`, `cards`).
+  - **Optionale Feature-Toggles** im Admin-Backend: Breadcrumb-Pfad (`show_breadcrumb`), *Aktuelle Themen* (`show_recent_tab`), *Suche* (`show_search_tab`), *Hilfe & FAQ* (`show_help_tab`), Umfragen (`allow_polls`) und Private Nachrichten (`allow_private_messages`).
+  - **Moderne Standalone-Moderationszentrale (`views/forum_moderation.php`, `plugin.php`):** 4 klar getrennte Bereiche (*Meldungen*, *Themen-Status*, *Moderations-Protokoll / Audit-Log* und *Benutzerverwaltung* inkl. Suche/Filter, Verwarnung, Sperre, Rollenvergabe & DSGVO-Anonymisierung direkt im Forum).
+- 🛒 **Shop-Standalone (unabhängig von der Galerie), Themes & Optionen (`plugins/weave-shop/plugin.php`, `admin/settings.php`, `views/shop_section.php`):**
+  - Neuer optionaler **Standalone-Modus** (`standalone_mode`): Rendert `?page=shop` eigenständig ohne CMS-Hauptmenü (funktioniert auch, wenn die Shop-Sektion auf der Startseite deaktiviert ist).
+  - **5 Farb-Themes** (`cms`, `forest`, `ocean`, `amber`, `midnight`), **3 Darstellungs-Stile** (`classic`, `compact`, `cards`) sowie optionale Toggles für Bezahlmethoden-Badges (`show_payment_badges`) und Kategorie-Filterleiste (`show_category_filter`).
+  - **Einzelverkaufs-Protokoll (`ShopManager::getSalesLog`, `exportSalesLogCsv`):** Neuer Admin-Subtab *Verkaufsprotokoll* mit Suche/Statusfilter und CSV-Export pro einzelner verkaufter Artikelposition.
+- 📦 **Inventurmonitor (`plugins/weave-inventory/InventoryManager.php`, `admin/settings.php`):**
+  - Neuer Admin-Subtab *Inventurmonitor* (`getMonitorSnapshot()`) mit Bestandsampel (*Ausverkauft*, *Unter Meldebestand*, *OK*, *Unbegrenzt*), EK-Lagerwert, verkauften Stückzahlen aus dem Shop, letzter Lagerbewegung und Inventur-Abweichungen.
+- 🗺️🎬 **Anfahrtskarten (`[map]`) & Video-Einbindung (`[video]`) mit DSGVO-2-Klick-Schutz (`MarkdownParser.php`, `scripts.php`, `grid_toolbar.php`, `admin.js`):**
+  - `[map provider="osm|google" lat="..." lon="..." query="..." title="..."]` rendert OpenStreetMap (ohne API-Key) oder Google Maps hinter einer datenschutzfreundlichen 2-Klick-Vorschaukarte (inkl. sicherer Koordinaten- und `https://`-Validierung).
+  - `[video src="..." title="..."]` bettet lokale MP4/WebM-Videos direkt DSGVO-frei per HTML5 `<video>` ein und lädt YouTube (`youtube-nocookie.com`) sowie Vimeo erst per 2-Klick-Bestätigung (mit Protokoll-Schutz gegen `javascript:`/`data:`).
+  - Neue Schnell-Buttons (**Karte** & **Video**) in der Editor-Toolbar.
+- 🧭 **Zentrale Standalone-Sektionsauflösung (`libs/php/FrontendController.php`):**
+  - Gemeinsamer Standalone-Renderer für `forum` und `shop` inklusive Fallback, falls die Sektion nicht auf `single_page` oder in der Startseiten-Sektionsliste steht.
+- 🌳 **Webtrees-Genealogie-Plugin ausgebaut & übersetzt (`plugins/webtrees-genealogy/`):**
+  - Echte Server-Erkennung (`index.php`, `app/`, `data/config.ini.php`), Diagrammtyp-Auswahl (`individual`, `pedigree`, `hourglass`, `descendants`, `family_book`, `individual_list`), Login-Schutz (`require_login`), DSGVO-2-Klick-Vorschaltkarte (`privacy_gate` via `.weave-embed-card`), konfigurierbarer `token_param`, interaktiver Shortcode-Generator sowie Inline-Vorschau im Admin.
+  - Vollständige i18n-Anbindung in **2** Backend-Sprachen (`de`, `en` – je 41 Schlüssel) und **12** Frontend-Sprachen (je 14 Schlüssel).
+- 🧹 **Sichere Bereinigung veralteter Kern-Dateien beim Update (`libs/php/CoreUpdater.php`):**
+  - Unterstützt eine optionale `obsolete_files.json` im Update-Paket sowie `CoreUpdater::cleanupObsoleteFiles()` für `libs/migrations/<version>.php`: zu löschende Alt-Dateien werden vorab im `pre_update_*.zip` gesichert, streng über `isAllowedPath()` gegen Nutzerdaten/Boot-Dateien geprüft und nach erfolgreichem Dateiaustausch inklusive leerer Elternordner entfernt.
+- 🧩 **Code-Modularisierung (`AdminController`, `QuickActionManager`, `tab_pages.php`, `tab_settings.php`):**
+  - `AdminController.php` in 3 Domain-Traits (`libs/php/admin/AdminSystemTrait.php`, `AdminSettingsTrait.php`, `AdminContentTrait.php`) aufgeteilt.
+  - `QuickActionManager.php` in `libs/php/quickactions/` (`QuickActionCatalogTrait.php`, `widget_view.php`, `modal_view.php`) aufgeteilt.
+  - `admin/views/tab_pages.php` und `admin/views/tab_settings.php` jeweils in 4 fokussierte Partials unter `admin/views/partials/` aufgeteilt.
+- 🌐 **Vollständige i18n-Abdeckung ergänzt:**
+  - `forum.mod.*` (40 Schlüssel) auf alle 12 Frontend-Sprachen vervollständigt; `sales_log` (`weave-shop`), `monitor` (`weave-inventory`) und `[map]`/`[video]` (`grid_toolbar.php`, `MarkdownParser.php`) in allen 2 Admin- und 12 Frontend-Sprachen ergänzt.
+
+---
 
 ### 🛡️ Admin-WAF-Schutz & Browser-Übersetzungsschutz (`AdminController`, `admin.js`, `header.php`)
 
@@ -466,4 +499,3 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
   - Neuer Hauptreiter „Mediathek“, Kachel- und Listenansicht, Detail- und Barrierefreiheits-Modal.
 - ⚡ **Moderne Bild-Pipeline mit WebP & AVIF:**
   - Automatische Next-Gen-Konvertierung, responsive Standardgrößen und HTML5 `<picture>`-Helfer.
-

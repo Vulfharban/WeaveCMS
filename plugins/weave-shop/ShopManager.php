@@ -1373,6 +1373,95 @@ class ShopManager {
     }
 
     /**
+     * Liefert ein flaches Einzelverkaufs-Protokoll (eine Zeile je verkaufter Artikelposition).
+     */
+    public static function getSalesLog(string $search = '', string $statusFilter = ''): array {
+        $orders = self::getOrders();
+        $rows = [];
+        $q = mb_strtolower(trim($search));
+
+        foreach ($orders as $o) {
+            if (!is_array($o)) continue;
+            $status = (string)($o['status'] ?? 'pending');
+            if ($statusFilter !== '' && $status !== $statusFilter) {
+                continue;
+            }
+            $orderId = (string)($o['order_id'] ?? '');
+            $createdAt = (string)($o['created_at'] ?? '');
+            $customerName = (string)($o['customer']['name'] ?? 'Gast');
+            $customerEmail = (string)($o['customer']['email'] ?? '');
+            $payMethod = (string)($o['payment_method'] ?? '');
+
+            foreach (($o['items'] ?? []) as $it) {
+                if (!is_array($it)) continue;
+                $title = (string)($it['title'] ?? 'Artikel');
+                $sku = (string)($it['sku'] ?? '');
+                if ($q !== '') {
+                    $hay = mb_strtolower($orderId . ' ' . $title . ' ' . $sku . ' ' . $customerName . ' ' . $customerEmail);
+                    if (!str_contains($hay, $q)) {
+                        continue;
+                    }
+                }
+                $qty = max(1, (int)($it['qty'] ?? 1));
+                $unitPrice = round((float)($it['price'] ?? 0), 2);
+                $lineTotal = round((float)($it['total'] ?? ($unitPrice * $qty)), 2);
+
+                $rows[] = [
+                    'order_id'       => $orderId,
+                    'created_at'     => $createdAt,
+                    'product_id'     => (string)($it['id'] ?? ''),
+                    'sku'            => $sku,
+                    'title'          => $title,
+                    'qty'            => $qty,
+                    'unit_price'     => $unitPrice,
+                    'line_total'     => $lineTotal,
+                    'tax_rate'       => (float)($it['tax_rate'] ?? 19),
+                    'customer_name'  => $customerName,
+                    'customer_email' => $customerEmail,
+                    'payment_method' => $payMethod,
+                    'status'         => $status,
+                ];
+            }
+        }
+
+        usort($rows, static fn($a, $b) => strcmp((string)$b['created_at'], (string)$a['created_at']));
+        return $rows;
+    }
+
+    /**
+     * Exportiert das Einzelverkaufs-Protokoll als CSV (mit CSV-Injection-Schutz).
+     */
+    public static function exportSalesLogCsv(string $search = '', string $statusFilter = ''): string {
+        $rows = self::getSalesLog($search, $statusFilter);
+        $esc = static function ($v): string {
+            $s = (string)$v;
+            if ($s !== '' && !is_numeric($v) && in_array($s[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                $s = "'" . $s;
+            }
+            return '"' . str_replace('"', '""', $s) . '"';
+        };
+        $lines = [implode(';', array_map($esc, [
+            'Datum', 'Bestell-Nr', 'SKU', 'Artikel', 'Menge', 'Einzelpreis', 'Gesamt', 'MwSt %', 'Kunde', 'Zahlungsart', 'Status'
+        ]))];
+        foreach ($rows as $r) {
+            $lines[] = implode(';', array_map($esc, [
+                $r['created_at'],
+                $r['order_id'],
+                $r['sku'],
+                $r['title'],
+                $r['qty'],
+                number_format($r['unit_price'], 2, ',', ''),
+                number_format($r['line_total'], 2, ',', ''),
+                $r['tax_rate'],
+                $r['customer_name'],
+                $r['payment_method'],
+                $r['status'],
+            ]));
+        }
+        return implode("\r\n", $lines) . "\r\n";
+    }
+
+    /**
      * Validiert einen eingehenden API-Token gegen die Shop-Konfiguration.
      */
     public static function verifyApiKey(?string $token, ?array $config = null): bool {

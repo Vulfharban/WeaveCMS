@@ -24,9 +24,19 @@ $t = static fn(string $key, string $default, array $params = []): string => func
     ? __($key, $default, null, $params)
     : str_replace(array_map(static fn($k) => '{' . $k . '}', array_keys($params)), array_values($params), $default);
 $forumTitle = $cfg['forum_title'] ?? 'Community-Diskussionsforum';
+$forumTheme = in_array($cfg['theme_preset'] ?? 'cms', ['cms', 'forest', 'ocean', 'amber', 'midnight'], true) ? $cfg['theme_preset'] : 'cms';
+$forumLayout = in_array($cfg['layout_style'] ?? 'classic', ['classic', 'compact', 'cards'], true) ? $cfg['layout_style'] : 'classic';
+$optFlag = static fn(string $k): bool => !is_array($cfg) || !array_key_exists($k, $cfg) || !empty($cfg[$k]);
+$showBreadcrumb = $optFlag('show_breadcrumb');
+$showRecentTab = $optFlag('show_recent_tab');
+$showSearchTab = $optFlag('show_search_tab');
+$showHelpTab = $optFlag('show_help_tab');
+$allowPm = $optFlag('allow_private_messages');
+$allowPolls = $optFlag('allow_polls');
+$GLOBALS['weave_forum_allow_polls'] = $allowPolls;
 ?>
 
-<div class="weave-forum-container">
+<div class="weave-forum-container" data-forum-theme="<?= htmlspecialchars($forumTheme) ?>" data-forum-layout="<?= htmlspecialchars($forumLayout) ?>">
     <!-- Global Announcement Banner -->
     <?php if (!empty($cfg['announcement_enabled']) && !empty($cfg['announcement_text'])): ?>
         <?php
@@ -70,16 +80,22 @@ $forumTitle = $cfg['forum_title'] ?? 'Community-Diskussionsforum';
                     <a href="?page=forum&view=index" class="kunena-nav-link <?= in_array($view, ['index', 'board'], true) ? 'active' : '' ?>">
                         <span class="material-icons">home</span> <?= htmlspecialchars(function_exists('__') ? __('forum.nav_label', 'Forenübersicht') : 'Forenübersicht') ?>
                     </a>
-                    <a href="?page=forum&view=recent" class="kunena-nav-link <?= $view === 'recent' ? 'active' : '' ?>">
-                        <span class="material-icons">access_time</span> <?= htmlspecialchars(function_exists('__') ? __('forum.recent_title', 'Aktuelle Themen') : 'Aktuelle Themen') ?>
-                    </a>
-                    <a href="?page=forum&view=search" class="kunena-nav-link <?= $view === 'search' ? 'active' : '' ?>">
-                        <span class="material-icons">search</span> <?= htmlspecialchars(function_exists('__') ? __('forum.search_placeholder', 'Suche') : 'Suche') ?>
-                    </a>
-                    <a href="?page=forum&view=help" class="kunena-nav-link <?= $view === 'help' ? 'active' : '' ?>">
-                        <span class="material-icons">help_outline</span> <?= htmlspecialchars(function_exists('__') ? __('forum.help_title', 'Hilfe & FAQ') : 'Hilfe & FAQ') ?>
-                    </a>
-                    <?php if ($currentUser && class_exists('ForumMessageManager')): ?>
+                    <?php if ($showRecentTab): ?>
+                        <a href="?page=forum&view=recent" class="kunena-nav-link <?= $view === 'recent' ? 'active' : '' ?>">
+                            <span class="material-icons">access_time</span> <?= htmlspecialchars(function_exists('__') ? __('forum.recent_title', 'Aktuelle Themen') : 'Aktuelle Themen') ?>
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($showSearchTab): ?>
+                        <a href="?page=forum&view=search" class="kunena-nav-link <?= $view === 'search' ? 'active' : '' ?>">
+                            <span class="material-icons">search</span> <?= htmlspecialchars(function_exists('__') ? __('forum.search_placeholder', 'Suche') : 'Suche') ?>
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($showHelpTab): ?>
+                        <a href="?page=forum&view=help" class="kunena-nav-link <?= $view === 'help' ? 'active' : '' ?>">
+                            <span class="material-icons">help_outline</span> <?= htmlspecialchars(function_exists('__') ? __('forum.help_title', 'Hilfe & FAQ') : 'Hilfe & FAQ') ?>
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($allowPm && $currentUser && class_exists('ForumMessageManager')): ?>
                         <?php $unreadPmCount = ForumMessageManager::getUnreadCount((string)$currentUser['id']); ?>
                         <a href="?page=forum&view=messages" class="kunena-nav-link <?= $view === 'messages' ? 'active' : '' ?>">
                             <span class="material-icons">mail</span> <?= htmlspecialchars(function_exists('__') ? __('forum_users.pm_title', 'Nachrichten') : 'Nachrichten') ?>
@@ -129,6 +145,7 @@ $forumTitle = $cfg['forum_title'] ?? 'Community-Diskussionsforum';
         </div>
 
         <!-- Breadcrumb Row -->
+        <?php if ($showBreadcrumb): ?>
         <div class="kunena-breadcrumb">
             <a href="?page=forum">
                 <span class="material-icons" style="font-size: 15px;">home</span> <?= htmlspecialchars($t('forum.nav_label', 'Forum')) ?>
@@ -180,6 +197,7 @@ $forumTitle = $cfg['forum_title'] ?? 'Community-Diskussionsforum';
                 <span class="kunena-breadcrumb-current"><?= htmlspecialchars($t('forum.breadcrumb_moderation', 'Moderationszentrale')) ?></span>
             <?php endif; ?>
         </div>
+        <?php endif; ?>
     </div>
 
     <!-- Active View Content -->
@@ -233,6 +251,88 @@ $forumTitle = $cfg['forum_title'] ?? 'Community-Diskussionsforum';
     box-sizing: border-box;
     font-family: inherit;
     color: var(--text-primary, #1e293b);
+}
+
+/* Farb-Themes (im Admin konfigurierbar) */
+.weave-forum-container[data-forum-theme="forest"] {
+    --primary: #2e6248;
+    --accent: #4d7c0f;
+    --forum-surface: #ffffff;
+    --forum-header-bg: linear-gradient(to right, #f0fdf4, #dcfce7);
+    --forum-border: #bbf7d0;
+}
+.weave-forum-container[data-forum-theme="ocean"] {
+    --primary: #1d4ed8;
+    --accent: #0284c7;
+    --forum-surface: #ffffff;
+    --forum-header-bg: linear-gradient(to right, #eff6ff, #dbeafe);
+    --forum-border: #bfdbfe;
+}
+.weave-forum-container[data-forum-theme="amber"] {
+    --primary: #b45309;
+    --accent: #d97706;
+    --forum-surface: #fffdf7;
+    --forum-header-bg: linear-gradient(to right, #fffbeb, #fef3c7);
+    --forum-border: #fde68a;
+}
+.weave-forum-container[data-forum-theme="midnight"] {
+    --primary: #38bdf8;
+    --accent: #818cf8;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --bg-card: #1e293b;
+    --border-color: rgba(148, 163, 184, 0.25);
+    --forum-surface: #0f172a;
+    --forum-header-bg: linear-gradient(to right, #1e293b, #0f172a);
+    --forum-border: rgba(56, 189, 248, 0.28);
+    color: #f1f5f9;
+}
+.weave-forum-container[data-forum-theme="midnight"] .kunena-navbar,
+.weave-forum-container[data-forum-theme="midnight"] .kunena-category-card,
+.weave-forum-container[data-forum-theme="midnight"] .kunena-board-row,
+.weave-forum-container[data-forum-theme="midnight"] .kunena-topic-row,
+.weave-forum-container[data-forum-theme="midnight"] .kunena-post-card {
+    background: #1e293b;
+    border-color: rgba(148, 163, 184, 0.22);
+    color: #e2e8f0;
+}
+.weave-forum-container[data-forum-theme="midnight"] .kunena-nav-link {
+    color: #cbd5e1;
+}
+.weave-forum-container[data-forum-theme="midnight"] .kunena-breadcrumb {
+    background: #0f172a;
+    border-top-color: rgba(148, 163, 184, 0.2);
+}
+.weave-forum-container[data-forum-theme]:not([data-forum-theme="cms"]) .kunena-navbar {
+    background: var(--forum-surface, #ffffff);
+    border-color: var(--forum-border, #cbd5e1);
+}
+.weave-forum-container[data-forum-theme]:not([data-forum-theme="cms"]) .kunena-navbar-top {
+    background: var(--forum-header-bg);
+    border-bottom-color: var(--forum-border, #e2e8f0);
+}
+.weave-forum-container[data-forum-theme]:not([data-forum-theme="cms"]) .kunena-nav-link.active,
+.weave-forum-container[data-forum-theme]:not([data-forum-theme="cms"]) .kunena-btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+.weave-forum-container[data-forum-theme="midnight"] .kunena-btn-primary {
+    color: #0f172a;
+}
+
+/* Darstellungs-Stile */
+.weave-forum-container[data-forum-layout="compact"] .kunena-navbar-top {
+    padding: 8px 14px;
+}
+.weave-forum-container[data-forum-layout="compact"] .kunena-nav-link {
+    padding: 5px 10px;
+    font-size: 12px;
+}
+.weave-forum-container[data-forum-layout="cards"] .kunena-navbar,
+.weave-forum-container[data-forum-layout="cards"] .kunena-category-card {
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
 .weave-forum-container *,

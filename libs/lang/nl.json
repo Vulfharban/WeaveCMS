@@ -31,7 +31,7 @@
     "contact.spam_label": "Beveiligingscontrole: Klik op {prompt}",
     "contact.mail_client_hint": "Opent je e-mailprogramma met het kant-en-klare bericht.",
     "legal.impressum_tab": "Colofon",
-    "legal.privacy_tab": "Privacy (AVG/GDPR)",
+    "legal.privacy_tab": "Privacy (AVG\/GDPR)",
     "legal.tmg_notice": "Wettelijke informatie",
     "legal.contact_headline": "Contact",
     "legal.supervisory": "Toezichthoudende autoriteit",
@@ -91,5 +91,16 @@
     "nav.helpdesk": "Helpdesk",
     "nav.games": "Games",
     "btn.play_now": "Nu spelen",
-    "btn.download_client": "Client downloaden"
+    "btn.download_client": "Client downloaden",
+    "embed.map_default_title": "Routekaart",
+    "embed.map_load_btn": "Kaart laden",
+    "embed.map_google_hint": "Door op \"Kaart laden\" te klikken wordt verbinding gemaakt met Google Maps.",
+    "embed.map_address_label": "Routekaart (Adres)",
+    "embed.map_address_hint": "Door op \"Kaart laden\" te klikken wordt de kaart via een externe dienst geladen.",
+    "embed.map_osm_hint": "Door op \"Kaart laden\" te klikken worden kaarttegels van OpenStreetMap geladen.",
+    "embed.video_load_btn": "Video laden",
+    "embed.video_default_title": "Externe video",
+    "embed.video_youtube_label": "YouTube Video (Privacymodus)",
+    "embed.video_youtube_hint": "Door op \"Video laden\" te klikken wordt de video geladen vanaf youtube-nocookie.com.",
+    "embed.video_vimeo_hint": "Door op \"Video laden\" te klikken wordt de video geladen vanaf player.vimeo.com."
 }

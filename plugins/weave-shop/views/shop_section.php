@@ -14,8 +14,12 @@ foreach (['InvoiceXmlBuilder.php', 'InvoicePdfBuilder.php', 'InvoiceManager.php'
     }
 }
 
-$config = $config ?? [];
+$config = !empty($config) ? $config : (class_exists('PluginManager') ? (PluginManager::getPluginConfig('weave-shop', $GLOBALS['data'] ?? ($data ?? [])) ?: []) : []);
 $params = $params ?? [];
+$shopTheme = in_array($config['theme_preset'] ?? 'cms', ['cms', 'forest', 'ocean', 'amber', 'midnight'], true) ? $config['theme_preset'] : 'cms';
+$shopLayout = in_array($config['layout_style'] ?? 'classic', ['classic', 'compact', 'cards'], true) ? $config['layout_style'] : 'classic';
+$showPaymentBadges = !array_key_exists('show_payment_badges', $config) || !empty($config['show_payment_badges']);
+$showCategoryFilter = !array_key_exists('show_category_filter', $config) || !empty($config['show_category_filter']);
 $invCfg = class_exists('InvoiceManager') ? InvoiceManager::getConfig() : [];
 $showBillingFields = !empty($invCfg['enabled']) && !empty($invCfg['checkout_billing_fields']);
 $allowFormatChoice = $showBillingFields && !empty($invCfg['allow_customer_format_choice']);
@@ -78,7 +82,27 @@ foreach ($activeProducts as $p) {
 }
 ?>
 
-<div id="shop" class="shop-section-container" style="margin: 3rem 0; scroll-margin-top: 100px; position: relative;">
+<div id="shop" class="shop-section-container" data-shop-theme="<?php echo htmlspecialchars($shopTheme); ?>" data-shop-layout="<?php echo htmlspecialchars($shopLayout); ?>" style="margin: 3rem 0; scroll-margin-top: 100px; position: relative;">
+    <style>
+        .shop-section-container[data-shop-theme="forest"] { --primary: #2e6248; --accent: #4d7c0f; }
+        .shop-section-container[data-shop-theme="ocean"] { --primary: #1d4ed8; --accent: #0284c7; }
+        .shop-section-container[data-shop-theme="amber"] { --primary: #b45309; --accent: #d97706; }
+        .shop-section-container[data-shop-theme="midnight"] {
+            --primary: #38bdf8;
+            --accent: #818cf8;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --card-bg: #1e293b;
+            --bg-card: #1e293b;
+            --border-color: rgba(148, 163, 184, 0.25);
+            background: #0f172a;
+            color: #f1f5f9;
+            padding: 2rem;
+            border-radius: 18px;
+        }
+        .shop-section-container[data-shop-layout="compact"] .shop-header { margin-bottom: 1.5rem !important; }
+        .shop-section-container[data-shop-layout="cards"] .shop-product-card { border-radius: 18px !important; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08); }
+    </style>
     <!-- Sektions-Kopf -->
     <div class="shop-header" style="text-align: center; max-width: 800px; margin: 0 auto 2.5rem;">
         <div style="display:inline-flex; align-items:center; gap:8px; padding: 6px 16px; border-radius: 20px; background: rgba(46,98,72,0.1); color: var(--primary); font-size: 0.88rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.75rem;">
@@ -91,6 +115,7 @@ foreach ($activeProducts as $p) {
         </p>
 
         <!-- Bezahlmethoden-Badges -->
+        <?php if ($showPaymentBadges): ?>
         <div style="display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 1.25rem; flex-wrap: wrap;">
             <span style="font-size: 0.82rem; color: var(--text-secondary); font-weight: 600;"><?php echo htmlspecialchars($t('shop.secure_payment', 'Sichere Bezahlung:')); ?></span>
             <?php if ($cc_enabled): ?>
@@ -119,6 +144,7 @@ foreach ($activeProducts as $p) {
             </span>
             <?php endforeach; ?>
         </div>
+        <?php endif; ?>
 
         <!-- Shop-Kundenaktionen: Merkzettel, Bestellverfolgung, Kundenkonto & Warenkorb -->
         <div style="display:flex; justify-content:center; gap:10px; margin-top:1.25rem; flex-wrap:wrap;">
@@ -141,7 +167,7 @@ foreach ($activeProducts as $p) {
         </div>
 
         <!-- Kategorie-Filter -->
-        <?php if (count($categories) > 2): ?>
+        <?php if ($showCategoryFilter && count($categories) > 2): ?>
             <div class="shop-filter-bar" style="display: flex; justify-content: center; gap: 8px; margin-top: 2rem; flex-wrap: wrap;">
                 <?php foreach ($categories as $cat): ?>
                     <button type="button" class="shop-cat-btn <?php echo $cat === $allLabel ? 'active' : ''; ?>" 

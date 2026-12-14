@@ -1,5 +1,16 @@
 {
     "webtrees.nav_label": "Stammbaum",
     "webtrees.default_title": "Familienstammbaum & Ahnenforschung",
-    "webtrees.open_tree": "Stammbaum in neuem Tab öffnen"
+    "webtrees.default_subtitle": "Entdecke unsere Familiengeschichte, Vorfahren und historische Dokumente interaktiv aus Webtrees.",
+    "webtrees.open_tree": "Stammbaum in neuem Tab öffnen",
+    "webtrees.not_configured": "Die Webtrees Stammbaum-Integration ist aktiv, jedoch wurde noch kein lokaler Server-Pfad hinterlegt.",
+    "webtrees.configure_now": "Webtrees jetzt konfigurieren",
+    "webtrees.login_required_title": "Geschützter Familienbereich",
+    "webtrees.login_required_desc": "Dieser Stammbaum ist aus Datenschutzgründen nur für angemeldete Mitglieder sichtbar.",
+    "webtrees.open_interactive": "Interaktiven Stammbaum öffnen",
+    "webtrees.search_names": "Namensregister durchsuchen",
+    "webtrees.powered_by": "Bereitgestellt via Webtrees • Genealogische Datenbank",
+    "webtrees.privacy_hint": "Aus Datenschutzgründen wird der interaktive Stammbaum erst nach deinem Klick geladen.",
+    "webtrees.load_tree_btn": "Stammbaum laden",
+    "webtrees.open_fullscreen": "Im Vollbild öffnen"
 }

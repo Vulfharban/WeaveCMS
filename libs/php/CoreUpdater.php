@@ -161,6 +161,7 @@ class CoreUpdater {
             if ($files === null) {
                 return $fail($err);
             }
+            $obsoleteFiles = self::readObsoleteFiles($staging);
             $to = self::readPackageVersion($staging) ?? (string)($info['latest_version'] ?? '');
             if (!empty($info['latest_version']) && version_compare($info['latest_version'], $to, '>')) {
                 $to = (string)$info['latest_version'];
@@ -169,8 +170,9 @@ class CoreUpdater {
                 return $fail("Das Paket (v{$to}) ist älter als die installierte Version (v{$from}).");
             }
 
-            // 4. Pre-Update-Backup
-            $backup = self::createPreUpdateBackup($files, $from, $stamp, $added, $err);
+            // 4. Pre-Update-Backup (inkl. zu löschender Alt-Dateien)
+            $backupFiles = array_values(array_unique(array_merge($files, $obsoleteFiles)));
+            $backup = self::createPreUpdateBackup($backupFiles, $from, $stamp, $added, $err);
             if ($backup === null) {
                 return $fail($err);
             }
@@ -184,6 +186,10 @@ class CoreUpdater {
                 self::setMaintenance(false);
                 return $fail('Update fehlgeschlagen und zurückgerollt: ' . $swapErr . ($rbErr ? ' (Rollback-Warnung: ' . $rbErr . ')' : ''));
             }
+
+            // 5b. Veraltete Kern-Dateien aus Refactorings sicher entfernen (bereits im Backup gesichert)
+            $cleanup = self::cleanupObsoleteFiles($obsoleteFiles, $files);
+            $removedCount = count($cleanup['removed']);
 
             // 6. Migrationen vormerken, Caches leeren, Wartungsmodus beenden
             self::writePendingMarker($from, $to);
@@ -205,15 +211,18 @@ class CoreUpdater {
             self::$updatedThisRequest = true;
 
             if (class_exists('SecurityManager')) {
-                SecurityManager::logEvent('CORE_UPDATE', "WeaveCMS von v{$from} auf v{$to} aktualisiert (Backup: {$backup})", 'INFO');
+                $cleanupNote = $removedCount > 0 ? ", bereinigte Alt-Dateien: {$removedCount}" : '';
+                SecurityManager::logEvent('CORE_UPDATE', "WeaveCMS von v{$from} auf v{$to} aktualisiert (Backup: {$backup}{$cleanupNote})", 'INFO');
             }
 
+            $cleanupMsg = $removedCount > 0 ? " ({$removedCount} veraltete Datei(en) bereinigt)" : '';
             return [
                 'success' => true,
-                'message' => "WeaveCMS wurde von v{$from} auf v{$to} aktualisiert. Sicherung: backups/{$backup}",
+                'message' => "WeaveCMS wurde von v{$from} auf v{$to} aktualisiert{$cleanupMsg}. Sicherung: backups/{$backup}",
                 'from' => $from,
                 'to' => $to,
                 'backup' => $backup,
+                'removed_files' => $cleanup['removed'],
             ];
         } finally {
             self::removeDir($staging);
@@ -581,6 +590,18 @@ class CoreUpdater {
                 continue;
             }
             $rel = substr($name, strlen($prefix));
+            if ($rel === 'obsolete_files.json') {
+                $stream = $zip->getStream($rawName);
+                if ($stream) {
+                    $out = @fopen($staging . '/obsolete_files.json', 'wb');
+                    if ($out) {
+                        stream_copy_to_stream($stream, $out);
+                        fclose($out);
+                    }
+                    fclose($stream);
+                }
+                continue;
+            }
             if (!self::isAllowedPath($rel)) {
                 continue; // Nicht freigegebene Pfade ignorieren (inkl. install.php, data.json etc.)
             }
@@ -749,5 +770,79 @@ class CoreUpdater {
             $item->isDir() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
         }
         @rmdir($dir);
+    }
+
+    /**
+     * Liest eine optionale obsolete_files.json aus dem Staging-Verzeichnis.
+     * Unterstützt ["pfad/a.php", ...] oder {"files": ["pfad/a.php", ...]}.
+     *
+     * @return string[]
+     */
+    protected static function readObsoleteFiles(string $staging): array {
+        $manifest = $staging . '/obsolete_files.json';
+        if (!is_file($manifest)) {
+            return [];
+        }
+        $decoded = json_decode((string)@file_get_contents($manifest), true);
+        if (!is_array($decoded)) {
+            return [];
+        }
+        $list = isset($decoded['files']) && is_array($decoded['files']) ? $decoded['files'] : $decoded;
+        $out = [];
+        foreach ($list as $entry) {
+            if (is_string($entry) && trim($entry) !== '') {
+                $out[] = ltrim(str_replace('\\', '/', trim($entry)), '/');
+            }
+        }
+        return array_values(array_unique($out));
+    }
+
+    /**
+     * Entfernt gezielt veraltete Kern-Dateien (z. B. nach Refactorings oder aus libs/migrations/).
+     * Prüft strikt gegen isAllowedPath() und schützt kritische Boot-Dateien sowie Nutzerdaten.
+     *
+     * @param string[] $relativePaths Relative Pfade ab CMS-Root
+     * @param string[] $excludePaths Pfade, die im aktuellen Paket enthalten sind und nicht gelöscht werden dürfen
+     * @return array{removed: string[], skipped: string[]}
+     */
+    public static function cleanupObsoleteFiles(array $relativePaths, array $excludePaths = []): array {
+        $root = self::getRootDir();
+        $protectedBoot = ['config.php', 'index.php', 'libs/php/Installer.php', 'libs/php/CoreUpdater.php'];
+        $excludeMap = array_flip(array_map(static fn($p) => ltrim(str_replace('\\', '/', (string)$p), '/'), $excludePaths));
+        $removed = [];
+        $skipped = [];
+
+        foreach ($relativePaths as $raw) {
+            $rel = ltrim(str_replace('\\', '/', trim((string)$raw)), '/');
+            if ($rel === '' || isset($excludeMap[$rel]) || in_array($rel, $protectedBoot, true) || !self::isAllowedPath($rel)) {
+                if ($rel !== '') {
+                    $skipped[] = $rel;
+                }
+                continue;
+            }
+            $abs = $root . '/' . $rel;
+            if (is_file($abs)) {
+                if (@unlink($abs)) {
+                    $removed[] = $rel;
+                    // Leere Elternverzeichnisse bis maximal 2 Ebenen unterhalb des Roots aufräumen
+                    $parent = dirname($abs);
+                    for ($i = 0; $i < 2; $i++) {
+                        if ($parent === $root || !is_dir($parent)) {
+                            break;
+                        }
+                        $items = @scandir($parent);
+                        if (is_array($items) && count($items) === 2) {
+                            @rmdir($parent);
+                            $parent = dirname($parent);
+                        } else {
+                            break;
+                        }
+                    }
+                } else {
+                    $skipped[] = $rel;
+                }
+            }
+        }
+        return ['removed' => $removed, 'skipped' => $skipped];
     }
 }

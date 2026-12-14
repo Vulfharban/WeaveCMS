@@ -406,7 +406,35 @@ class FrontendController {
 
         // Phase 18.1 / 18.3: Prüfung auf Standalone-Sektion (Multi-Page Website & Hybrid-Routing)
         if (!empty($requested_page_slug)) {
+            $standalonePluginMap = ['forum' => 'weave-forum', 'shop' => 'weave-shop'];
+            $standaloneTitleKeyMap = ['forum' => 'forum_title', 'shop' => 'section_title'];
+            $standalonePluginSlug = $standalonePluginMap[$requested_page_slug] ?? null;
+            $standaloneCfg = ($standalonePluginSlug && class_exists('PluginManager') && PluginManager::isPluginActive($standalonePluginSlug, $data))
+                ? (PluginManager::getPluginConfig($standalonePluginSlug, $data) ?: [])
+                : [];
+
             $sec = SectionManager::getSectionById($requested_page_slug, $data);
+
+            if (!empty($standaloneCfg['standalone_mode'])) {
+                $titleKey = $standaloneTitleKeyMap[$requested_page_slug] ?? '';
+                $fallbackTitle = $sec['title'] ?? ucfirst($requested_page_slug);
+                $vm['meta_title'] = htmlspecialchars(!empty($standaloneCfg[$titleKey]) ? (string)$standaloneCfg[$titleKey] : (string)$fallbackTitle);
+                $vm['active_section'] = $sec ?: [
+                    'id'    => $requested_page_slug,
+                    'type'  => $requested_page_slug,
+                    'title' => (string)$fallbackTitle,
+                ];
+
+                self::renderPartial('head', $vm);
+                self::renderPartial('section_single', $vm);
+                echo '<footer style="margin:2rem auto; padding:1.25rem; text-align:center; font-size:0.85rem; color:var(--text-secondary);">';
+                echo '<label for="menu-toggle-impressum" style="cursor:pointer; color:var(--primary); font-weight:600;">' . htmlspecialchars(__('nav.impressum', 'Impressum & Datenschutz')) . '</label>';
+                echo '</footer>';
+                self::renderPartial('slide_impressum', $vm);
+                self::renderPartial('scripts', $vm);
+                return;
+            }
+
             if ($sec && SectionManager::isSectionStandalonePage($requested_page_slug, $data)) {
                 $vm['meta_title'] = htmlspecialchars($sec['title']) . ' | ' . ($data['texts']['contact_name'] ?? 'WeaveCMS');
                 $vm['active_section'] = $sec;
