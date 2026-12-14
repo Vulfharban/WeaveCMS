@@ -6,7 +6,13 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
-## [v1.3.6.2] - 12. Dezember 2026
+## [v1.3.6.2] - 14. Dezember 2026
+
+### 📦 Downloads-Sortierung (`tab_downloads.php`, `views/sections/downloads.php`, `AdminController`, `AdminContentTrait`)
+
+- ↕️ **Flexible Download-Sortierung für Backend & Frontend:**
+  - Neuer Umschalter im Admin-Tab *Downloads*: **Automatisch (Version absteigend – neueste oben)** via semantischem `version_compare()` (`AdminController::sortDownloads()`) oder **Manuell** mit **Hoch/Runter**-Buttons (`move_download`) direkt an jeder Download-Karte.
+  - Die gewählte Sortierung (`downloads_sort_mode`) wird sowohl im Backend als auch in der öffentlichen Download-Sektion (`views/sections/downloads.php`) angewendet (inkl. `de`/`en`-Admin-Übersetzungen).
 
 ### 💬🛒 Optionaler Standalone-Modus, Farb-Themes & Feature-Toggles (`weave-forum`, `weave-shop`, `FrontendController`)
 
