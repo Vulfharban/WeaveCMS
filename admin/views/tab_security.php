@@ -230,15 +230,17 @@
                 </div>
 
                 <!-- 3. BILDUPLOAD-VERZEICHNIS -->
-                <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                    <?php echo __a('admin.security.upload_dir_title', '📁 Bildupload-Verzeichnis & Speicherort'); ?>
-                </h3>
-                <div class="form-group" style="margin-bottom: 1.5rem;">
-                    <label><?php echo __a('admin.security.upload_dir_label', 'Speicherordner für hochgeladene Bilder (relativ zum Web-Root)'); ?></label>
-                    <input type="text" name="upload_dir" class="form-control" value="<?php echo htmlspecialchars($data['settings']['upload_dir'] ?? 'images/uploads'); ?>" placeholder="images/uploads" required>
-                    <small style="color: var(--text-secondary); display:block; margin-top:4px;">
-                        <?php echo __a('admin.security.upload_dir_hint', 'Standard: images/uploads oder uploads. Verzeichnisse werden bei Bedarf automatisch erzeugt.'); ?>
-                    </small>
+                <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-top: 2rem; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                        <?php echo __a('admin.security.upload_dir_title', '📁 Bildupload-Verzeichnis & Speicherort'); ?>
+                    </h3>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label><?php echo __a('admin.security.upload_dir_label', 'Speicherordner für hochgeladene Bilder (relativ zum Web-Root)'); ?></label>
+                        <input type="text" name="upload_dir" class="form-control" value="<?php echo htmlspecialchars($data['settings']['upload_dir'] ?? 'images/uploads'); ?>" placeholder="images/uploads" required>
+                        <small style="color: var(--text-secondary); display:block; margin-top:4px;">
+                            <?php echo __a('admin.security.upload_dir_hint', 'Standard: images/uploads oder uploads. Verzeichnisse werden bei Bedarf automatisch erzeugt.'); ?>
+                        </small>
+                    </div>
                 </div>
 
                 <!-- 4. LIVE-SERVER-DEPLOYMENT, SSL/HSTS-HÄRTUNG & PRODUKTIONS-SICHERHEIT (PHASE 17) -->
@@ -696,43 +698,45 @@
                         </div>
                     </div>
 
-                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
-                        <div class="form-group">
-                            <label for="new_password"><?php echo __a('admin.security.new_password_label', 'Neues Passwort (optional)'); ?></label>
-                            <div style="position:relative;">
-                                <input type="password" 
-                                       id="new_password" 
-                                       name="new_password" 
-                                       class="form-control" 
-                                       placeholder="<?php echo htmlspecialchars(__a('admin.security.new_password_ph', 'Neues Passwort')); ?>" 
-                                       autocomplete="new-password" 
-                                       data-lpignore="true" 
-                                       value="" 
-                                       readonly 
-                                       onfocus="this.removeAttribute('readonly');" 
-                                       style="padding-right:40px;">
-                                <span class="material-icons" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--text-secondary); cursor:pointer; font-size:18px;" onclick="toggleVisibility('new_password')">visibility</span>
+                    <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="new_password"><?php echo __a('admin.security.new_password_label', 'Neues Passwort (optional)'); ?></label>
+                                <div style="position:relative;">
+                                    <input type="password" 
+                                           id="new_password" 
+                                           name="new_password" 
+                                           class="form-control" 
+                                           placeholder="<?php echo htmlspecialchars(__a('admin.security.new_password_ph', 'Neues Passwort')); ?>" 
+                                           autocomplete="new-password" 
+                                           data-lpignore="true" 
+                                           value="" 
+                                           readonly 
+                                           onfocus="this.removeAttribute('readonly');" 
+                                           style="padding-right:40px;">
+                                    <span class="material-icons" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--text-secondary); cursor:pointer; font-size:18px;" onclick="toggleVisibility('new_password')">visibility</span>
+                                </div>
+                                <small style="color: var(--text-secondary); display:block; margin-top:4px;"><?php echo __a('admin.security.new_password_hint', 'Nur ausfüllen, wenn du ein neues Passwort setzen möchtest.'); ?></small>
                             </div>
-                            <small style="color: var(--text-secondary); display:block; margin-top:4px;"><?php echo __a('admin.security.new_password_hint', 'Nur ausfüllen, wenn du ein neues Passwort setzen möchtest.'); ?></small>
-                        </div>
-                        <div class="form-group">
-                            <label for="new_pin"><?php echo __a('admin.security.new_pin_label', 'Neuer PIN-Code (optional)'); ?></label>
-                            <div style="position:relative;">
-                                <input type="password" 
-                                       id="new_pin" 
-                                       name="new_pin" 
-                                       class="form-control" 
-                                       placeholder="<?php echo htmlspecialchars(__a('admin.security.new_pin_ph', 'z. B. 4-6 Ziffern')); ?>" 
-                                       maxlength="10" 
-                                       autocomplete="new-password" 
-                                       data-lpignore="true" 
-                                       value="" 
-                                       readonly 
-                                       onfocus="this.removeAttribute('readonly');" 
-                                       style="padding-right:40px; letter-spacing:2px;">
-                                <span class="material-icons" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--text-secondary); cursor:pointer; font-size:18px;" onclick="toggleVisibility('new_pin')">visibility</span>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="new_pin"><?php echo __a('admin.security.new_pin_label', 'Neuer PIN-Code (optional)'); ?></label>
+                                <div style="position:relative;">
+                                    <input type="password" 
+                                           id="new_pin" 
+                                           name="new_pin" 
+                                           class="form-control" 
+                                           placeholder="<?php echo htmlspecialchars(__a('admin.security.new_pin_ph', 'z. B. 4-6 Ziffern')); ?>" 
+                                           maxlength="10" 
+                                           autocomplete="new-password" 
+                                           data-lpignore="true" 
+                                           value="" 
+                                           readonly 
+                                           onfocus="this.removeAttribute('readonly');" 
+                                           style="padding-right:40px; letter-spacing:2px;">
+                                    <span class="material-icons" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--text-secondary); cursor:pointer; font-size:18px;" onclick="toggleVisibility('new_pin')">visibility</span>
+                                </div>
+                                <small style="color: var(--text-secondary); display:block; margin-top:4px;"><?php echo __a('admin.security.new_pin_hint', 'Nur ausfüllen, wenn du eine neue PIN setzen möchtest.'); ?></small>
                             </div>
-                            <small style="color: var(--text-secondary); display:block; margin-top:4px;"><?php echo __a('admin.security.new_pin_hint', 'Nur ausfüllen, wenn du eine neue PIN setzen möchtest.'); ?></small>
                         </div>
                     </div>
 

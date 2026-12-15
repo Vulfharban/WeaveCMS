@@ -20,45 +20,50 @@ $past_items = GalleryHelper::normalizeItems($data['past_courses'] ?? []);
                 Nutzt dasselbe Galerie-Layout &amp; die Lightbox wie die Hauptgalerie (Mediathek-Bilder, Titel, Beschreibung und Sortierung).
             </p>
             
-            <form method="POST" action="" enctype="multipart/form-data" style="margin-bottom: 2rem;">
-                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
-                <input type="hidden" name="action" value="add_past_course_image">
-                <input type="hidden" name="target_tab" value="tab-past">
-                <input type="hidden" name="past_media_url" id="past-course-image-input" value="">
+            <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 2rem;">
+                <h3 style="font-size: 1.1rem; margin: 0 0 1rem 0; color: var(--text-primary); display:flex; align-items:center; gap:8px;">
+                    <span class="material-icons" style="color:var(--primary); font-size:20px;">add_photo_alternate</span> Neues Foto hinzufügen
+                </h3>
+                <form method="POST" action="" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                    <input type="hidden" name="action" value="add_past_course_image">
+                    <input type="hidden" name="target_tab" value="tab-past">
+                    <input type="hidden" name="past_media_url" id="past-course-image-input" value="">
 
-                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>Titel / Kursname (optional)</label>
-                        <input type="text" name="title" class="form-control" placeholder="z. B. Herbstkurs Weidenkugeln">
+                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label>Titel / Kursname (optional)</label>
+                            <input type="text" name="title" class="form-control" placeholder="z. B. Herbstkurs Weidenkugeln">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label>Kurzbeschreibung (optional)</label>
+                            <input type="text" name="description" class="form-control" placeholder="z. B. Tolle Ergebnisse vom Samstagskurs">
+                        </div>
                     </div>
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>Kurzbeschreibung (optional)</label>
-                        <input type="text" name="description" class="form-control" placeholder="z. B. Tolle Ergebnisse vom Samstagskurs">
-                    </div>
-                </div>
 
-                <div class="form-group" style="margin-bottom:1.25rem; padding:1rem; border:1px dashed var(--border-color); border-radius:12px; background:rgba(255,255,255,0.015);">
-                    <label style="display:block; margin-bottom:0.5rem;">Bild aus Mediathek auswählen (Empfohlen)</label>
-                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                        <img id="past-course-image-preview" src="" alt="" style="display:none; width:64px; height:50px; object-fit:cover; border-radius:8px; border:1px solid var(--border-color); flex-shrink:0;">
-                        <span id="past-course-image-label" style="font-size:0.85rem; color:var(--text-secondary);">Kein Bild gewählt</span>
-                        <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.85rem; display:inline-flex; align-items:center; gap:6px;" onclick="openCourseMediaPicker('past-course-image')">
-                            <span class="material-icons" style="font-size:17px;">perm_media</span> Aus Mediathek wählen
-                        </button>
-                        <button type="button" id="past-course-image-clear" class="btn btn-outline" style="display:none; padding:5px 10px; font-size:0.82rem; color:#ef4444; border-color:rgba(239,68,68,0.35);" onclick="clearCourseMedia('past-course-image')">
-                            Entfernen
-                        </button>
+                    <div class="form-group" style="margin-bottom:1.25rem; padding:1rem; border:1px dashed var(--border-color); border-radius:12px; background:rgba(255,255,255,0.015);">
+                        <label style="display:block; margin-bottom:0.5rem;">Bild aus Mediathek auswählen (Empfohlen)</label>
+                        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                            <img id="past-course-image-preview" src="" alt="" style="display:none; width:64px; height:50px; object-fit:cover; border-radius:8px; border:1px solid var(--border-color); flex-shrink:0;">
+                            <span id="past-course-image-label" style="font-size:0.85rem; color:var(--text-secondary);">Kein Bild gewählt</span>
+                            <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.85rem; display:inline-flex; align-items:center; gap:6px;" onclick="openCourseMediaPicker('past-course-image')">
+                                <span class="material-icons" style="font-size:17px;">perm_media</span> Aus Mediathek wählen
+                            </button>
+                            <button type="button" id="past-course-image-clear" class="btn btn-outline" style="display:none; padding:5px 10px; font-size:0.82rem; color:#ef4444; border-color:rgba(239,68,68,0.35);" onclick="clearCourseMedia('past-course-image')">
+                                Entfernen
+                            </button>
+                        </div>
                     </div>
-                </div>
 
-                <div class="form-group">
-                    <label><?php echo __a('admin.past.upload_label', 'Oder neues Bild direkt hochladen (JPG, PNG, WebP)'); ?></label>
-                    <input type="file" name="past_image" class="form-control" accept="image/*">
-                </div>
-                <button type="submit" class="btn btn-primary">
-                    <span class="material-icons" style="font-size:18px; vertical-align:middle;">add_photo_alternate</span> <?php echo __a('admin.past.btn_upload', 'Foto hinzufügen'); ?>
-                </button>
-            </form>
+                    <div class="form-group">
+                        <label><?php echo __a('admin.past.upload_label', 'Oder neues Bild direkt hochladen (JPG, PNG, WebP)'); ?></label>
+                        <input type="file" name="past_image" class="form-control" accept="image/*">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="material-icons" style="font-size:18px; vertical-align:middle;">add_photo_alternate</span> <?php echo __a('admin.past.btn_upload', 'Foto hinzufügen'); ?>
+                    </button>
+                </form>
+            </div>
 
             <h3 style="font-size:1.2rem; border-top:1px solid var(--border-color); padding-top:1.5rem; margin-top:2rem; margin-bottom:1.25rem;"><?php echo __a('admin.past.uploaded_title', 'Hochgeladene Fotos'); ?> (<?php echo count($past_items); ?>)</h3>
             <?php if (empty($past_items)): ?>

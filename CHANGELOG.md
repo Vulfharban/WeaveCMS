@@ -6,6 +6,18 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ---
 
+## [Unreleased]
+
+### 🎨 Admin-UI: Einheitliche grafische Boxen für ältere Formulare (`admin/views/`)
+
+- **📦 Formular-Sektionen in abgerundete Card-Boxen (`border-radius: 14px`) eingefasst:**
+  - `admin/views/tab_impressum.php`: *Betreiber & Kontaktdaten*, *Rechtliche Angaben (§ 5 TMG)* sowie *E-Mail-Texte & Vorlagen* in eigene Boxen strukturiert.
+  - `admin/views/tab_seo.php`: *Suchmaschinen-Grundlagen* (Meta-Title, Meta-Description, Keywords, Robots, Canonical URL) in einer Box gebündelt.
+  - `admin/views/tab_past.php`: Upload-Formular (*Neues Foto hinzufügen*) in eine eigene Card-Box eingefasst.
+  - `admin/views/tab_security.php`: *Bildupload-Verzeichnis & Speicherort* sowie die Felder *Neues Passwort / Neuer PIN-Code* in Boxen strukturiert.
+  - `admin/views/partials/settings_navigation.php`: Bereich *Mehrsprachigkeit & Sprachenauswahl* in einer Box gekapselt.
+  - `admin/views/tab_texts.php`: Alle 12 Text-Sektionen in der Hauptsprache sowie in allen Übersetzungs-Panels einheitlich in Sektions-Boxen unterteilt.
+
 ## [v1.3.6.2] - 14. Dezember 2026
 
 ### 📦 Downloads-Sortierung (`tab_downloads.php`, `views/sections/downloads.php`, `AdminController`, `AdminContentTrait`)

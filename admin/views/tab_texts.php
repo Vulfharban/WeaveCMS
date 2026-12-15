@@ -332,207 +332,231 @@
 
                 <!-- Panel: Hauptsprache -->
                 <div id="texts-lang-panel-<?php echo $primary_lang; ?>" class="texts-lang-panel">
-                    <h3 style="font-size: 1.2rem; margin-top: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                        <?php echo __a('admin.texts.sec_hero'); ?>
-                    </h3>
-                    <div class="form-group" style="margin-bottom: 1.25rem;">
-                        <label><?php echo __a('admin.texts.field_hero_title'); ?></label>
-                        <input type="text" name="hero_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['hero_title'] ?? ''); ?>" required>
-                    </div>
-                    <div class="form-group" style="margin-bottom: 1.5rem;">
-                        <label><?php echo __a('admin.texts.field_hero_subtitle'); ?></label>
-                        <input type="text" name="hero_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['hero_subtitle'] ?? ''); ?>" required>
+                    <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                            <?php echo __a('admin.texts.sec_hero'); ?>
+                        </h3>
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <label><?php echo __a('admin.texts.field_hero_title'); ?></label>
+                            <input type="text" name="hero_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['hero_title'] ?? ''); ?>" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label><?php echo __a('admin.texts.field_hero_subtitle'); ?></label>
+                            <input type="text" name="hero_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['hero_subtitle'] ?? ''); ?>" required>
+                        </div>
                     </div>
 
-                    <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                        <?php echo __a('admin.texts.sec_about'); ?>
-                    </h3>
-                    <div class="form-group" style="margin-bottom: 1.25rem;">
-                        <label><?php echo __a('admin.texts.field_about_title'); ?></label>
-                        <input type="text" name="about_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['about_title'] ?? ''); ?>" required>
-                    </div>
-                    <?php
-                        $cur_about_img = trim((string)($primary_texts['about_image'] ?? ''));
-                        $cur_about_align = $primary_texts['about_image_align'] ?? 'flow_left';
-                        $cur_about_size = $primary_texts['about_image_size'] ?? 'medium';
-                        $cur_about_thumb = ($cur_about_img !== '' && class_exists('MediaManager')) ? MediaManager::getThumbUrl($cur_about_img, 'thumb') : $cur_about_img;
-                        $cur_about_preview = $cur_about_thumb !== '' ? ((strpos($cur_about_thumb, 'http://') === 0 || strpos($cur_about_thumb, 'https://') === 0) ? $cur_about_thumb : '../' . ltrim($cur_about_thumb, './')) : '';
-                    ?>
-                    <div class="form-group" style="margin-bottom: 1.25rem; padding: 1rem; border: 1px dashed var(--border-color); border-radius: 12px; background: rgba(255,255,255,0.015);">
-                        <label style="display:block; margin-bottom:0.5rem;">Foto für „Über mich“ (aus Mediathek) &amp; Text-Ausrichtung</label>
-                        <input type="hidden" name="about_image" id="about-image-input" value="<?php echo htmlspecialchars($cur_about_img); ?>">
-                        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:0.85rem;">
-                            <img id="about-image-preview" src="<?php echo htmlspecialchars($cur_about_preview); ?>" alt="" style="<?php echo $cur_about_img !== '' ? 'display:block;' : 'display:none;'; ?> width:64px; height:50px; object-fit:cover; border-radius:8px; border:1px solid var(--border-color); flex-shrink:0;">
-                            <span id="about-image-label" style="font-size:0.85rem; color:var(--text-secondary);"><?php echo $cur_about_img !== '' ? htmlspecialchars(basename($cur_about_img)) : 'Kein Bild gewählt'; ?></span>
-                            <button type="button" class="btn btn-outline" style="padding:5px 12px; font-size:0.82rem; display:inline-flex; align-items:center; gap:5px;" onclick="openCourseMediaPicker('about-image')">
-                                <span class="material-icons" style="font-size:16px;">perm_media</span> Aus Mediathek wählen
-                            </button>
-                            <button type="button" id="about-image-clear" class="btn btn-outline" style="<?php echo $cur_about_img !== '' ? 'display:inline-flex;' : 'display:none;'; ?> padding:5px 10px; font-size:0.82rem; color:#ef4444; border-color:rgba(239,68,68,0.35);" onclick="clearCourseMedia('about-image')">
-                                Entfernen
-                            </button>
+                    <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                            <?php echo __a('admin.texts.sec_about'); ?>
+                        </h3>
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <label><?php echo __a('admin.texts.field_about_title'); ?></label>
+                            <input type="text" name="about_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['about_title'] ?? ''); ?>" required>
                         </div>
-                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
-                            <div>
-                                <label style="font-size:0.82rem; color:var(--text-secondary);">Ausrichtung im Text (Flow-Text):</label>
-                                <select name="about_image_align" class="form-control" style="margin-bottom:0;">
-                                    <option value="flow_left" <?php echo ($cur_about_align === 'flow_left') ? 'selected' : ''; ?>>Links – Text umfließt Bild (Flow-Text)</option>
-                                    <option value="flow_right" <?php echo ($cur_about_align === 'flow_right') ? 'selected' : ''; ?>>Rechts – Text umfließt Bild (Flow-Text)</option>
-                                    <option value="top_center" <?php echo ($cur_about_align === 'top_center') ? 'selected' : ''; ?>>Zentriert über dem Text</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label style="font-size:0.82rem; color:var(--text-secondary);">Bildgröße:</label>
-                                <select name="about_image_size" class="form-control" style="margin-bottom:0;">
-                                    <option value="small" <?php echo ($cur_about_size === 'small') ? 'selected' : ''; ?>>Klein (220 px)</option>
-                                    <option value="medium" <?php echo ($cur_about_size === 'medium') ? 'selected' : ''; ?>>Mittel (320 px)</option>
-                                    <option value="large" <?php echo ($cur_about_size === 'large') ? 'selected' : ''; ?>>Groß (420 px)</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-group" style="margin-bottom: 1.5rem;">
-                        <label><?php echo __a('admin.texts.field_about_text'); ?></label>
-                        <?php 
-                            $toolbar_target_id = 'about_text_field';
-                            include __DIR__ . '/partials/grid_toolbar.php';
+                        <?php
+                            $cur_about_img = trim((string)($primary_texts['about_image'] ?? ''));
+                            $cur_about_align = $primary_texts['about_image_align'] ?? 'flow_left';
+                            $cur_about_size = $primary_texts['about_image_size'] ?? 'medium';
+                            $cur_about_thumb = ($cur_about_img !== '' && class_exists('MediaManager')) ? MediaManager::getThumbUrl($cur_about_img, 'thumb') : $cur_about_img;
+                            $cur_about_preview = $cur_about_thumb !== '' ? ((strpos($cur_about_thumb, 'http://') === 0 || strpos($cur_about_thumb, 'https://') === 0) ? $cur_about_thumb : '../' . ltrim($cur_about_thumb, './')) : '';
                         ?>
-                        <textarea id="about_text_field" name="about_text" class="form-control" rows="6" required style="font-family: monospace; font-size:0.95rem; line-height:1.6;"><?php echo htmlspecialchars($primary_texts['about_text'] ?? ''); ?></textarea>
-                    </div>
-
-                    <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                        <?php echo __a('admin.texts.sec_custom_text', 'Freier Textabschnitt (Freitext)'); ?>
-                    </h3>
-                    <div class="form-group" style="margin-bottom: 1.25rem;">
-                        <label><?php echo __a('admin.texts.field_custom_text_title', 'Sektions-Titel'); ?></label>
-                        <input type="text" name="custom_text_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['custom_text_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars(__a('admin.texts.placeholder_custom_text_title', 'z. B. Unser Versprechen oder Philosophie')); ?>">
-                    </div>
-                    <div class="form-group" style="margin-bottom: 1.5rem;">
-                        <label><?php echo __a('admin.texts.field_custom_text_body', 'Inhalt (Markdown & Spalten-Shortcodes)'); ?></label>
-                        <?php 
-                            $toolbar_target_id = 'custom_text_body_field';
-                            include __DIR__ . '/partials/grid_toolbar.php';
-                        ?>
-                        <textarea id="custom_text_body_field" name="custom_text_body" class="form-control" rows="8" placeholder="<?php echo htmlspecialchars(__a('admin.texts.placeholder_custom_text_body', 'Gestalte deinen Text mit Markdown, [grid]-Spalten und [box]-Elementen...')); ?>" style="font-family: monospace; font-size:0.95rem; line-height:1.6;"><?php echo htmlspecialchars($primary_texts['custom_text_body'] ?? $primary_texts['custom_text'] ?? ''); ?></textarea>
-                    </div>
-
-                    <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                        <?php echo __a('admin.texts.sec_gallery'); ?>
-                    </h3>
-                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_gallery_title'); ?></label>
-                            <input type="text" name="gallery_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['gallery_title'] ?? 'Galerie & Handarbeit'); ?>" required>
+                        <div class="form-group" style="margin-bottom: 1.25rem; padding: 1rem; border: 1px dashed var(--border-color); border-radius: 12px; background: rgba(255,255,255,0.015);">
+                            <label style="display:block; margin-bottom:0.5rem;">Foto für „Über mich“ (aus Mediathek) &amp; Text-Ausrichtung</label>
+                            <input type="hidden" name="about_image" id="about-image-input" value="<?php echo htmlspecialchars($cur_about_img); ?>">
+                            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:0.85rem;">
+                                <img id="about-image-preview" src="<?php echo htmlspecialchars($cur_about_preview); ?>" alt="" style="<?php echo $cur_about_img !== '' ? 'display:block;' : 'display:none;'; ?> width:64px; height:50px; object-fit:cover; border-radius:8px; border:1px solid var(--border-color); flex-shrink:0;">
+                                <span id="about-image-label" style="font-size:0.85rem; color:var(--text-secondary);"><?php echo $cur_about_img !== '' ? htmlspecialchars(basename($cur_about_img)) : 'Kein Bild gewählt'; ?></span>
+                                <button type="button" class="btn btn-outline" style="padding:5px 12px; font-size:0.82rem; display:inline-flex; align-items:center; gap:5px;" onclick="openCourseMediaPicker('about-image')">
+                                    <span class="material-icons" style="font-size:16px;">perm_media</span> Aus Mediathek wählen
+                                </button>
+                                <button type="button" id="about-image-clear" class="btn btn-outline" style="<?php echo $cur_about_img !== '' ? 'display:inline-flex;' : 'display:none;'; ?> padding:5px 10px; font-size:0.82rem; color:#ef4444; border-color:rgba(239,68,68,0.35);" onclick="clearCourseMedia('about-image')">
+                                    Entfernen
+                                </button>
+                            </div>
+                            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                                <div>
+                                    <label style="font-size:0.82rem; color:var(--text-secondary);">Ausrichtung im Text (Flow-Text):</label>
+                                    <select name="about_image_align" class="form-control" style="margin-bottom:0;">
+                                        <option value="flow_left" <?php echo ($cur_about_align === 'flow_left') ? 'selected' : ''; ?>>Links – Text umfließt Bild (Flow-Text)</option>
+                                        <option value="flow_right" <?php echo ($cur_about_align === 'flow_right') ? 'selected' : ''; ?>>Rechts – Text umfließt Bild (Flow-Text)</option>
+                                        <option value="top_center" <?php echo ($cur_about_align === 'top_center') ? 'selected' : ''; ?>>Zentriert über dem Text</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-size:0.82rem; color:var(--text-secondary);">Bildgröße:</label>
+                                    <select name="about_image_size" class="form-control" style="margin-bottom:0;">
+                                        <option value="small" <?php echo ($cur_about_size === 'small') ? 'selected' : ''; ?>>Klein (220 px)</option>
+                                        <option value="medium" <?php echo ($cur_about_size === 'medium') ? 'selected' : ''; ?>>Mittel (320 px)</option>
+                                        <option value="large" <?php echo ($cur_about_size === 'large') ? 'selected' : ''; ?>>Groß (420 px)</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_gallery_subtitle'); ?></label>
-                            <input type="text" name="gallery_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['gallery_subtitle'] ?? ''); ?>">
-                        </div>
-                    </div>
-
-                    <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                        <?php echo __a('admin.texts.sec_courses'); ?>
-                    </h3>
-                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_courses_title'); ?></label>
-                            <input type="text" name="courses_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['courses_title'] ?? 'Kurse & Workshops'); ?>" required>
-                        </div>
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_courses_subtitle'); ?></label>
-                            <input type="text" name="courses_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['courses_subtitle'] ?? ''); ?>">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label><?php echo __a('admin.texts.field_about_text'); ?></label>
+                            <?php 
+                                $toolbar_target_id = 'about_text_field';
+                                include __DIR__ . '/partials/grid_toolbar.php';
+                            ?>
+                            <textarea id="about_text_field" name="about_text" class="form-control" rows="6" required style="font-family: monospace; font-size:0.95rem; line-height:1.6;"><?php echo htmlspecialchars($primary_texts['about_text'] ?? ''); ?></textarea>
                         </div>
                     </div>
 
-                    <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                        <?php echo __a('admin.texts.sec_past'); ?>
-                    </h3>
-                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_past_title'); ?></label>
-                            <input type="text" name="past_courses_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['past_courses_title'] ?? 'Impressionen vergangener Kurse'); ?>" required>
+                    <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                            <?php echo __a('admin.texts.sec_custom_text', 'Freier Textabschnitt (Freitext)'); ?>
+                        </h3>
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <label><?php echo __a('admin.texts.field_custom_text_title', 'Sektions-Titel'); ?></label>
+                            <input type="text" name="custom_text_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['custom_text_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars(__a('admin.texts.placeholder_custom_text_title', 'z. B. Unser Versprechen oder Philosophie')); ?>">
                         </div>
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_past_subtitle'); ?></label>
-                            <input type="text" name="past_courses_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['past_courses_subtitle'] ?? ''); ?>">
-                        </div>
-                    </div>
-
-                    <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                        <?php echo __a('admin.texts.sec_blog'); ?>
-                    </h3>
-                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_blog_title'); ?></label>
-                            <input type="text" name="blog_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['blog_title'] ?? 'Aktuelles & Geschichten'); ?>" required>
-                        </div>
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_blog_subtitle'); ?></label>
-                            <input type="text" name="blog_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['blog_subtitle'] ?? ''); ?>">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label><?php echo __a('admin.texts.field_custom_text_body', 'Inhalt (Markdown & Spalten-Shortcodes)'); ?></label>
+                            <?php 
+                                $toolbar_target_id = 'custom_text_body_field';
+                                include __DIR__ . '/partials/grid_toolbar.php';
+                            ?>
+                            <textarea id="custom_text_body_field" name="custom_text_body" class="form-control" rows="8" placeholder="<?php echo htmlspecialchars(__a('admin.texts.placeholder_custom_text_body', 'Gestalte deinen Text mit Markdown, [grid]-Spalten und [box]-Elementen...')); ?>" style="font-family: monospace; font-size:0.95rem; line-height:1.6;"><?php echo htmlspecialchars($primary_texts['custom_text_body'] ?? $primary_texts['custom_text'] ?? ''); ?></textarea>
                         </div>
                     </div>
 
-                    <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                        <?php echo __a('admin.texts.sec_faq'); ?>
-                    </h3>
-                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_faq_title'); ?></label>
-                            <input type="text" name="faq_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['faq_title'] ?? 'Häufige Fragen (FAQ)'); ?>" required>
-                        </div>
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_faq_subtitle'); ?></label>
-                            <input type="text" name="faq_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['faq_subtitle'] ?? ''); ?>">
-                        </div>
-                    </div>
-
-                    <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                        <?php echo __a('admin.texts.sec_team'); ?>
-                    </h3>
-                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_team_title'); ?></label>
-                            <input type="text" name="team_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['team_title'] ?? 'Team & Mitarbeiter'); ?>" required>
-                        </div>
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_team_subtitle'); ?></label>
-                            <input type="text" name="team_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['team_subtitle'] ?? ''); ?>">
+                    <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                            <?php echo __a('admin.texts.sec_gallery'); ?>
+                        </h3>
+                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_gallery_title'); ?></label>
+                                <input type="text" name="gallery_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['gallery_title'] ?? 'Galerie & Handarbeit'); ?>" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_gallery_subtitle'); ?></label>
+                                <input type="text" name="gallery_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['gallery_subtitle'] ?? ''); ?>">
+                            </div>
                         </div>
                     </div>
 
-                    <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                        <?php echo __a('admin.texts.sec_downloads'); ?>
-                    </h3>
-                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_downloads_title'); ?></label>
-                            <input type="text" name="downloads_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['downloads_title'] ?? 'Downloads & Software'); ?>" required>
-                        </div>
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_downloads_subtitle'); ?></label>
-                            <input type="text" name="downloads_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['downloads_subtitle'] ?? ''); ?>">
-                        </div>
-                    </div>
-
-                    <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                        <?php echo __a('admin.texts.sec_pricing'); ?>
-                    </h3>
-                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_pricing_title'); ?></label>
-                            <input type="text" name="pricing_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['pricing_title'] ?? 'Leistungen & Preise'); ?>" required>
-                        </div>
-                        <div class="form-group">
-                            <label><?php echo __a('admin.texts.field_pricing_subtitle'); ?></label>
-                            <input type="text" name="pricing_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['pricing_subtitle'] ?? ''); ?>">
+                    <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                            <?php echo __a('admin.texts.sec_courses'); ?>
+                        </h3>
+                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_courses_title'); ?></label>
+                                <input type="text" name="courses_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['courses_title'] ?? 'Kurse & Workshops'); ?>" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_courses_subtitle'); ?></label>
+                                <input type="text" name="courses_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['courses_subtitle'] ?? ''); ?>">
+                            </div>
                         </div>
                     </div>
 
-                    <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                        <?php echo __a('admin.texts.sec_contact'); ?>
-                    </h3>
-                    <div class="form-group" style="margin-bottom: 2rem;">
-                        <label><?php echo __a('admin.texts.field_contact_intro'); ?></label>
-                        <textarea name="contact_intro_text" class="form-control" rows="3"><?php echo htmlspecialchars($primary_texts['contact_intro_text'] ?? ''); ?></textarea>
+                    <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                            <?php echo __a('admin.texts.sec_past'); ?>
+                        </h3>
+                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_past_title'); ?></label>
+                                <input type="text" name="past_courses_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['past_courses_title'] ?? 'Impressionen vergangener Kurse'); ?>" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_past_subtitle'); ?></label>
+                                <input type="text" name="past_courses_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['past_courses_subtitle'] ?? ''); ?>">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                            <?php echo __a('admin.texts.sec_blog'); ?>
+                        </h3>
+                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_blog_title'); ?></label>
+                                <input type="text" name="blog_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['blog_title'] ?? 'Aktuelles & Geschichten'); ?>" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_blog_subtitle'); ?></label>
+                                <input type="text" name="blog_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['blog_subtitle'] ?? ''); ?>">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                            <?php echo __a('admin.texts.sec_faq'); ?>
+                        </h3>
+                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_faq_title'); ?></label>
+                                <input type="text" name="faq_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['faq_title'] ?? 'Häufige Fragen (FAQ)'); ?>" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_faq_subtitle'); ?></label>
+                                <input type="text" name="faq_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['faq_subtitle'] ?? ''); ?>">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                            <?php echo __a('admin.texts.sec_team'); ?>
+                        </h3>
+                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_team_title'); ?></label>
+                                <input type="text" name="team_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['team_title'] ?? 'Team & Mitarbeiter'); ?>" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_team_subtitle'); ?></label>
+                                <input type="text" name="team_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['team_subtitle'] ?? ''); ?>">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                            <?php echo __a('admin.texts.sec_downloads'); ?>
+                        </h3>
+                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_downloads_title'); ?></label>
+                                <input type="text" name="downloads_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['downloads_title'] ?? 'Downloads & Software'); ?>" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_downloads_subtitle'); ?></label>
+                                <input type="text" name="downloads_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['downloads_subtitle'] ?? ''); ?>">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                            <?php echo __a('admin.texts.sec_pricing'); ?>
+                        </h3>
+                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_pricing_title'); ?></label>
+                                <input type="text" name="pricing_title" class="form-control" value="<?php echo htmlspecialchars($primary_texts['pricing_title'] ?? 'Leistungen & Preise'); ?>" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><?php echo __a('admin.texts.field_pricing_subtitle'); ?></label>
+                                <input type="text" name="pricing_subtitle" class="form-control" value="<?php echo htmlspecialchars($primary_texts['pricing_subtitle'] ?? ''); ?>">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                            <?php echo __a('admin.texts.sec_contact'); ?>
+                        </h3>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label><?php echo __a('admin.texts.field_contact_intro'); ?></label>
+                            <textarea name="contact_intro_text" class="form-control" rows="3"><?php echo htmlspecialchars($primary_texts['contact_intro_text'] ?? ''); ?></textarea>
+                        </div>
                     </div>
                 </div>
 
@@ -545,168 +569,192 @@
                             <span><?php echo str_replace(['{lang}', '{primary}'], ['<strong>' . $supported[$al]['flag'] . ' ' . htmlspecialchars($supported[$al]['name']) . '</strong>', htmlspecialchars($supported[$primary_lang]['name'])], __a('admin.texts.trans_info')); ?></span>
                         </div>
 
-                        <h3 style="font-size: 1.2rem; margin-top: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                            <?php echo __a('admin.texts.sec_hero'); ?>
-                        </h3>
-                        <div class="form-group" style="margin-bottom: 1.25rem;">
-                            <label><?php echo __a('admin.texts.field_hero_title'); ?></label>
-                            <input type="text" name="trans_<?php echo $al; ?>_hero_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['hero_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['hero_title'] ?? ''); ?>">
-                        </div>
-                        <div class="form-group" style="margin-bottom: 1.5rem;">
-                            <label><?php echo __a('admin.texts.field_hero_subtitle'); ?></label>
-                            <input type="text" name="trans_<?php echo $al; ?>_hero_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['hero_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['hero_subtitle'] ?? ''); ?>">
-                        </div>
-
-                        <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                            <?php echo __a('admin.texts.sec_about'); ?>
-                        </h3>
-                        <div class="form-group" style="margin-bottom: 1.25rem;">
-                            <label><?php echo __a('admin.texts.field_about_title'); ?></label>
-                            <input type="text" name="trans_<?php echo $al; ?>_about_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['about_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['about_title'] ?? ''); ?>">
-                        </div>
-                        <div class="form-group" style="margin-bottom: 1.5rem;">
-                            <label><?php echo __a('admin.texts.field_about_text'); ?></label>
-                            <?php 
-                                $toolbar_target_id = 'trans_' . $al . '_about_text_field';
-                                include __DIR__ . '/partials/grid_toolbar.php';
-                            ?>
-                            <textarea id="trans_<?php echo $al; ?>_about_text_field" name="trans_<?php echo $al; ?>_about_text" class="form-control" rows="6" placeholder="<?php echo htmlspecialchars($primary_texts['about_text'] ?? ''); ?>" style="font-family: monospace; font-size:0.95rem; line-height:1.6;"><?php echo htmlspecialchars($cur_trans['about_text'] ?? ''); ?></textarea>
-                        </div>
-
-                        <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                            <?php echo __a('admin.texts.sec_custom_text', 'Freier Textabschnitt (Freitext)'); ?>
-                        </h3>
-                        <div class="form-group" style="margin-bottom: 1.25rem;">
-                            <label><?php echo __a('admin.texts.field_custom_text_title', 'Sektions-Titel'); ?></label>
-                            <input type="text" name="trans_<?php echo $al; ?>_custom_text_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['custom_text_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['custom_text_title'] ?? ''); ?>">
-                        </div>
-                        <div class="form-group" style="margin-bottom: 1.5rem;">
-                            <label><?php echo __a('admin.texts.field_custom_text_body', 'Inhalt (Markdown & Spalten-Shortcodes)'); ?></label>
-                            <?php 
-                                $toolbar_target_id = 'trans_' . $al . '_custom_text_body_field';
-                                include __DIR__ . '/partials/grid_toolbar.php';
-                            ?>
-                            <textarea id="trans_<?php echo $al; ?>_custom_text_body_field" name="trans_<?php echo $al; ?>_custom_text_body" class="form-control" rows="8" placeholder="<?php echo htmlspecialchars($primary_texts['custom_text_body'] ?? $primary_texts['custom_text'] ?? ''); ?>" style="font-family: monospace; font-size:0.95rem; line-height:1.6;"><?php echo htmlspecialchars($cur_trans['custom_text_body'] ?? $cur_trans['custom_text'] ?? ''); ?></textarea>
-                        </div>
-
-                        <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                            <?php echo __a('admin.texts.sec_gallery'); ?>
-                        </h3>
-                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_gallery_title'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_gallery_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['gallery_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['gallery_title'] ?? 'Galerie & Handarbeit'); ?>">
+                        <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                                <?php echo __a('admin.texts.sec_hero'); ?>
+                            </h3>
+                            <div class="form-group" style="margin-bottom: 1.25rem;">
+                                <label><?php echo __a('admin.texts.field_hero_title'); ?></label>
+                                <input type="text" name="trans_<?php echo $al; ?>_hero_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['hero_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['hero_title'] ?? ''); ?>">
                             </div>
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_gallery_subtitle'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_gallery_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['gallery_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['gallery_subtitle'] ?? ''); ?>">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label><?php echo __a('admin.texts.field_hero_subtitle'); ?></label>
+                                <input type="text" name="trans_<?php echo $al; ?>_hero_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['hero_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['hero_subtitle'] ?? ''); ?>">
                             </div>
                         </div>
 
-                        <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                            <?php echo __a('admin.texts.sec_courses'); ?>
-                        </h3>
-                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_courses_title'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_courses_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['courses_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['courses_title'] ?? 'Kurse & Workshops'); ?>">
+                        <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                                <?php echo __a('admin.texts.sec_about'); ?>
+                            </h3>
+                            <div class="form-group" style="margin-bottom: 1.25rem;">
+                                <label><?php echo __a('admin.texts.field_about_title'); ?></label>
+                                <input type="text" name="trans_<?php echo $al; ?>_about_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['about_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['about_title'] ?? ''); ?>">
                             </div>
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_courses_subtitle'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_courses_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['courses_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['courses_subtitle'] ?? ''); ?>">
-                            </div>
-                        </div>
-
-                        <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                            <?php echo __a('admin.texts.sec_past'); ?>
-                        </h3>
-                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_past_title'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_past_courses_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['past_courses_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['past_courses_title'] ?? 'Impressionen vergangener Kurse'); ?>">
-                            </div>
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_past_subtitle'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_past_courses_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['past_courses_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['past_courses_subtitle'] ?? ''); ?>">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label><?php echo __a('admin.texts.field_about_text'); ?></label>
+                                <?php 
+                                    $toolbar_target_id = 'trans_' . $al . '_about_text_field';
+                                    include __DIR__ . '/partials/grid_toolbar.php';
+                                ?>
+                                <textarea id="trans_<?php echo $al; ?>_about_text_field" name="trans_<?php echo $al; ?>_about_text" class="form-control" rows="6" placeholder="<?php echo htmlspecialchars($primary_texts['about_text'] ?? ''); ?>" style="font-family: monospace; font-size:0.95rem; line-height:1.6;"><?php echo htmlspecialchars($cur_trans['about_text'] ?? ''); ?></textarea>
                             </div>
                         </div>
 
-                        <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                            <?php echo __a('admin.texts.sec_blog'); ?>
-                        </h3>
-                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_blog_title'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_blog_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['blog_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['blog_title'] ?? 'Aktuelles & Geschichten'); ?>">
+                        <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                                <?php echo __a('admin.texts.sec_custom_text', 'Freier Textabschnitt (Freitext)'); ?>
+                            </h3>
+                            <div class="form-group" style="margin-bottom: 1.25rem;">
+                                <label><?php echo __a('admin.texts.field_custom_text_title', 'Sektions-Titel'); ?></label>
+                                <input type="text" name="trans_<?php echo $al; ?>_custom_text_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['custom_text_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['custom_text_title'] ?? ''); ?>">
                             </div>
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_blog_subtitle'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_blog_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['blog_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['blog_subtitle'] ?? ''); ?>">
-                            </div>
-                        </div>
-
-                        <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                            <?php echo __a('admin.texts.sec_faq'); ?>
-                        </h3>
-                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_faq_title'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_faq_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['faq_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['faq_title'] ?? 'Häufige Fragen (FAQ)'); ?>">
-                            </div>
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_faq_subtitle'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_faq_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['faq_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['faq_subtitle'] ?? ''); ?>">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label><?php echo __a('admin.texts.field_custom_text_body', 'Inhalt (Markdown & Spalten-Shortcodes)'); ?></label>
+                                <?php 
+                                    $toolbar_target_id = 'trans_' . $al . '_custom_text_body_field';
+                                    include __DIR__ . '/partials/grid_toolbar.php';
+                                ?>
+                                <textarea id="trans_<?php echo $al; ?>_custom_text_body_field" name="trans_<?php echo $al; ?>_custom_text_body" class="form-control" rows="8" placeholder="<?php echo htmlspecialchars($primary_texts['custom_text_body'] ?? $primary_texts['custom_text'] ?? ''); ?>" style="font-family: monospace; font-size:0.95rem; line-height:1.6;"><?php echo htmlspecialchars($cur_trans['custom_text_body'] ?? $cur_trans['custom_text'] ?? ''); ?></textarea>
                             </div>
                         </div>
 
-                        <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                            <?php echo __a('admin.texts.sec_team'); ?>
-                        </h3>
-                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_team_title'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_team_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['team_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['team_title'] ?? 'Team & Mitarbeiter'); ?>">
-                            </div>
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_team_subtitle'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_team_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['team_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['team_subtitle'] ?? ''); ?>">
-                            </div>
-                        </div>
-
-                        <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                            <?php echo __a('admin.texts.sec_downloads'); ?>
-                        </h3>
-                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_downloads_title'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_downloads_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['downloads_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['downloads_title'] ?? 'Downloads & Software'); ?>">
-                            </div>
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_downloads_subtitle'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_downloads_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['downloads_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['downloads_subtitle'] ?? ''); ?>">
+                        <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                                <?php echo __a('admin.texts.sec_gallery'); ?>
+                            </h3>
+                            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_gallery_title'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_gallery_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['gallery_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['gallery_title'] ?? 'Galerie & Handarbeit'); ?>">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_gallery_subtitle'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_gallery_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['gallery_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['gallery_subtitle'] ?? ''); ?>">
+                                </div>
                             </div>
                         </div>
 
-                        <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                            <?php echo __a('admin.texts.sec_pricing'); ?>
-                        </h3>
-                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_pricing_title'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_pricing_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['pricing_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['pricing_title'] ?? 'Leistungen & Preise'); ?>">
-                            </div>
-                            <div class="form-group">
-                                <label><?php echo __a('admin.texts.field_pricing_subtitle'); ?></label>
-                                <input type="text" name="trans_<?php echo $al; ?>_pricing_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['pricing_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['pricing_subtitle'] ?? ''); ?>">
+                        <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                                <?php echo __a('admin.texts.sec_courses'); ?>
+                            </h3>
+                            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_courses_title'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_courses_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['courses_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['courses_title'] ?? 'Kurse & Workshops'); ?>">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_courses_subtitle'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_courses_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['courses_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['courses_subtitle'] ?? ''); ?>">
+                                </div>
                             </div>
                         </div>
 
-                        <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                            <?php echo __a('admin.texts.sec_contact'); ?>
-                        </h3>
-                        <div class="form-group" style="margin-bottom: 2rem;">
-                            <label><?php echo __a('admin.texts.field_contact_intro'); ?></label>
-                            <textarea name="trans_<?php echo $al; ?>_contact_intro_text" class="form-control" rows="3" placeholder="<?php echo htmlspecialchars($primary_texts['contact_intro_text'] ?? ''); ?>"><?php echo htmlspecialchars($cur_trans['contact_intro_text'] ?? ''); ?></textarea>
+                        <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                                <?php echo __a('admin.texts.sec_past'); ?>
+                            </h3>
+                            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_past_title'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_past_courses_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['past_courses_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['past_courses_title'] ?? 'Impressionen vergangener Kurse'); ?>">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_past_subtitle'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_past_courses_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['past_courses_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['past_courses_subtitle'] ?? ''); ?>">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                                <?php echo __a('admin.texts.sec_blog'); ?>
+                            </h3>
+                            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_blog_title'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_blog_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['blog_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['blog_title'] ?? 'Aktuelles & Geschichten'); ?>">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_blog_subtitle'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_blog_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['blog_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['blog_subtitle'] ?? ''); ?>">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                                <?php echo __a('admin.texts.sec_faq'); ?>
+                            </h3>
+                            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_faq_title'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_faq_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['faq_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['faq_title'] ?? 'Häufige Fragen (FAQ)'); ?>">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_faq_subtitle'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_faq_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['faq_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['faq_subtitle'] ?? ''); ?>">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                                <?php echo __a('admin.texts.sec_team'); ?>
+                            </h3>
+                            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_team_title'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_team_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['team_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['team_title'] ?? 'Team & Mitarbeiter'); ?>">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_team_subtitle'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_team_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['team_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['team_subtitle'] ?? ''); ?>">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                                <?php echo __a('admin.texts.sec_downloads'); ?>
+                            </h3>
+                            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_downloads_title'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_downloads_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['downloads_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['downloads_title'] ?? 'Downloads & Software'); ?>">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_downloads_subtitle'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_downloads_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['downloads_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['downloads_subtitle'] ?? ''); ?>">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                                <?php echo __a('admin.texts.sec_pricing'); ?>
+                            </h3>
+                            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_pricing_title'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_pricing_title" class="form-control" value="<?php echo htmlspecialchars($cur_trans['pricing_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['pricing_title'] ?? 'Leistungen & Preise'); ?>">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label><?php echo __a('admin.texts.field_pricing_subtitle'); ?></label>
+                                    <input type="text" name="trans_<?php echo $al; ?>_pricing_subtitle" class="form-control" value="<?php echo htmlspecialchars($cur_trans['pricing_subtitle'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($primary_texts['pricing_subtitle'] ?? ''); ?>">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.15rem; margin: 0 0 1rem 0; color: var(--text-primary);">
+                                <?php echo __a('admin.texts.sec_contact'); ?>
+                            </h3>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label><?php echo __a('admin.texts.field_contact_intro'); ?></label>
+                                <textarea name="trans_<?php echo $al; ?>_contact_intro_text" class="form-control" rows="3" placeholder="<?php echo htmlspecialchars($primary_texts['contact_intro_text'] ?? ''); ?>"><?php echo htmlspecialchars($cur_trans['contact_intro_text'] ?? ''); ?></textarea>
+                            </div>
                         </div>
                     </div>
                 <?php endforeach; ?>

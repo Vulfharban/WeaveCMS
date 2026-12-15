@@ -17,53 +17,59 @@
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
                 <input type="hidden" name="action" value="update_impressum">
                 
-                <h3 style="font-size: 1.2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                    👤 <?php echo __a('admin.impressum.section_contact', 'Betreiber & Kontaktdaten'); ?>
-                </h3>
-                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
-                    <div class="form-group">
-                        <label><?php echo __a('admin.impressum.field_name', 'Vollständiger Name / Inhaberin'); ?></label>
-                        <input type="text" name="contact_name" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_name'] ?? ''); ?>" required>
-                    </div>
-                    <div class="form-group">
-                        <label><?php echo __a('admin.impressum.field_street', 'Straße & Hausnummer'); ?></label>
-                        <input type="text" name="contact_street" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_street'] ?? ''); ?>" required>
-                    </div>
-                    <div class="form-group">
-                        <label><?php echo __a('admin.impressum.field_city', 'PLZ & Ort'); ?></label>
-                        <input type="text" name="contact_city" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_city'] ?? ''); ?>" required>
-                    </div>
-                    <div class="form-group">
-                        <label><?php echo __a('admin.impressum.field_phone', 'Telefonnummer'); ?></label>
-                        <input type="text" name="contact_phone" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_phone'] ?? ''); ?>" placeholder="+49 173 ...">
-                    </div>
-                    <div class="form-group">
-                        <label><?php echo __a('admin.impressum.field_email', 'E-Mail-Adresse'); ?></label>
-                        <input type="email" name="contact_email" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_email'] ?? ''); ?>" required>
-                    </div>
-                    <div class="form-group">
-                        <label><?php echo __a('admin.impressum.field_instagram', 'Instagram-Account Name'); ?></label>
-                        <input type="text" name="contact_instagram" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_instagram'] ?? ''); ?>" placeholder="z. B. maxima.musterfrau">
-                    </div>
-                </div>
-
-                <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                    ⚖️ <?php echo __a('admin.impressum.section_legal', 'Rechtliche Angaben (§ 5 TMG Impressum)'); ?>
-                </h3>
-                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
-                    <div class="form-group">
-                        <label><?php echo __a('admin.impressum.field_supervisory', 'Zuständige Aufsichtsbehörde / Kammer'); ?></label>
-                        <input type="text" name="impressum_supervisory" class="form-control" value="<?php echo htmlspecialchars($data['texts']['impressum_supervisory'] ?? 'Handwerkskammer Schwerin'); ?>" placeholder="z. B. Handwerkskammer Schwerin">
-                    </div>
-                    <div class="form-group">
-                        <label><?php echo __a('admin.impressum.field_vat_id', 'Umsatzsteuer-ID / Steuerhinweis'); ?></label>
-                        <input type="text" name="impressum_vat_id" class="form-control" value="<?php echo htmlspecialchars($data['texts']['impressum_vat_id'] ?? 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).'); ?>" placeholder="z. B. Kleinunternehmer gem. § 19 UStG">
+                <!-- 1. Betreiber & Kontaktdaten -->
+                <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.75rem;">
+                    <h3 style="font-size: 1.15rem; margin: 0 0 1.25rem 0; color: var(--text-primary); display:flex; align-items:center; gap:8px;">
+                        👤 <?php echo __a('admin.impressum.section_contact', 'Betreiber & Kontaktdaten'); ?>
+                    </h3>
+                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label><?php echo __a('admin.impressum.field_name', 'Vollständiger Name / Inhaberin'); ?></label>
+                            <input type="text" name="contact_name" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_name'] ?? ''); ?>" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label><?php echo __a('admin.impressum.field_street', 'Straße & Hausnummer'); ?></label>
+                            <input type="text" name="contact_street" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_street'] ?? ''); ?>" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label><?php echo __a('admin.impressum.field_city', 'PLZ & Ort'); ?></label>
+                            <input type="text" name="contact_city" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_city'] ?? ''); ?>" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label><?php echo __a('admin.impressum.field_phone', 'Telefonnummer'); ?></label>
+                            <input type="text" name="contact_phone" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_phone'] ?? ''); ?>" placeholder="+49 173 ...">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label><?php echo __a('admin.impressum.field_email', 'E-Mail-Adresse'); ?></label>
+                            <input type="email" name="contact_email" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_email'] ?? ''); ?>" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label><?php echo __a('admin.impressum.field_instagram', 'Instagram-Account Name'); ?></label>
+                            <input type="text" name="contact_instagram" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_instagram'] ?? ''); ?>" placeholder="z. B. maxima.musterfrau">
+                        </div>
                     </div>
                 </div>
 
-                <div class="form-group" style="margin-bottom: 2rem;">
-                    <label><?php echo __a('admin.impressum.field_disclaimer', 'Haftungsausschluss / Rechtliche Hinweise'); ?></label>
-                    <textarea name="impressum_disclaimer" class="form-control" rows="4"><?php echo htmlspecialchars($data['texts']['impressum_disclaimer'] ?? 'Trotz sorgfältiger inhaltlicher Kontrolle übernehmen wir keine Haftung für die Inhalte externer Links. Für den Inhalt der verlinkten Seiten sind ausschließlich deren Betreiber verantwortlich.'); ?></textarea>
+                <!-- 2. Rechtliche Angaben (§ 5 TMG) -->
+                <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.75rem;">
+                    <h3 style="font-size: 1.15rem; margin: 0 0 1.25rem 0; color: var(--text-primary); display:flex; align-items:center; gap:8px;">
+                        ⚖️ <?php echo __a('admin.impressum.section_legal', 'Rechtliche Angaben (§ 5 TMG Impressum)'); ?>
+                    </h3>
+                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label><?php echo __a('admin.impressum.field_supervisory', 'Zuständige Aufsichtsbehörde / Kammer'); ?></label>
+                            <input type="text" name="impressum_supervisory" class="form-control" value="<?php echo htmlspecialchars($data['texts']['impressum_supervisory'] ?? 'Handwerkskammer Schwerin'); ?>" placeholder="z. B. Handwerkskammer Schwerin">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label><?php echo __a('admin.impressum.field_vat_id', 'Umsatzsteuer-ID / Steuerhinweis'); ?></label>
+                            <input type="text" name="impressum_vat_id" class="form-control" value="<?php echo htmlspecialchars($data['texts']['impressum_vat_id'] ?? 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).'); ?>" placeholder="z. B. Kleinunternehmer gem. § 19 UStG">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label><?php echo __a('admin.impressum.field_disclaimer', 'Haftungsausschluss / Rechtliche Hinweise'); ?></label>
+                        <textarea name="impressum_disclaimer" class="form-control" rows="4"><?php echo htmlspecialchars($data['texts']['impressum_disclaimer'] ?? 'Trotz sorgfältiger inhaltlicher Kontrolle übernehmen wir keine Haftung für die Inhalte externer Links. Für den Inhalt der verlinkten Seiten sind ausschließlich deren Betreiber verantwortlich.'); ?></textarea>
+                    </div>
                 </div>
 
                 <!-- ──────────────── DSGVO DATENSCHUTZERKLÄRUNG ──────────────── -->
@@ -135,27 +141,30 @@
                     </div>
                 </div>
 
-                <h3 style="font-size: 1.2rem; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                    ✉️ <?php echo __a('admin.impressum.section_email', 'E-Mail-Texte & Vorlagen'); ?>
-                </h3>
-                <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.25rem; line-height: 1.4;">
-                    <?php echo __a('admin.impressum.email_subtitle', 'Passe hier die vorgefertigten Texte an, die im Kontaktformular und bei Kursanfragen generiert werden.'); ?>
-                </p>
+                <!-- 5. E-Mail-Texte & Vorlagen -->
+                <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.15rem; margin: 0 0 0.5rem 0; color: var(--text-primary); display:flex; align-items:center; gap:8px;">
+                        ✉️ <?php echo __a('admin.impressum.section_email', 'E-Mail-Texte & Vorlagen'); ?>
+                    </h3>
+                    <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.25rem; line-height: 1.4;">
+                        <?php echo __a('admin.impressum.email_subtitle', 'Passe hier die vorgefertigten Texte an, die im Kontaktformular und bei Kursanfragen generiert werden.'); ?>
+                    </p>
 
-                <div class="form-group" style="margin-bottom: 1.5rem;">
-                    <label><?php echo __a('admin.impressum.field_greeting', 'E-Mail-Anrede / Begrüßung (z. B. "Hallo Maxima,")'); ?></label>
-                    <input type="text" name="contact_mail_greeting" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_mail_greeting'] ?? 'Hallo Maxima,'); ?>" placeholder="z. B. Hallo Maxima,">
-                    <small style="color:var(--text-secondary); font-size:0.8rem; margin-top:4px; display:block;">
-                        <?php echo __a('admin.impressum.greeting_hint', 'Wird als persönliche Anrede an den Anfang der generierten Nachricht gesetzt.'); ?>
-                    </small>
-                </div>
+                    <div class="form-group" style="margin-bottom: 1.25rem;">
+                        <label><?php echo __a('admin.impressum.field_greeting', 'E-Mail-Anrede / Begrüßung (z. B. "Hallo Maxima,")'); ?></label>
+                        <input type="text" name="contact_mail_greeting" class="form-control" value="<?php echo htmlspecialchars($data['texts']['contact_mail_greeting'] ?? 'Hallo Maxima,'); ?>" placeholder="z. B. Hallo Maxima,">
+                        <small style="color:var(--text-secondary); font-size:0.8rem; margin-top:4px; display:block;">
+                            <?php echo __a('admin.impressum.greeting_hint', 'Wird als persönliche Anrede an den Anfang der generierten Nachricht gesetzt.'); ?>
+                        </small>
+                    </div>
 
-                <div class="form-group" style="margin-bottom: 2rem;">
-                    <label><?php echo __a('admin.impressum.field_course_tpl', 'Textvorlage für Kursanfragen (beim Klick auf "Kurs anfragen")'); ?></label>
-                    <textarea name="course_request_template" class="form-control" rows="4"><?php echo htmlspecialchars($data['texts']['course_request_template'] ?? "Hallo Maxima,\n\nich interessiere mich für deinen Kurs \"{kurs}\" am {datum} ({uhrzeit}) in {ort} und möchte fragen, ob noch Plätze frei sind.\n\nViele Grüße"); ?></textarea>
-                    <small style="color:var(--text-secondary); font-size:0.8rem; margin-top:4px; display:block;">
-                        <?php echo __a('admin.impressum.course_tpl_hint', 'Verfügbare Platzhalter: {kurs}, {datum}, {uhrzeit}, {ort}'); ?>
-                    </small>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label><?php echo __a('admin.impressum.field_course_tpl', 'Textvorlage für Kursanfragen (beim Klick auf "Kurs anfragen")'); ?></label>
+                        <textarea name="course_request_template" class="form-control" rows="4"><?php echo htmlspecialchars($data['texts']['course_request_template'] ?? "Hallo Maxima,\n\nich interessiere mich für deinen Kurs \"{kurs}\" am {datum} ({uhrzeit}) in {ort} und möchte fragen, ob noch Plätze frei sind.\n\nViele Grüße"); ?></textarea>
+                        <small style="color:var(--text-secondary); font-size:0.8rem; margin-top:4px; display:block;">
+                            <?php echo __a('admin.impressum.course_tpl_hint', 'Verfügbare Platzhalter: {kurs}, {datum}, {uhrzeit}, {ort}'); ?>
+                        </small>
+                    </div>
                 </div>
 
                 <button type="submit" class="btn btn-primary">

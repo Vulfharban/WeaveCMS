@@ -31,81 +31,88 @@
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
                 <input type="hidden" name="action" value="update_seo">
 
-                <!-- 1. Meta-Title mit Zähler -->
-                <div class="form-group" style="margin-bottom: 1.75rem;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <label style="font-weight:600; margin:0;"><?php echo __a('admin.seo.meta_title_label', 'Meta-Title (Seitentitel in Google)'); ?></label>
-                        <span id="title-counter" style="font-size:0.82rem; font-weight:600; color:var(--text-secondary);">
-                            <span id="title-count">0</span> / <?php echo __a('admin.seo.meta_title_recommended', '60 Zeichen empfohlen'); ?>
-                        </span>
-                    </div>
-                    <input type="text" id="meta_title_input" name="meta_title" class="form-control" 
-                           value="<?php echo htmlspecialchars($cur_meta_title); ?>" 
-                           placeholder="<?php echo htmlspecialchars(($data['texts']['hero_title'] ?? 'WeaveCMS') . ' | ' . ($data['texts']['contact_name'] ?? 'Website')); ?>"
-                           oninput="updateSeoCountersAndPreview()">
-                    <small style="color: var(--text-secondary); display:block; margin-top:4px;">
-                        <?php echo __a('admin.seo.meta_title_hint', 'Wird als blaue Hauptüberschrift in Google-Suchergebnissen und als Titel beim Teilen auf Social Media angezeigt.'); ?>
-                    </small>
-                </div>
+                <!-- 1. Basis-Metadaten (Title, Description, Keywords, Robots, Canonical) -->
+                <div style="background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; margin-bottom: 2rem;">
+                    <label style="font-weight:700; color:var(--text-primary); font-size:1rem; margin-bottom:1.1rem; display:flex; align-items:center; gap:8px;">
+                        <span class="material-icons" style="color:var(--primary); font-size:22px;">search</span> <?php echo __a('admin.seo.basics_heading', 'Suchmaschinen-Grundlagen (Meta-Tags & Indexierung)'); ?>
+                    </label>
 
-                <!-- 2. Meta-Description mit Zähler -->
-                <div class="form-group" style="margin-bottom: 1.75rem;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <label style="font-weight:600; margin:0;"><?php echo __a('admin.seo.meta_desc_label', 'Meta-Description (Suchmaschinen-Beschreibung)'); ?></label>
-                        <span id="desc-counter" style="font-size:0.82rem; font-weight:600; color:var(--text-secondary);">
-                            <span id="desc-count">0</span> / <?php echo __a('admin.seo.meta_desc_recommended', '155 Zeichen empfohlen'); ?>
-                        </span>
-                    </div>
-                    <textarea id="meta_desc_input" name="meta_description" class="form-control" rows="3" 
-                              placeholder="<?php echo htmlspecialchars(__a('admin.seo.meta_desc_placeholder', 'Beschreibe kurz und ansprechend, worum es auf deiner Website geht...')); ?>"
-                              oninput="updateSeoCountersAndPreview()"><?php echo htmlspecialchars($cur_meta_desc); ?></textarea>
-                    <small style="color: var(--text-secondary); display:block; margin-top:4px;">
-                        <?php echo __a('admin.seo.meta_desc_hint', 'Erscheint als Snippet-Fließtext unter dem Seitentitel in den Suchergebnissen.'); ?>
-                    </small>
-                </div>
-
-                <!-- 3. Keywords & Roboter im 2-Spalten-Grid -->
-                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 1.75rem;">
-                    <!-- Keywords -->
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label style="font-weight:600; margin-bottom:6px; display:block;"><?php echo __a('admin.seo.keywords_label', 'Meta-Keywords (Suchbegriffe)'); ?></label>
-                        <input type="text" name="meta_keywords" class="form-control" 
-                               value="<?php echo htmlspecialchars($cur_meta_keywords); ?>" 
-                               placeholder="<?php echo htmlspecialchars(__a('admin.seo.keywords_placeholder', 'z. B. Handwerk, Flechtkunst, Kurse, Korbwaren')); ?>">
+                    <!-- 1. Meta-Title mit Zähler -->
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label style="font-weight:600; margin:0;"><?php echo __a('admin.seo.meta_title_label', 'Meta-Title (Seitentitel in Google)'); ?></label>
+                            <span id="title-counter" style="font-size:0.82rem; font-weight:600; color:var(--text-secondary);">
+                                <span id="title-count">0</span> / <?php echo __a('admin.seo.meta_title_recommended', '60 Zeichen empfohlen'); ?>
+                            </span>
+                        </div>
+                        <input type="text" id="meta_title_input" name="meta_title" class="form-control" 
+                               value="<?php echo htmlspecialchars($cur_meta_title); ?>" 
+                               placeholder="<?php echo htmlspecialchars(($data['texts']['hero_title'] ?? 'WeaveCMS') . ' | ' . ($data['texts']['contact_name'] ?? 'Website')); ?>"
+                               oninput="updateSeoCountersAndPreview()">
                         <small style="color: var(--text-secondary); display:block; margin-top:4px;">
-                            <?php echo __a('admin.seo.keywords_hint', 'Kommagetrennt. Hilft kleineren Suchmaschinen und internen Katalogen.'); ?>
+                            <?php echo __a('admin.seo.meta_title_hint', 'Wird als blaue Hauptüberschrift in Google-Suchergebnissen und als Titel beim Teilen auf Social Media angezeigt.'); ?>
                         </small>
                     </div>
 
-                    <!-- Roboter-Steuerung (Robots) -->
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label style="font-weight:600; margin-bottom:6px; display:block;"><?php echo __a('admin.seo.robots_label', 'Suchmaschinen-Roboter (Robots-Tag)'); ?></label>
-                        <select name="robots" class="form-control">
-                            <option value="index, follow" <?php echo ($cur_robots === 'index, follow') ? 'selected' : ''; ?>>
-                                <?php echo __a('admin.seo.robots_index_follow', 'index, follow (Standard – Suchmaschinen indexieren & Links folgen)'); ?>
-                            </option>
-                            <option value="noindex, follow" <?php echo ($cur_robots === 'noindex, follow') ? 'selected' : ''; ?>>
-                                <?php echo __a('admin.seo.robots_noindex_follow', 'noindex, follow (Nicht bei Google listen, aber Links folgen)'); ?>
-                            </option>
-                            <option value="noindex, nofollow" <?php echo ($cur_robots === 'noindex, nofollow') ? 'selected' : ''; ?>>
-                                <?php echo __a('admin.seo.robots_noindex_nofollow', 'noindex, nofollow (Suchmaschinen komplett sperren – Testbetrieb)'); ?>
-                            </option>
-                        </select>
+                    <!-- 2. Meta-Description mit Zähler -->
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label style="font-weight:600; margin:0;"><?php echo __a('admin.seo.meta_desc_label', 'Meta-Description (Suchmaschinen-Beschreibung)'); ?></label>
+                            <span id="desc-counter" style="font-size:0.82rem; font-weight:600; color:var(--text-secondary);">
+                                <span id="desc-count">0</span> / <?php echo __a('admin.seo.meta_desc_recommended', '155 Zeichen empfohlen'); ?>
+                            </span>
+                        </div>
+                        <textarea id="meta_desc_input" name="meta_description" class="form-control" rows="3" 
+                                  placeholder="<?php echo htmlspecialchars(__a('admin.seo.meta_desc_placeholder', 'Beschreibe kurz und ansprechend, worum es auf deiner Website geht...')); ?>"
+                                  oninput="updateSeoCountersAndPreview()"><?php echo htmlspecialchars($cur_meta_desc); ?></textarea>
                         <small style="color: var(--text-secondary); display:block; margin-top:4px;">
-                            <?php echo __a('admin.seo.robots_hint', 'Steuert, ob Suchmaschinen diese Seite in ihren Index aufnehmen dürfen.'); ?>
+                            <?php echo __a('admin.seo.meta_desc_hint', 'Erscheint als Snippet-Fließtext unter dem Seitentitel in den Suchergebnissen.'); ?>
                         </small>
                     </div>
-                </div>
 
-                <!-- 4. Kanonische URL (Canonical) -->
-                <div class="form-group" style="margin-bottom: 2rem;">
-                    <label style="font-weight:600; margin-bottom:6px; display:block;"><?php echo __a('admin.seo.canonical_label', 'Kanonische URL (Canonical URL, optional)'); ?></label>
-                    <input type="url" name="canonical_url" class="form-control" 
-                           value="<?php echo htmlspecialchars($cur_canonical); ?>" 
-                           placeholder="<?php echo htmlspecialchars($site_url); ?>">
-                    <small style="color: var(--text-secondary); display:block; margin-top:4px;">
-                        <?php echo __a('admin.seo.canonical_hint', 'Leer lassen, um automatisch die aktuelle Domain/Adresse ({url}) zu verwenden.', null, ['url' => '<code>' . htmlspecialchars($site_url) . '</code>']); ?>
-                    </small>
+                    <!-- 3. Keywords & Roboter im 2-Spalten-Grid -->
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+                        <!-- Keywords -->
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label style="font-weight:600; margin-bottom:6px; display:block;"><?php echo __a('admin.seo.keywords_label', 'Meta-Keywords (Suchbegriffe)'); ?></label>
+                            <input type="text" name="meta_keywords" class="form-control" 
+                                   value="<?php echo htmlspecialchars($cur_meta_keywords); ?>" 
+                                   placeholder="<?php echo htmlspecialchars(__a('admin.seo.keywords_placeholder', 'z. B. Handwerk, Flechtkunst, Kurse, Korbwaren')); ?>">
+                            <small style="color: var(--text-secondary); display:block; margin-top:4px;">
+                                <?php echo __a('admin.seo.keywords_hint', 'Kommagetrennt. Hilft kleineren Suchmaschinen und internen Katalogen.'); ?>
+                            </small>
+                        </div>
+
+                        <!-- Roboter-Steuerung (Robots) -->
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label style="font-weight:600; margin-bottom:6px; display:block;"><?php echo __a('admin.seo.robots_label', 'Suchmaschinen-Roboter (Robots-Tag)'); ?></label>
+                            <select name="robots" class="form-control">
+                                <option value="index, follow" <?php echo ($cur_robots === 'index, follow') ? 'selected' : ''; ?>>
+                                    <?php echo __a('admin.seo.robots_index_follow', 'index, follow (Standard – Suchmaschinen indexieren & Links folgen)'); ?>
+                                </option>
+                                <option value="noindex, follow" <?php echo ($cur_robots === 'noindex, follow') ? 'selected' : ''; ?>>
+                                    <?php echo __a('admin.seo.robots_noindex_follow', 'noindex, follow (Nicht bei Google listen, aber Links folgen)'); ?>
+                                </option>
+                                <option value="noindex, nofollow" <?php echo ($cur_robots === 'noindex, nofollow') ? 'selected' : ''; ?>>
+                                    <?php echo __a('admin.seo.robots_noindex_nofollow', 'noindex, nofollow (Suchmaschinen komplett sperren – Testbetrieb)'); ?>
+                                </option>
+                            </select>
+                            <small style="color: var(--text-secondary); display:block; margin-top:4px;">
+                                <?php echo __a('admin.seo.robots_hint', 'Steuert, ob Suchmaschinen diese Seite in ihren Index aufnehmen dürfen.'); ?>
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- 4. Kanonische URL (Canonical) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="font-weight:600; margin-bottom:6px; display:block;"><?php echo __a('admin.seo.canonical_label', 'Kanonische URL (Canonical URL, optional)'); ?></label>
+                        <input type="url" name="canonical_url" class="form-control" 
+                               value="<?php echo htmlspecialchars($cur_canonical); ?>" 
+                               placeholder="<?php echo htmlspecialchars($site_url); ?>">
+                        <small style="color: var(--text-secondary); display:block; margin-top:4px;">
+                            <?php echo __a('admin.seo.canonical_hint', 'Leer lassen, um automatisch die aktuelle Domain/Adresse ({url}) zu verwenden.', null, ['url' => '<code>' . htmlspecialchars($site_url) . '</code>']); ?>
+                        </small>
+                    </div>
                 </div>
 
                 <!-- 5. OpenGraph Sharing-Bild -->
