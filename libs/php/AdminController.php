@@ -256,6 +256,8 @@ class AdminController {
             case 'edit_download':
             case 'delete_download':
             case 'reset_download_counter':
+            case 'set_downloads_sort_mode':
+            case 'move_download':
                 self::handleDownloadAction($action, $dataFile, $data, $success_msg, $error_msg);
                 break;
 

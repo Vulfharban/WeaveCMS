@@ -1620,6 +1620,48 @@ trait AdminContentTrait {
                 $error_msg = __a('admin.msg.entry_not_found', 'Eintrag nicht gefunden.');
             }
 
+        } elseif ($action === 'set_downloads_sort_mode') {
+            $mode = ($_POST['downloads_sort_mode'] ?? 'manual') === 'version_desc' ? 'version_desc' : 'manual';
+            if (!isset($data['settings']) || !is_array($data['settings'])) {
+                $data['settings'] = [];
+            }
+            $data['settings']['downloads_sort_mode'] = $mode;
+            if (save_data($dataFile, $data)) {
+                $success_msg = $mode === 'version_desc'
+                    ? __a('admin.downloads.msg_sort_version', 'Download-Sortierung auf „Automatisch (Version absteigend)“ umgestellt.')
+                    : __a('admin.downloads.msg_sort_manual', 'Download-Sortierung auf „Manuell“ umgestellt.');
+            } else {
+                $error_msg = __a('admin.msg.save_error', 'Fehler beim Speichern.');
+            }
+
+        } elseif ($action === 'move_download') {
+            $dl_id = (string)($_POST['id'] ?? '');
+            $dir = ($_POST['direction'] ?? '') === 'up' ? -1 : 1;
+            $list = array_values($data['downloads']);
+            $idx = null;
+            foreach ($list as $i => $d) {
+                if ((string)($d['id'] ?? '') === $dl_id) {
+                    $idx = $i;
+                    break;
+                }
+            }
+            if ($idx !== null) {
+                $targetIdx = $idx + $dir;
+                if ($targetIdx >= 0 && $targetIdx < count($list)) {
+                    $tmp = $list[$targetIdx];
+                    $list[$targetIdx] = $list[$idx];
+                    $list[$idx] = $tmp;
+                    $data['downloads'] = $list;
+                    if (save_data($dataFile, $data)) {
+                        $success_msg = __a('admin.downloads.msg_moved', 'Reihenfolge gespeichert.');
+                    } else {
+                        $error_msg = __a('admin.msg.save_error', 'Fehler beim Speichern.');
+                    }
+                }
+            } else {
+                $error_msg = __a('admin.msg.download_not_found', 'Download-Eintrag nicht gefunden.');
+            }
+
         } elseif ($action === 'delete_download') {
             $dl_id = $_POST['id'] ?? '';
             $orig_count = count($data['downloads']);
@@ -1642,6 +1684,33 @@ trait AdminContentTrait {
     /**
      * Verarbeitet Aktionen für Leistungen & Preise (Pricing Tables).
      */
+    /**
+     * Sortiert Downloads gemäß gewähltem Modus ('manual' oder 'version_desc').
+     */
+    public static function sortDownloads(array $downloads, string $mode = 'manual'): array {
+        $list = array_values($downloads);
+        if ($mode !== 'version_desc') {
+            return $list;
+        }
+        $norm = static function (array $item): string {
+            return ltrim(trim((string)($item['version'] ?? '')), "vV \t");
+        };
+        usort($list, static function (array $a, array $b) use ($norm): int {
+            $va = $norm($a);
+            $vb = $norm($b);
+            if ($va === '' && $vb !== '') return 1;
+            if ($vb === '' && $va !== '') return -1;
+            if ($va !== '' && $vb !== '') {
+                $cmp = version_compare($vb, $va);
+                if ($cmp !== 0) {
+                    return $cmp;
+                }
+            }
+            return strcmp((string)($b['created_at'] ?? ''), (string)($a['created_at'] ?? ''));
+        });
+        return $list;
+    }
+
     public static function handlePricingAction(string $action, string $dataFile, array &$data, string &$success_msg, string &$error_msg): void {
         if (!isset($data['pricing']) || !is_array($data['pricing'])) {
             $data['pricing'] = [];

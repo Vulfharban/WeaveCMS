@@ -11,7 +11,9 @@
  */
 
 $cur_lang = $cur_lang ?? LanguageManager::detectLanguage($data);
-$downloads = $data['downloads'] ?? [];
+$downloads_raw = $data['downloads'] ?? [];
+$dl_sort_mode = ($data['settings']['downloads_sort_mode'] ?? 'manual') === 'version_desc' ? 'version_desc' : 'manual';
+$downloads = class_exists('AdminController') ? AdminController::sortDownloads($downloads_raw, $dl_sort_mode) : $downloads_raw;
 $dl_title = !empty($data['texts']['downloads_title']) ? $data['texts']['downloads_title'] : 'Downloads &amp; Software';
 $dl_subtitle = !empty($data['texts']['downloads_subtitle']) ? $data['texts']['downloads_subtitle'] : 'Entdecke unsere Software-Lösungen, praktische Werkzeuge, Dokumentationen und Leitfäden zum direkten Herunterladen.';
 

@@ -10,7 +10,9 @@
  * @var string $csrf_token CSRF-Schutztoken
  */
 
-$downloads = $data['downloads'] ?? [];
+$downloads_raw = $data['downloads'] ?? [];
+$dl_sort_mode = ($data['settings']['downloads_sort_mode'] ?? 'manual') === 'version_desc' ? 'version_desc' : 'manual';
+$downloads = class_exists('AdminController') ? AdminController::sortDownloads($downloads_raw, $dl_sort_mode) : $downloads_raw;
 $total_downloads = count($downloads);
 $total_clicks = 0;
 $software_count = 0;
@@ -315,8 +317,28 @@ $all_languages = LanguageManager::getSupportedLanguages();
                     </button>
                 </div>
             <?php else: ?>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:1rem; padding:0.75rem 1rem; background:rgba(0,0,0,0.025); border:1px solid var(--border-color); border-radius:12px;">
+                    <div style="display:flex; align-items:center; gap:8px; font-size:0.88rem; font-weight:700; color:var(--text-primary);">
+                        <span class="material-icons" style="font-size:18px; color:var(--primary);">sort</span>
+                        <?php echo __a('admin.downloads.sort_label', 'Sortierung (Backend & Frontend):'); ?>
+                    </div>
+                    <form method="POST" action="" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0;">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                        <input type="hidden" name="action" value="set_downloads_sort_mode">
+                        <button type="submit" name="downloads_sort_mode" value="version_desc" class="btn <?php echo $dl_sort_mode === 'version_desc' ? 'btn-primary' : 'btn-secondary'; ?>" style="padding:5px 12px; font-size:0.82rem; display:inline-flex; align-items:center; gap:5px;">
+                            <span class="material-icons" style="font-size:15px;">new_releases</span>
+                            <?php echo __a('admin.downloads.sort_version_desc', 'Automatisch: Version absteigend (Neueste oben)'); ?>
+                        </button>
+                        <button type="submit" name="downloads_sort_mode" value="manual" class="btn <?php echo $dl_sort_mode === 'manual' ? 'btn-primary' : 'btn-secondary'; ?>" style="padding:5px 12px; font-size:0.82rem; display:inline-flex; align-items:center; gap:5px;">
+                            <span class="material-icons" style="font-size:15px;">swap_vert</span>
+                            <?php echo __a('admin.downloads.sort_manual', 'Manuell'); ?>
+                        </button>
+                    </form>
+                </div>
+
                 <div style="display:flex; flex-direction:column; gap:0.85rem;">
-                    <?php foreach ($downloads as $d): ?>
+                    <?php $dl_total_list = count($downloads); ?>
+                    <?php foreach ($downloads as $dl_idx => $d): ?>
                         <?php 
                             $d_file = $d['file_path'] ?? '';
                             $d_ext_url = $d['external_url'] ?? '';
@@ -398,6 +420,26 @@ $all_languages = LanguageManager::getSupportedLanguages();
                             </div>
 
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <?php if ($dl_sort_mode === 'manual' && $dl_total_list > 1): ?>
+                                    <form method="POST" action="" style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                                        <input type="hidden" name="action" value="move_download">
+                                        <input type="hidden" name="id" value="<?php echo htmlspecialchars($d['id'] ?? ''); ?>">
+                                        <input type="hidden" name="direction" value="up">
+                                        <button type="submit" class="btn btn-secondary" <?php echo $dl_idx === 0 ? 'disabled' : ''; ?> style="padding:6px 8px; font-size:0.82rem;" title="<?php echo htmlspecialchars(__a('admin.downloads.move_up', 'Nach oben')); ?>">
+                                            <span class="material-icons" style="font-size:16px;">arrow_upward</span>
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="" style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                                        <input type="hidden" name="action" value="move_download">
+                                        <input type="hidden" name="id" value="<?php echo htmlspecialchars($d['id'] ?? ''); ?>">
+                                        <input type="hidden" name="direction" value="down">
+                                        <button type="submit" class="btn btn-secondary" <?php echo $dl_idx === $dl_total_list - 1 ? 'disabled' : ''; ?> style="padding:6px 8px; font-size:0.82rem;" title="<?php echo htmlspecialchars(__a('admin.downloads.move_down', 'Nach unten')); ?>">
+                                            <span class="material-icons" style="font-size:16px;">arrow_downward</span>
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
                                 <a href="../api/download.php?id=<?php echo urlencode($d['id'] ?? ''); ?>" target="_blank" class="btn btn-secondary" style="padding:6px 12px; font-size:0.82rem; text-decoration:none; display:inline-flex; align-items:center; gap:4px;" title="<?php echo htmlspecialchars(__a('admin.downloads.btn_test', 'Testen')); ?>">
                                     <span class="material-icons" style="font-size:16px;">file_download</span> <?php echo __a('admin.downloads.btn_test', 'Testen'); ?>
                                 </a>
