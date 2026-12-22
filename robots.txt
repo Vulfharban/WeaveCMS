@@ -3,7 +3,8 @@ Allow: /
 Allow: /uploads/
 Allow: /libs/
 
-# Disallow indexing and crawling of the private admin panel
+# Disallow indexing and crawling of the private admin panel & download proxy
 Disallow: /admin/
+Disallow: /api/download.php
 
 # Sitemap: /sitemap.xml

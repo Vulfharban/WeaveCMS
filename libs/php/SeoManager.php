@@ -187,8 +187,9 @@ class SeoManager {
             $lines[] = 'Allow: /uploads/';
             $lines[] = 'Allow: /libs/';
             $lines[] = '';
-            $lines[] = '# Privater Administrationsbereich nicht crawlen';
+            $lines[] = '# Privater Administrationsbereich & Download-Proxy nicht crawlen';
             $lines[] = 'Disallow: /admin/';
+            $lines[] = 'Disallow: /api/download.php';
             $lines[] = 'Disallow: /data/';
             $lines[] = 'Disallow: /backups/';
             $lines[] = 'Disallow: /logs/';

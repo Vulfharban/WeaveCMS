@@ -8,6 +8,13 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ## [Unreleased]
 
+### 🛡️ Download-Schutz: Honeytrap & Bot-Blockierung (`api/download.php`, `views/sections/downloads.php`, `robots.txt`)
+
+- **🍯 Unsichtbare Honeytrap:** Ein für Besucher und Screenreader verborgener Fallen-Link (`api/download.php?id=__hp_trap&hp=1`) sperrt auslösende Bot-/Scraper-IPs über `SecurityManager` für 60 Minuten (`HONEYTRAP_TRIGGERED`, HTTP `403`).
+- **🤖 Crawler- & Scraper-Blockierung:** `api/download.php` blockiert bekannte Bots, Suchmaschinen, CLI-Clients und leere User-Agents jetzt vollständig mit `403 Forbidden` + `X-Robots-Tag: noindex, nofollow` (keine Dateiauslieferung und kein Zähler-Inkrement mehr).
+- **🔑 Session-Token & Rate-Limit:** Download-Links tragen `rel="nofollow noopener"` sowie ein sitzungsgebundenes Token (`$_SESSION['weave_dl_token']`); ein Burst-Limit erlaubt max. `8` Downloads pro `60` Sekunden und IP (`429`).
+- **🚫 `robots.txt` / `SeoManager::renderRobotsTxt`:** `/api/download.php` wird für reguläre Suchmaschinen-Crawler explizit ausgeschlossen (`Disallow: /api/download.php`).
+
 ### 🎨 Admin-UI: Einheitliche grafische Boxen für ältere Formulare (`admin/views/`)
 
 - **📦 Formular-Sektionen in abgerundete Card-Boxen (`border-radius: 14px`) eingefasst:**

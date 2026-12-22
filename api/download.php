@@ -8,10 +8,81 @@
 
 require_once dirname(__DIR__) . '/config.php';
 
+if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+    SecurityManager::initSecureSession();
+}
+
 $downloadId = trim($_GET['id'] ?? '');
+$honeytrapParam = trim((string)($_GET['hp'] ?? ''));
+
+// 0. Honeytrap-Falle: Bots/Scraper, die den unsichtbaren Fallen-Link aufrufen, werden 1 Stunde gesperrt
+if ($downloadId === '__hp_trap' || $honeytrapParam !== '') {
+    SecurityManager::recordFailedAttempt('download_honeytrap', 3600);
+    SecurityManager::logEvent(
+        'HONEYTRAP_TRIGGERED',
+        'Download-Honeytrap ausgelöst – IP für 60 Min. für Downloads gesperrt.',
+        'WARNING'
+    );
+    http_response_code(403);
+    die('Zugriff verweigert.');
+}
+
+// 0b. Prüfen, ob IP bereits durch die Honeytrap gesperrt ist
+if (SecurityManager::isRateLimited('download_honeytrap', 1, 3600)) {
+    SecurityManager::logEvent(
+        'DOWNLOAD_BOT_BLOCKED',
+        'Gesperrte Honeytrap-IP versuchte Download: ' . ($downloadId !== '' ? $downloadId : '(leer)'),
+        'WARNING'
+    );
+    http_response_code(403);
+    die('Zugriff vorübergehend gesperrt.');
+}
+
 if (empty($downloadId)) {
     http_response_code(400);
     die('Fehlende Download-ID.');
+}
+
+// 1. Strikte Crawler- & Bot-Erkennung (blockiert Auslieferung & Zähler für Suchmaschinen/Scraper)
+$userAgent = trim((string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
+$crawlerRegex = '/(bot|crawl|slurp|spider|mediapartners|google|yandex|bing|duckduck|baidu|teoma|yahoo|facebookexternalhit|whatsapp|preview|ahrefs|semrush|mj12|bytespider|claudebot|gptbot|anthropic|ccbot|curl|wget|python|libwww|go-http-client|headless|scrapy|httpclient|nikto|sqlmap|petalbot|applebot|meta-externalagent)/i';
+$isCrawler = ($userAgent === '') || (bool)preg_match($crawlerRegex, $userAgent);
+
+if ($isCrawler) {
+    SecurityManager::logEvent(
+        'DOWNLOAD_BOT_BLOCKED',
+        'Bot/Crawler-Download blockiert: ' . $downloadId,
+        'INFO'
+    );
+    http_response_code(403);
+    header('X-Robots-Tag: noindex, nofollow');
+    die('Downloads stehen für automatisierte Bots/Crawler nicht zur Verfügung.');
+}
+
+// 1b. Sitzungsgebundenes Download-Token prüfen (verhindert automatisiertes Direkt-Abrufen aller IDs)
+$reqToken = (string)($_GET['t'] ?? '');
+$sessionToken = (string)($_SESSION['weave_dl_token'] ?? '');
+if ($reqToken === '' || $sessionToken === '' || !hash_equals($sessionToken, $reqToken)) {
+    SecurityManager::logEvent(
+        'DOWNLOAD_BOT_BLOCKED',
+        'Download ohne gültiges Session-Token blockiert: ' . $downloadId,
+        'WARNING'
+    );
+    http_response_code(403);
+    header('X-Robots-Tag: noindex, nofollow');
+    die('Bitte starte den Download direkt über die Download-Seite.');
+}
+
+// 1c. Burst-Rate-Limit pro IP (max. 8 Downloads / 60 Sekunden)
+if (SecurityManager::isRateLimited('download_burst', 8, 60)) {
+    SecurityManager::logEvent(
+        'DOWNLOAD_RATE_LIMITED',
+        'Zu viele gleichzeitige Downloads blockiert: ' . $downloadId,
+        'WARNING'
+    );
+    http_response_code(429);
+    header('X-Robots-Tag: noindex, nofollow');
+    die('Zu viele Download-Anfragen. Bitte warte kurz und versuche es erneut.');
 }
 
 $dataFile = dirname(__DIR__) . '/data.json';
@@ -34,13 +105,9 @@ if (!$targetItem) {
     die('Download-Eintrag nicht gefunden.');
 }
 
-// 1. Crawler- & Bot-Erkennung (Verhindert künstliches Hochzählen durch Suchmaschinen-Bots)
-$userAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
-$crawlerRegex = '/(bot|crawl|slurp|spider|mediapartners|google|yandex|bing|duckduck|baidu|teoma|yahoo|facebookexternalhit|whatsapp|preview)/i';
-$isCrawler = (bool)preg_match($crawlerRegex, $userAgent);
-
-// 2. Inkrementierung des Zählers bei echten Besuchern
-if (!$isCrawler && $targetIndex !== -1) {
+// 2. Burst-Zähler & Download-Zähler für echte Besucher erhöhen
+SecurityManager::recordFailedAttempt('download_burst', 60);
+if ($targetIndex !== -1) {
     $currentCount = (int)($data['downloads'][$targetIndex]['download_count'] ?? 0);
     $data['downloads'][$targetIndex]['download_count'] = $currentCount + 1;
     save_data($dataFile, $data);
@@ -51,6 +118,8 @@ if (!$isCrawler && $targetIndex !== -1) {
         'INFO'
     );
 }
+
+header('X-Robots-Tag: noindex, nofollow');
 
 // 3. Auslieferung: Externer Link vs. Lokale Datei
 $fileSource = $targetItem['file_source'] ?? (!empty($targetItem['external_url']) ? 'external' : 'upload');

@@ -11,6 +11,14 @@
  */
 
 $cur_lang = $cur_lang ?? LanguageManager::detectLanguage($data);
+// Sitzungsgebundenes Download-Token (schützt api/download.php vor Direkt-Scraping durch Bots)
+if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+    SecurityManager::initSecureSession();
+}
+if (empty($_SESSION['weave_dl_token']) || !is_string($_SESSION['weave_dl_token'])) {
+    $_SESSION['weave_dl_token'] = bin2hex(random_bytes(16));
+}
+$dl_token = $_SESSION['weave_dl_token'];
 $downloads_raw = $data['downloads'] ?? [];
 $dl_sort_mode = ($data['settings']['downloads_sort_mode'] ?? 'manual') === 'version_desc' ? 'version_desc' : 'manual';
 $downloads = class_exists('AdminController') ? AdminController::sortDownloads($downloads_raw, $dl_sort_mode) : $downloads_raw;
@@ -182,7 +190,7 @@ foreach ($downloads as $d) {
                             <?php endif; ?>
                         </div>
 
-                        <a href="api/download.php?id=<?php echo urlencode($d['id'] ?? ''); ?>" target="_blank" class="btn btn-primary" style="padding: 8px 18px; font-size: 0.88rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                        <a href="api/download.php?id=<?php echo urlencode($d['id'] ?? ''); ?>&amp;t=<?php echo urlencode($dl_token); ?>" rel="nofollow noopener" target="_blank" class="btn btn-primary" style="padding: 8px 18px; font-size: 0.88rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
                             <span class="material-icons" style="font-size: 18px;">file_download</span>
                             <span><?php echo LanguageManager::t('btn.download', 'Download', $cur_lang ?? null); ?><?php if ($d_show_counter): ?> (<?php echo number_format($d_clicks, 0, ',', '.'); ?>)<?php endif; ?></span>
                         </a>
@@ -190,6 +198,8 @@ foreach ($downloads as $d) {
                 </div>
             <?php endforeach; ?>
         </div>
+        <!-- Unsichtbare Honeytrap für Suchmaschinen-/Scraper-Bots (für echte Besucher & Screenreader verborgen) -->
+        <a href="api/download.php?id=__hp_trap&amp;hp=1" rel="nofollow" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;">mirror-archive</a>
     <?php endif; ?>
 
     <!-- ──────────────── CHANGELOG MODAL ──────────────── -->
