@@ -63,12 +63,25 @@ if (!empty($_SESSION['login_notice'])) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     $submitted_csrf = $_POST['csrf_token'] ?? '';
+    $loginStatus = SecurityManager::getRateLimitStatus('admin_login');
     if (!AuthManager::verifyCsrfToken($submitted_csrf)) {
         $login_error = __a('admin.login.csrf_error', 'Sicherheitswarnung (CSRF): Das Formular-Token ist abgelaufen. Bitte versuche es erneut.');
-    } elseif (SecurityManager::isRateLimited('admin_login')) {
-        $rem = SecurityManager::getLockoutRemaining('admin_login');
-        $mins = max(1, ceil($rem / 60));
-        $login_error = __a('admin.login.rate_limited_wait', 'Zu viele Fehlversuche! Der Zugang ist für {mins} Minute(n) gesperrt ({rem}s verbleibend).', null, ['mins' => $mins, 'rem' => $rem]);
+    } elseif ($loginStatus['limited']) {
+        if ($loginStatus['permanent']) {
+            http_response_code(403);
+            $login_error = __a('admin.login.rate_limited_permanent', 'Zu viele Fehlversuche! Diese IP-Adresse wurde dauerhaft gesperrt. Bitte kontaktiere den Administrator.');
+        } else {
+            $rem = $loginStatus['remaining'];
+            http_response_code(429);
+            header('Retry-After: ' . $rem);
+            if ($rem >= 3600) {
+                $hrs = max(1, (int)ceil($rem / 3600));
+                $login_error = __a('admin.login.rate_limited_hours', 'Zu viele Fehlversuche! Der Zugang ist für {hrs} Stunde(n) gesperrt.', null, ['hrs' => $hrs]);
+            } else {
+                $mins = max(1, (int)ceil($rem / 60));
+                $login_error = __a('admin.login.rate_limited_wait', 'Zu viele Fehlversuche! Der Zugang ist für {mins} Minute(n) gesperrt ({rem}s verbleibend).', null, ['mins' => $mins, 'rem' => $rem]);
+            }
+        }
     } else {
         $username = trim($_POST['username'] ?? 'admin');
         $password = $_POST['password'] ?? '';
@@ -79,17 +92,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
             header('Location: ./');
             exit;
         } else {
-            if (SecurityManager::isRateLimited('admin_login')) {
-                $rem = SecurityManager::getLockoutRemaining('admin_login');
-                $mins = max(1, ceil($rem / 60));
-                $login_error = __a('admin.login.rate_limited_lock', 'Zu viele Fehlversuche! Der Zugang wurde für {mins} Minute(n) gesperrt.', null, ['mins' => $mins]);
+            $afterStatus = SecurityManager::getRateLimitStatus('admin_login');
+            if ($afterStatus['limited']) {
+                if ($afterStatus['permanent']) {
+                    http_response_code(403);
+                    $login_error = __a('admin.login.rate_limited_permanent', 'Zu viele Fehlversuche! Diese IP-Adresse wurde dauerhaft gesperrt. Bitte kontaktiere den Administrator.');
+                } else {
+                    $rem = $afterStatus['remaining'];
+                    http_response_code(429);
+                    header('Retry-After: ' . $rem);
+                    if ($rem >= 3600) {
+                        $hrs = max(1, (int)ceil($rem / 3600));
+                        $login_error = __a('admin.login.rate_limited_hours', 'Zu viele Fehlversuche! Der Zugang wurde für {hrs} Stunde(n) gesperrt.', null, ['hrs' => $hrs]);
+                    } else {
+                        $mins = max(1, (int)ceil($rem / 60));
+                        $login_error = __a('admin.login.rate_limited_lock', 'Zu viele Fehlversuche! Der Zugang wurde für {mins} Minute(n) gesperrt.', null, ['mins' => $mins]);
+                    }
+                }
             } else {
-            if (!empty($_SESSION["login_2fa_required"])) {
-                unset($_SESSION["login_2fa_required"]);
-                $login_error = __a("admin.login.2fa_invalid", "Der eingegebene 2FA-Code oder Notfall-Code ist ungültig oder abgelaufen.");
-            } else {
-                $login_error = __a("admin.login.failed", "Ungültiges Passwort oder PIN-Code. Bitte versuche es erneut.");
-            }
+                // Kurze Verzögerung gegen automatisierte Brute-Force-Angriffe
+                if (php_sapi_name() !== 'cli') {
+                    usleep(800000);
+                }
+                $attemptsLeft = max(0, SecurityManager::DEFAULT_MAX_ATTEMPTS - $afterStatus['attempts']);
+                if (!empty($_SESSION["login_2fa_required"])) {
+                    unset($_SESSION["login_2fa_required"]);
+                    $login_error = __a("admin.login.2fa_invalid", "Der eingegebene 2FA-Code oder Notfall-Code ist ungültig oder abgelaufen.");
+                } else {
+                    $login_error = __a("admin.login.failed", "Ungültiges Passwort oder PIN-Code. Bitte versuche es erneut.");
+                }
+                if ($attemptsLeft > 0) {
+                    $login_error .= ' ' . __a('admin.login.attempts_left', '({count} Versuch(e) verbleibend bis zur Sperre)', null, ['count' => $attemptsLeft]);
+                }
             }
         }
     }

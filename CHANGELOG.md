@@ -8,6 +8,15 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/) 
 
 ## [Unreleased]
 
+### 🔐 Admin-Login: Eskalierender Brute-Force-Schutz & atomares Locking (`libs/php/SecurityManager.php`, `admin/index.php`)
+
+- **Eskalierende Sperrstufen (`LOCKOUT_ESCALATION`):** Pro IP und Aktion (`admin_login` / `admin_pin`) eskalieren wiederholte Sperren nach jeweils 5 Fehlversuchen: **`15 Min.`** → **`1 Std.`** → **`24 Std.`** → ab Strike 4 **dauerhafte Sperre** bis zur manuellen Entsperrung (`SecurityManager::unblockIp()`).
+- **Atomares File-Locking (`withRateLimitsLock`):** Read-Modify-Write auf `data/rate_limits.json` läuft exklusiv unter `flock(LOCK_EX)` (verhindert Race-Conditions bei parallelen Angriffen).
+- **IPv6-`/64`-Grouping (`normalizeRateLimitIp`):** Verhindert Umgehung durch Adressrotation innerhalb eines IPv6-`/64`-Subnetzes.
+- **URL-Dev-Bypass entfernt:** `?reset_rate_limit=1` aus `isRateLimited()` gestrichen; Entsperrung gezielt über `unblockIp()` / `listBlockedEntries()`.
+- **HTTP-Statuscodes & Feedback (`admin/index.php`):** Sendet `HTTP 429` + `Retry-After` bei temporärer Sperre bzw. `HTTP 403` bei permanenter Sperre, nutzt einen einzigen Dateizugriff via `getRateLimitStatus()`, zeigt Restversuche per `__a()` sowie echte eskalierte Sperrdauer in Stunden/Minuten (auch in der Sicherheits-Alarm-Mail).
+- **Verifikation:** `strike === 0`-Einträge verfallen nach Ablauf ihres Zeitfensters sauber; alle 27/27 Phase-17-Tests sowie die neuen Eskalations-/Regressionstests bestanden.
+
 ### 🛡️ Download-Schutz: Honeytrap & Bot-Blockierung (`api/download.php`, `views/sections/downloads.php`, `robots.txt`)
 
 - **🍯 Unsichtbare Honeytrap:** Ein für Besucher und Screenreader verborgener Fallen-Link (`api/download.php?id=__hp_trap&hp=1`) sperrt auslösende Bot-/Scraper-IPs über `SecurityManager` für 60 Minuten (`HONEYTRAP_TRIGGERED`, HTTP `403`).

@@ -15,12 +15,22 @@
 class SecurityManager {
 
     /**
-     * Standard-Lockout-Dauer in Sekunden (15 Minuten).
+     * Standard-Lockout-Dauer in Sekunden (15 Minuten, Stufe 1).
      */
     public const DEFAULT_LOCKOUT_SECONDS = 900;
 
     /**
-     * Standard-Maximalversuche für Login / PIN.
+     * Eskalationsstufen für wiederholte Sperren (Strike 1 -> 15 Min, 2 -> 1 Std, 3 -> 24 Std, >=4 -> dauerhaft).
+     */
+    public const LOCKOUT_ESCALATION = [900, 3600, 86400];
+
+    /**
+     * Aufbewahrungsdauer nicht-permanenter Strike-Historie (30 Tage).
+     */
+    public const STRIKE_HISTORY_SECONDS = 2592000;
+
+    /**
+     * Standard-Maximalversuche pro Sperrstufe für Login / PIN.
      */
     public const DEFAULT_MAX_ATTEMPTS = 5;
 
@@ -443,24 +453,54 @@ class SecurityManager {
     }
 
     /**
-     * Lädt gespeicherte Rate-Limit-Einträge und bereinigt abgelaufene Zeitfenster.
+     * Normalisiert eine IP für Rate-Limiting (IPv6 wird auf /64-Subnetz zusammengefasst, um Rotation zu verhindern).
+     */
+    public static function normalizeRateLimitIp(string $ip): string {
+        $ip = trim($ip);
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+            $bin = @inet_pton($ip);
+            if ($bin !== false && strlen($bin) === 16) {
+                $prefix = substr($bin, 0, 8) . str_repeat("\0", 8);
+                $norm = @inet_ntop($prefix);
+                if ($norm !== false) {
+                    return $norm . '/64';
+                }
+            }
+        }
+        return $ip;
+    }
+
+    /**
+     * Bereinigt abgelaufene Rate-Limit-Einträge; permanente Sperren und aktive Strike-Historien bleiben erhalten.
+     * @param array $data
      * @return array
      */
-    protected static function loadRateLimits(): array {
-        $file = self::getRateLimitFile();
-        if (!file_exists($file)) {
-            return [];
-        }
-        $data = json_decode((string)@file_get_contents($file), true);
-        if (!is_array($data)) {
-            return [];
-        }
-
-        // Bereinigung abgelaufener Einträge
+    protected static function cleanRateLimits(array $data): array {
         $now = time();
         $cleaned = [];
         foreach ($data as $key => $entry) {
-            if (isset($entry['expires_at']) && $entry['expires_at'] > $now) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            if (!empty($entry['permanent'])) {
+                $cleaned[$key] = $entry;
+                continue;
+            }
+            $historyExp = (int)($entry['history_expires_at'] ?? ($entry['expires_at'] ?? 0));
+            $expiresAt = (int)($entry['expires_at'] ?? 0);
+            $strikes = (int)($entry['strikes'] ?? 0);
+
+            if ($strikes === 0 && $expiresAt <= $now) {
+                // Kein Strike ausgelöst und Zeitfenster abgelaufen -> Eintrag verwerfen
+                continue;
+            }
+
+            if ($historyExp > $now) {
+                // Aktive Sperre abgelaufen, aber Strike-Historie noch gültig -> Versuche für nächste Stufe auf 0 zurücksetzen
+                if ($expiresAt <= $now && ((int)($entry['attempts'] ?? 0)) > 0) {
+                    $entry['attempts'] = 0;
+                    $entry['locked_until'] = 0;
+                }
                 $cleaned[$key] = $entry;
             }
         }
@@ -468,7 +508,65 @@ class SecurityManager {
     }
 
     /**
-     * Speichert die Rate-Limit-Einträge atomar.
+     * Lädt gespeicherte Rate-Limit-Einträge (lesend, mit Shared-Lock).
+     * @return array
+     */
+    protected static function loadRateLimits(): array {
+        $file = self::getRateLimitFile();
+        if (!file_exists($file)) {
+            return [];
+        }
+        $fp = @fopen($file, 'r');
+        if ($fp === false) {
+            return [];
+        }
+        try {
+            @flock($fp, LOCK_SH);
+            $raw = stream_get_contents($fp);
+            $data = json_decode((string)$raw, true);
+            return is_array($data) ? self::cleanRateLimits($data) : [];
+        } finally {
+            @flock($fp, LOCK_UN);
+            @fclose($fp);
+        }
+    }
+
+    /**
+     * Führt Read-Modify-Write auf rate_limits.json atomar unter exklusivem flock(LOCK_EX) aus.
+     * Verhindert Race-Conditions bei parallelen Brute-Force-Requests.
+     *
+     * @param callable $callback Erhält (array &$limits) und gibt einen beliebigen Rückgabewert zurück
+     * @return mixed
+     */
+    protected static function withRateLimitsLock(callable $callback) {
+        $file = self::getRateLimitFile();
+        $fp = @fopen($file, 'c+');
+        if ($fp === false) {
+            $limits = [];
+            return $callback($limits);
+        }
+        try {
+            @flock($fp, LOCK_EX);
+            rewind($fp);
+            $raw = stream_get_contents($fp);
+            $decoded = json_decode((string)$raw, true);
+            $limits = is_array($decoded) ? self::cleanRateLimits($decoded) : [];
+
+            $result = $callback($limits);
+
+            rewind($fp);
+            ftruncate($fp, 0);
+            fwrite($fp, json_encode($limits, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+            fflush($fp);
+            return $result;
+        } finally {
+            @flock($fp, LOCK_UN);
+            @fclose($fp);
+        }
+    }
+
+    /**
+     * Speichert die Rate-Limit-Einträge atomar (Kompatibilitäts-Helper).
      * @param array $data
      * @return void
      */
@@ -478,19 +576,46 @@ class SecurityManager {
     }
 
     /**
-     * Ermittelt den Speicher-Key für eine IP und Aktion.
+     * Ermittelt den Speicher-Key für eine IP und Aktion (inkl. IPv6 /64-Normalisierung).
      * @param string $action
      * @param string|null $identifier
      * @return string
      */
     protected static function getLimitKey(string $action, ?string $identifier = null): string {
-        $ip = $identifier ?? self::getClientIp();
+        $ip = self::normalizeRateLimitIp($identifier ?? self::getClientIp());
         return md5($action . ':' . $ip);
     }
 
     /**
-     * Prüft, ob eine Aktion aktuell gesperrt ist (Phase 9.2).
-     * Dev-Sicherheitsnetz: Lokale IPs können via ?reset_rate_limit=1 jederzeit entriegelt werden.
+     * Liefert den kompletten Rate-Limit-Status einer Aktion in einem einzigen Dateizugriff.
+     * @return array{limited:bool, permanent:bool, remaining:int, attempts:int, strikes:int}
+     */
+    public static function getRateLimitStatus(string $action, int $maxAttempts = self::DEFAULT_MAX_ATTEMPTS, ?string $identifier = null): array {
+        $limits = self::loadRateLimits();
+        $key = self::getLimitKey($action, $identifier);
+        if (!isset($limits[$key])) {
+            return ['limited' => false, 'permanent' => false, 'remaining' => 0, 'attempts' => 0, 'strikes' => 0];
+        }
+        $entry = $limits[$key];
+        $attempts = (int)($entry['attempts'] ?? 0);
+        $strikes = (int)($entry['strikes'] ?? 0);
+        if (!empty($entry['permanent'])) {
+            return ['limited' => true, 'permanent' => true, 'remaining' => -1, 'attempts' => $attempts, 'strikes' => $strikes];
+        }
+        $now = time();
+        $lockedUntil = (int)($entry['locked_until'] ?? ($entry['expires_at'] ?? 0));
+        $limited = ($lockedUntil > $now && $attempts >= $maxAttempts);
+        return [
+            'limited'   => $limited,
+            'permanent' => false,
+            'remaining' => $limited ? max(0, $lockedUntil - $now) : 0,
+            'attempts'  => $attempts,
+            'strikes'   => $strikes,
+        ];
+    }
+
+    /**
+     * Prüft, ob eine Aktion für die IP aktuell (temporär oder dauerhaft) gesperrt ist.
      *
      * @param string $action Name der Aktion (z. B. 'admin_login', 'admin_pin', 'contact_form')
      * @param int $maxAttempts
@@ -499,12 +624,6 @@ class SecurityManager {
      * @return bool True wenn blockiert, sonst False
      */
     public static function isRateLimited(string $action, int $maxAttempts = self::DEFAULT_MAX_ATTEMPTS, int $decaySeconds = self::DEFAULT_LOCKOUT_SECONDS, ?string $identifier = null): bool {
-        // Dev-Sicherheitsnetz für localhost
-        if (isset($_GET['reset_rate_limit']) && self::isLocalIp()) {
-            self::clearRateLimit($action, $identifier);
-            return false;
-        }
-
         $limits = self::loadRateLimits();
         $key = self::getLimitKey($action, $identifier);
 
@@ -513,22 +632,53 @@ class SecurityManager {
         }
 
         $entry = $limits[$key];
-        $now = time();
+        if (!empty($entry['permanent'])) {
+            return true;
+        }
 
-        if ($entry['expires_at'] <= $now) {
+        $now = time();
+        $lockedUntil = (int)($entry['locked_until'] ?? ($entry['expires_at'] ?? 0));
+        if ($lockedUntil <= $now) {
             return false;
         }
 
-        return ($entry['attempts'] >= $maxAttempts);
+        return (($entry['attempts'] ?? 0) >= $maxAttempts);
     }
 
     /**
-     * Liefert die verbleibende Sperrdauer in Sekunden.
+     * Prüft, ob die IP dauerhaft (bis zur manuellen Entsperrung) blockiert ist.
+     */
+    public static function isPermanentlyBlocked(string $action, ?string $identifier = null): bool {
+        $limits = self::loadRateLimits();
+        $key = self::getLimitKey($action, $identifier);
+        return !empty($limits[$key]['permanent']);
+    }
+
+    /**
+     * Liefert die aktuelle Fehlversuchsanzahl der laufenden Sperrstufe.
+     */
+    public static function getFailedAttempts(string $action, ?string $identifier = null): int {
+        $limits = self::loadRateLimits();
+        $key = self::getLimitKey($action, $identifier);
+        return (int)($limits[$key]['attempts'] ?? 0);
+    }
+
+    /**
+     * Liefert die bisherige Anzahl an ausgelösten Sperren (Strikes) für eine IP.
+     */
+    public static function getStrikeCount(string $action, ?string $identifier = null): int {
+        $limits = self::loadRateLimits();
+        $key = self::getLimitKey($action, $identifier);
+        return (int)($limits[$key]['strikes'] ?? 0);
+    }
+
+    /**
+     * Liefert die verbleibende Sperrdauer in Sekunden (-1 bei permanenter Sperre, 0 falls nicht gesperrt).
      * @param string $action
      * @param int $maxAttempts
      * @param int $decaySeconds
      * @param string|null $identifier
-     * @return int Verbleibende Sekunden (0 falls nicht gesperrt)
+     * @return int Verbleibende Sekunden (0 falls nicht gesperrt, -1 bei permanenter Sperre)
      */
     public static function getLockoutRemaining(string $action, int $maxAttempts = self::DEFAULT_MAX_ATTEMPTS, int $decaySeconds = self::DEFAULT_LOCKOUT_SECONDS, ?string $identifier = null): int {
         $limits = self::loadRateLimits();
@@ -539,64 +689,135 @@ class SecurityManager {
         }
 
         $entry = $limits[$key];
-        $now = time();
+        if (!empty($entry['permanent'])) {
+            return -1;
+        }
 
-        if ($entry['expires_at'] <= $now || $entry['attempts'] < $maxAttempts) {
+        $now = time();
+        $lockedUntil = (int)($entry['locked_until'] ?? ($entry['expires_at'] ?? 0));
+        if ($lockedUntil <= $now || ($entry['attempts'] ?? 0) < $maxAttempts) {
             return 0;
         }
 
-        return max(0, $entry['expires_at'] - $now);
+        return max(0, $lockedUntil - $now);
     }
 
     /**
-     * Registriert einen fehlgeschlagenen Versuch und liefert die aktuelle Anzahl zurück.
+     * Registriert einen fehlgeschlagenen Versuch atomar mit eskalierender Sperrlogik:
+     * Strike 1 -> 15 Min, Strike 2 -> 1 Std, Strike 3 -> 24 Std, Strike 4+ -> dauerhaft gesperrt.
+     *
      * @param string $action
      * @param int $decaySeconds
      * @param string|null $identifier
-     * @return int Gesamtzahl der Fehlversuche
+     * @param int $maxAttempts
+     * @return int Gesamtzahl der Fehlversuche in der aktuellen Stufe
      */
-    public static function recordFailedAttempt(string $action, int $decaySeconds = self::DEFAULT_LOCKOUT_SECONDS, ?string $identifier = null): int {
-        $limits = self::loadRateLimits();
-        $key = self::getLimitKey($action, $identifier);
+    public static function recordFailedAttempt(string $action, int $decaySeconds = self::DEFAULT_LOCKOUT_SECONDS, ?string $identifier = null, int $maxAttempts = self::DEFAULT_MAX_ATTEMPTS): int {
+        $rawIp = $identifier ?? self::getClientIp();
+        $normIp = self::normalizeRateLimitIp($rawIp);
+        $key = self::getLimitKey($action, $rawIp);
         $now = time();
+        $triggerAlert = false;
+        $alertAttempts = 0;
 
-        if (isset($limits[$key]) && $limits[$key]['expires_at'] > $now) {
-            $limits[$key]['attempts']++;
-            $limits[$key]['expires_at'] = $now + $decaySeconds;
-        } else {
-            $limits[$key] = [
-                'action'     => $action,
-                'ip'         => $identifier ?? self::getClientIp(),
-                'attempts'   => 1,
-                'first_fail' => $now,
-                'expires_at' => $now + $decaySeconds
+        $currentAttempts = self::withRateLimitsLock(static function (array &$limits) use ($action, $normIp, $key, $now, $decaySeconds, $maxAttempts, &$triggerAlert, &$alertAttempts): int {
+            $entry = $limits[$key] ?? [
+                'action'             => $action,
+                'ip'                 => $normIp,
+                'attempts'           => 0,
+                'strikes'            => 0,
+                'permanent'          => false,
+                'first_fail'         => $now,
+                'locked_until'       => 0,
+                'expires_at'         => $now + $decaySeconds,
+                'history_expires_at' => $now + self::STRIKE_HISTORY_SECONDS,
             ];
-        }
 
-        $currentAttempts = $limits[$key]['attempts'];
-        self::saveRateLimits($limits);
+            if (!empty($entry['permanent'])) {
+                $entry['attempts'] = ((int)$entry['attempts']) + 1;
+                $limits[$key] = $entry;
+                return (int)$entry['attempts'];
+            }
 
-        // Phase 17.5: Automatisierte Admin-E-Mail-Alarmierung bei Lockout
-        if ($currentAttempts === self::DEFAULT_MAX_ATTEMPTS) {
-            self::checkAndTriggerSecurityAlert($action, $identifier ?? self::getClientIp(), $currentAttempts);
+            $entry['ip'] = $normIp;
+            $entry['attempts'] = ((int)($entry['attempts'] ?? 0)) + 1;
+
+            if ($entry['attempts'] >= $maxAttempts) {
+                $strikes = ((int)($entry['strikes'] ?? 0)) + 1;
+                $entry['strikes'] = $strikes;
+                $entry['history_expires_at'] = $now + self::STRIKE_HISTORY_SECONDS;
+
+                $escalationCount = count(self::LOCKOUT_ESCALATION);
+                if ($strikes > $escalationCount) {
+                    $entry['permanent'] = true;
+                    $entry['locked_until'] = 0;
+                    $entry['expires_at'] = PHP_INT_MAX;
+                } else {
+                    $lockDuration = max($decaySeconds, (int)self::LOCKOUT_ESCALATION[$strikes - 1]);
+                    $entry['locked_until'] = $now + $lockDuration;
+                    $entry['expires_at'] = $now + $lockDuration;
+                }
+                $triggerAlert = true;
+                $alertAttempts = (int)$entry['attempts'];
+            } else {
+                $entry['expires_at'] = $now + $decaySeconds;
+                if (((int)($entry['strikes'] ?? 0)) === 0) {
+                    $entry['history_expires_at'] = $now + $decaySeconds;
+                } else {
+                    $entry['history_expires_at'] = $now + self::STRIKE_HISTORY_SECONDS;
+                }
+            }
+
+            $limits[$key] = $entry;
+            return (int)$entry['attempts'];
+        });
+
+        // Phase 17.5: Automatisierte Admin-E-Mail-Alarmierung bei jeder neuen Sperrstufe
+        if ($triggerAlert) {
+            self::checkAndTriggerSecurityAlert($action, $normIp, $alertAttempts);
         }
 
         return $currentAttempts;
     }
 
     /**
-     * Löscht Fehlversuche nach erfolgreicher Authentifizierung.
+     * Löscht Fehlversuche und Strike-Historie nach erfolgreicher Authentifizierung atomar.
      * @param string $action
      * @param string|null $identifier
      * @return void
      */
     public static function clearRateLimit(string $action, ?string $identifier = null): void {
-        $limits = self::loadRateLimits();
         $key = self::getLimitKey($action, $identifier);
-        if (isset($limits[$key])) {
+        self::withRateLimitsLock(static function (array &$limits) use ($key): void {
             unset($limits[$key]);
-            self::saveRateLimits($limits);
-        }
+        });
+    }
+
+    /**
+     * Entsperrt eine IP gezielt (für CLI oder Admin-Panel).
+     */
+    public static function unblockIp(string $ip, ?string $action = null): bool {
+        $normIp = self::normalizeRateLimitIp($ip);
+        return (bool)self::withRateLimitsLock(static function (array &$limits) use ($normIp, $action): bool {
+            $removed = false;
+            foreach ($limits as $key => $entry) {
+                $entryIp = (string)($entry['ip'] ?? '');
+                $entryAction = (string)($entry['action'] ?? '');
+                if ($entryIp === $normIp && ($action === null || $entryAction === $action)) {
+                    unset($limits[$key]);
+                    $removed = true;
+                }
+            }
+            return $removed;
+        });
+    }
+
+    /**
+     * Liefert alle aktuell gesperrten oder beobachteten IP-Einträge.
+     * @return array
+     */
+    public static function listBlockedEntries(): array {
+        return array_values(self::loadRateLimits());
     }
 
     /**
@@ -715,6 +936,14 @@ class SecurityManager {
 
         $timeStr = date('d.m.Y H:i:s');
         $ua = $_SERVER['HTTP_USER_AGENT'] ?? 'Unbekannt';
+        $rlStatus = self::getRateLimitStatus($action, self::DEFAULT_MAX_ATTEMPTS, $ip);
+        if ($rlStatus['permanent']) {
+            $durationLabel = 'Dauerhaft (bis manuelle Entsperrung)';
+        } elseif ($rlStatus['remaining'] >= 3600) {
+            $durationLabel = round($rlStatus['remaining'] / 3600, 1) . ' Stunde(n)';
+        } else {
+            $durationLabel = max(1, (int)ceil($rlStatus['remaining'] / 60)) . ' Minute(n)';
+        }
         $subject = "🚨 [WeaveCMS Alarm] Brute-Force Sperre für IP {$ip} ({$action})";
 
         $htmlBody = '<div style="font-family:sans-serif; max-width:600px; margin:0 auto; padding:20px; background:#fff; border:1px solid #e5e7eb; border-radius:12px;">'
@@ -722,13 +951,13 @@ class SecurityManager {
                   . '<h2 style="margin:0; font-size:1.2rem;">🚨 Sicherheitswarnung: Angriffsversuch abgewehrt</h2>'
                   . '</div>'
                   . '<p style="color:#374151; font-size:0.95rem; line-height:1.5;">'
-                  . 'Das WeaveCMS-Schutzsystem hat eine IP-Adresse wegen wiederholter Fehlversuche temporär gesperrt:'
+                  . 'Das WeaveCMS-Schutzsystem hat eine IP-Adresse wegen wiederholter Fehlversuche gesperrt:'
                   . '</p>'
                   . '<table style="width:100%; border-collapse:collapse; margin-bottom:16px; font-size:0.9rem;">'
                   . '<tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:8px; font-weight:bold; color:#4b5563;">Blockierte IP:</td><td style="padding:8px; font-family:monospace; color:#dc2626;">' . htmlspecialchars($ip) . '</td></tr>'
                   . '<tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:8px; font-weight:bold; color:#4b5563;">Ziel-Aktion:</td><td style="padding:8px; font-family:monospace;">' . htmlspecialchars($action) . '</td></tr>'
-                  . '<tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:8px; font-weight:bold; color:#4b5563;">Fehlversuche:</td><td style="padding:8px;">' . (int)$attempts . ' Fehlversuche</td></tr>'
-                  . '<tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:8px; font-weight:bold; color:#4b5563;">Sperrdauer:</td><td style="padding:8px;">15 Minuten</td></tr>'
+                  . '<tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:8px; font-weight:bold; color:#4b5563;">Fehlversuche:</td><td style="padding:8px;">' . (int)$attempts . ' Fehlversuche (Strike ' . (int)$rlStatus['strikes'] . ')</td></tr>'
+                  . '<tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:8px; font-weight:bold; color:#4b5563;">Sperrdauer:</td><td style="padding:8px;">' . htmlspecialchars($durationLabel) . '</td></tr>'
                   . '<tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:8px; font-weight:bold; color:#4b5563;">Zeitpunkt:</td><td style="padding:8px;">' . htmlspecialchars($timeStr) . '</td></tr>'
                   . '<tr><td style="padding:8px; font-weight:bold; color:#4b5563;">User-Agent:</td><td style="padding:8px; font-size:0.8rem; color:#6b7280;">' . htmlspecialchars($ua) . '</td></tr>'
                   . '</table>'
@@ -740,10 +969,10 @@ class SecurityManager {
         $textBody = "WeaveCMS Sicherheitswarnung:\n\n"
                   . "IP: {$ip}\n"
                   . "Aktion: {$action}\n"
-                  . "Fehlversuche: {$attempts}\n"
+                  . "Fehlversuche: {$attempts} (Strike {$rlStatus['strikes']})\n"
                   . "Zeitpunkt: {$timeStr}\n"
                   . "User-Agent: {$ua}\n"
-                  . "Sperrdauer: 15 Minuten\n";
+                  . "Sperrdauer: {$durationLabel}\n";
 
         if (class_exists('SimpleMailer')) {
             $res = SimpleMailer::send($recipient, $subject, $htmlBody, $textBody, '', '', $smtpConfig);
